@@ -1,0 +1,14 @@
+\section{Limits and implications}
+The opening example and the stalled \emph{Proceed} button impose different requirements on the same application. For advice, showing a plausible alternative in the correct place can complete the interaction. For autoplay, the assistant must recognize the next screen even when the game offers no further strategic choice. This is why Slay2Pilot tracks the player's authorization, the model decision and the resulting transition separately.
+
+\paragraph{Scope of the evidence.}
+Full-run confirmation covers one character, one difficulty and one simulator build. Search resamples future draws and rewards, but some card- and monster-specific random streams escape complete reseeding. The branch evaluator also omits the delayed penalty assessed when a discarded potion is left unreplaced. Those details limit conclusions about perfectly hidden information. The development results on the newer build have different denominators and serve a different purpose from confirmation.
+
+\balance
+The Windows trial documented a displayed recommendation and a stalled transition in an earlier version. The launcher, exported graphs and Mod have separate integration checks. End-to-end Windows latency, the fraction of runs requiring manual intervention and the effect on player choices still require direct measurement. In a follow-up study, a recorded session could pair each recommendation with the displayed choice, the action the player accepted or overrode and the first subsequent state. Comparing those records across players would help distinguish a poor recommendation from an unsuccessful dispatch.
+
+\section{Conclusion}
+Slay2Pilot gives a player control over how far a recommendation travels, from a marker beside a relic to repeated execution across decisions. In the v0.114.0 simulator, restricting search to late boss fights gained 121 wins across 2,048 matched runs. On v0.115.0, the compressed export reduced download size by 45.4\% while retaining the full-precision export's top choice on 616 of 618 replay frames. The remaining practical question is how reliably an assistant can recognize when each authorized action has finished.
+
+\paragraph{Reproducibility and assistance.}
+The project records the training configuration, random seed rules, per-update diagnostics, checkpoint scores, paired outcomes and model digests. The simulator and adapter derive from AlphaDefect-Public revisions \texttt{f77831b6} and \texttt{e7b9e721}, respectively. The game belongs to Mega Crit. Running the Mod requires a separately installed copy. The author chose the scope, set evaluation priorities, tested earlier Windows builds and reported failures. OpenAI Codex~\cite{codex} assisted with implementation, debugging, experiment orchestration, evidence checks, figure scripts and manuscript preparation. OpenAI image generation supplied artwork for the launcher background.

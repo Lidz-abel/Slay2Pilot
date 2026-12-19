@@ -1,0 +1,18 @@
+\section{One decision at a time}
+At the start of a practice run, the Ironclad has 64 of 80 health points and 99 gold. A character named Neow offers three relics. Fishing Rod periodically upgrades a random card. Scroll Boxes adds a choice of card packs. Silken Tress trades all current gold for an enchantment on the first card reward. All three are legal, but their effects unfold over different time scales.
+
+Figure~\ref{fig:opening} records what the player saw in the v0.115.0 game~\cite{megacrit2026sts2}. The assistant ranked Fishing Rod first and placed a marker beside it. The strongest alternative was the third item on screen. Keeping the original option numbers lets the player find it even after sorting the list. The 62.6\% next to Fishing Rod is the probability the policy assigned to that action among these options. It says nothing directly about the chance of winning after taking it. The screen documents a recommendation in advice mode. Which option the player eventually chose is unknown.
+
+Slay2Pilot targets players who know the rules and want help at such decision points. They can compare options without giving up control, ask the assistant to perform one action, or let it continue until they pause. This design creates two tests. The policy must make choices that work together over a whole run. The client must also ensure that even a strong recommendation reaches the right control while that choice is still available.
+
+We contribute a state-checked interface for these three modes, a matched evaluation of when extra computation improves a frozen policy, and a local CPU implementation tested against the training framework. Sections~\ref{sec:method} and~\ref{sec:evaluation} describe the policy and full-run evidence. Section~\ref{sec:client} examines the path from an exported model to a visible action.
+
+\section{Design context}
+\paragraph{From a combat solver to a run policy.}
+A combat solver such as CombatSolver~\cite{combatsolver} focuses attention on the current fight. The first decision in Figure~\ref{fig:opening} instead changes the deck available in later fights. The player may then choose a route, buy a card, or pass on a reward. A separate controller for each screen would need some way to share the future value of resources across those decisions. AlphaDefect~\cite{chen2026alphadefect} demonstrates a policy that operates across combat and the rest of a run. Slay2Pilot adopts that representation and training approach for one character, with its own learned weights.
+
+\paragraph{From state access to player control.}
+We studied the \emph{sts2-sim} environment~\cite{sts2sim} during simulator selection. The reported training and full-run measurements use the native headless host from AlphaDefect-Public~\cite{alphadefectcode}, with project adaptations. For the live interface, STS2MCP~\cite{sts2mcp} supplied examples of action queues and rest-site interaction. These interfaces expose different evidence. A simulator step returns a new observation directly, whereas a visible button can persist through an animation. The game modification (Mod) therefore distinguishes permission to act from evidence that an action has finished.
+
+\paragraph{Keeping assistance reversible.}
+Human--AI interaction guidelines emphasize letting users invoke, dismiss and correct an assistant efficiently~\cite{amershi2019guidelines}. A game action can be irreversible once sent. Slay2Pilot places control before dispatch. It defaults to advice, lets the player inspect lower-ranked actions and treats a manual intervention as a reason to relinquish automation. These choices motivate the interaction design. Testing whether they actually reduce effort requires observing players.
