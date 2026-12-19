@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $tag = "v1.0.0-rc.2"
+          $tag = "v1.0.0-rc.3"
           $file = "Slay2Pilot-$tag-win-x64.zip"
           gh release download $tag --pattern $file
           if ($LASTEXITCODE) { throw "Release download failed" }
@@ -29,6 +29,8 @@ jobs:
       - name: Install the test driver
         run: python -m pip install playwright==1.60.0
       - name: Exercise the packaged WPF and WebView2 interface
+        env:
+          SLAY2PILOT_RUNNER: ${{ runner.environment }}
         run: python -X utf8 tests/windows_desktop.py "Windows app/Slay2Pilot.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
