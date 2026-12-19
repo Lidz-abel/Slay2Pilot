@@ -47,7 +47,8 @@ internal sealed class LauncherWindow : Window
     private sealed record Preferences(string GameDir, string Precision);
     private sealed record Command(string Action, string? Precision);
     private CancellationTokenSource? operation;
-    private bool closed, liveGameSeen, handshakeSeen;
+    private readonly SteamLifetime steam = new();
+    private bool closed, handshakeSeen;
     private int percent;
     private string? lastPayload;
     private string gameDir = "", precision = "fp32", phase = "idle", message = "";
@@ -161,20 +162,26 @@ internal sealed class LauncherWindow : Window
                     phase = "error";
                     message = "本地推理服务意外退出。可以重新连接。";
                 }
-                else if (liveGameSeen && !running)
-                {
-                    engine.Stop();
-                    phase = "idle";
-                    message = "本次游戏已退出。本地服务已停止。";
-                }
                 else
                 {
-                    liveGameSeen |= running;
-                    if (!handshakeSeen && running && engine.ModConnected)
+                    var life = steam.Poll(running, Environment.TickCount64);
+                    bool connected = running && engine.ModConnected;
+                    if (life is SteamLifetime.Stage.Exited or SteamLifetime.Stage.LaunchTimeout)
                     {
-                        handshakeSeen = true;
-                        message = "游戏已连接，助手正在运行。";
+                        engine.Stop();
+                        bool timeout = life == SteamLifetime.Stage.LaunchTimeout;
+                        phase = timeout ? "error" : "idle";
+                        message = timeout ? "未检测到游戏进程。请检查 Steam 登录和启动提示后重试。"
+                                          : "本次游戏已退出。本地服务已停止。";
                     }
+                    else if (life == SteamLifetime.Stage.Restarting)
+                    {
+                        if (handshakeSeen) engine.InvalidateHandshake();
+                        message = "正在等待游戏重启，若已退出，服务将在 45 秒内自动停止。";
+                    }
+                    else if (connected != handshakeSeen)
+                        message = connected ? "游戏已连接，助手正在运行。" : "助手连接中断，正在等待重新连接。";
+                    handshakeSeen = connected;
                 }
             }
             Send();
@@ -359,7 +366,7 @@ internal sealed class LauncherWindow : Window
                 ct.ThrowIfCancellationRequested();
                 Process.Start(new ProcessStartInfo("steam://rungameid/2868840") { UseShellExecute = true });
             }
-            liveGameSeen = reconnect;
+            steam.Start(reconnect, Environment.TickCount64);
             handshakeSeen = false;
             Update("running", "推理服务已就绪，等待游戏连接。");
         }

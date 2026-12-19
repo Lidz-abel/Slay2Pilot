@@ -20,6 +20,14 @@ void Reject<T>(Action action, string problem) where T : Exception
 }
 try
 {
+    var lifetime = new SteamLifetime();
+    lifetime.Start(false, 0);
+    Check(lifetime.Poll(false, 5000) == SteamLifetime.Stage.Waiting, "Steam startup grace");
+    Check(lifetime.Poll(false, 180000) == SteamLifetime.Stage.LaunchTimeout, "Steam launch timeout");
+    lifetime.Start(true, 1500);
+    Check(lifetime.Poll(false, 12000) == SteamLifetime.Stage.Restarting, "allow game restart");
+    Check(lifetime.Poll(true, 23000) == SteamLifetime.Stage.Playing, "game relaunched");
+    Check(lifetime.Poll(false, 68000) == SteamLifetime.Stage.Exited, "eventual exit");
     var home = Directory.CreateDirectory(Path.Combine(root, "local user profile")).FullName;
     var bundle = Directory.CreateDirectory(Path.Combine(root, "models")).FullName;
     string modelFile = Path.Combine(bundle, "fp32.onnx");
@@ -114,6 +122,13 @@ try
         Check(!engine.ModConnected, "wrong handshake");
         Storage.WriteJson(handshake, new { endpoint = engine.Endpoint, model_sha256 = fp.Sha256 });
         Check(engine.ModConnected, "valid handshake");
+        File.SetLastWriteTimeUtc(handshake, DateTime.UtcNow.AddSeconds(-30));
+        Check(!engine.ModConnected, "expired handshake");
+        Storage.WriteJson(handshake, new { endpoint = engine.Endpoint, model_sha256 = fp.Sha256 });
+        Check(engine.ModConnected, "fresh heartbeat");
+        await Task.Delay(20);
+        engine.InvalidateHandshake();
+        Check(!engine.ModConnected, "game restart invalidates existing handshake");
         engine.Stop();
         Check(!engine.Ready && !engine.ModConnected, "owned engine stopped");
     }

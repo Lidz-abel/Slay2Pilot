@@ -6,6 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Bundles.cs;../CatalogFiles.cs;../GameInstallation.cs;../History.cs;../LocalEngine.cs;../ModManager.cs" />
+    <Compile Include="../SteamLifetime.cs;../Bundles.cs;../CatalogFiles.cs;../GameInstallation.cs;../History.cs;../LocalEngine.cs;../ModManager.cs" />
   </ItemGroup>
 </Project>

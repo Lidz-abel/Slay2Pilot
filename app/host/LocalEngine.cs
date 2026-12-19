@@ -21,6 +21,8 @@ internal sealed class LocalEngine(string? root = null, string? home = null) : ID
         UseProxy = false, AllowAutoRedirect = false
     }) { Timeout = TimeSpan.FromSeconds(2), MaxResponseContentBufferSize = 65536 };
 
+    public void InvalidateHandshake() => startedUtc = DateTime.UtcNow;
+
     public bool ModConnected
     {
         get
@@ -29,7 +31,9 @@ internal sealed class LocalEngine(string? root = null, string? home = null) : ID
             string path = Path.Combine(user, "handshake.json");
             try
             {
-                if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < startedUtc || new FileInfo(path).Length > 4096)
+                var stamp = File.GetLastWriteTimeUtc(path);
+                if (stamp < startedUtc || DateTime.UtcNow - stamp > TimeSpan.FromSeconds(20)
+                    || new FileInfo(path).Length > 4096)
                     return false;
                 using var file = JsonDocument.Parse(File.ReadAllBytes(path));
                 return file.RootElement.GetProperty("endpoint").GetString() == Endpoint &&
