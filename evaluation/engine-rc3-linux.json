@@ -1,0 +1,47 @@
+{
+  "scope": "local CPU, .NET vs Python ONNX Runtime on the same machine",
+  "runs": [
+    {
+      "precision": "fp32",
+      "frames": 618,
+      "rejected_negative_cases": 7,
+      "service_memory_KiB": {
+        "ready": {
+          "VmHWM": 271260,
+          "VmRSS": 271260
+        },
+        "after_replay": {
+          "VmHWM": 290716,
+          "VmRSS": 235784
+        }
+      },
+      "max_abs_error_vs_python_ort": 2.960357670112046e-08,
+      "first_action_matches": 618,
+      "engine_ms": {
+        "p50": 6.0899,
+        "p95": 13.5177
+      }
+    },
+    {
+      "precision": "int8",
+      "frames": 618,
+      "rejected_negative_cases": 7,
+      "service_memory_KiB": {
+        "ready": {
+          "VmHWM": 207172,
+          "VmRSS": 207172
+        },
+        "after_replay": {
+          "VmHWM": 241388,
+          "VmRSS": 241388
+        }
+      },
+      "max_abs_error_vs_python_ort": 2.9724121053398278e-08,
+      "first_action_matches": 618,
+      "engine_ms": {
+        "p50": 7.6456,
+        "p95": 17.5031
+      }
+    }
+  ]
+}

@@ -4,8 +4,8 @@
     "game": "v0.115.0",
     "game_build": "5b7e59a8",
     "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
-    "mod_revision": "c0b61fd",
-    "mod_sha256": "847c5ff2c1b42737aef53b4e52c459041aaf17d9d50b669947e4095c42291648",
+    "mod_revision": "b4a64d6",
+    "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
     "encoder_revision": "e7b9e721301563f6058285f637e0052b7708c17e",
     "observation_format": 29,
     "model": "Ironclad v9799 EMA",
@@ -14,9 +14,9 @@
   "scenario_checks": [
     {
       "area": "Protocol and permission gates",
-      "passed": 66,
+      "passed": 88,
       "failed": 0,
-      "method": "Game-free .NET checks compiled from the production sources in mod/tests. Includes probability ordering, stale responses, single dispatch, pause, retry and local data lifecycle."
+      "method": "Game-free .NET checks compiled from the production sources in mod/tests. Includes probability ordering, stale responses, single dispatch, pause, retry and local data lifecycle. Includes lifetime checks, intervention sources and sustained errors with changing messages."
     },
     {
       "area": "Merchant, potion and embedded event routing",
@@ -53,6 +53,12 @@
       "passed": 12,
       "failed": 0,
       "method": "Compiled panel with sample text and values. Covers drag, bounds, collapse, persistence and the last report. Also listed in mod-ui.json."
+    },
+    {
+      "area": "Manual takeover controls",
+      "passed": 9,
+      "failed": 0,
+      "method": "Real panel under Xvfb with a synthetic pending choice and an in-memory recap. Includes Auto off, Pause, Refresh and Esc, repeated input and system stops. Refresh does not perform a network call here."
     }
   ],
   "private_frame_replay": {
