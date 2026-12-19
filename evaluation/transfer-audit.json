@@ -1,0 +1,33 @@
+{
+  "records_sha256": "ad0432a1a35b3d935757b2652389f7bd75ace4d885be790c16e750e2d9651a18",
+  "panel": "slay2pilot-dev-v115-onnx-01",
+  "pairs": 128,
+  "v114_disjoint_seed_counts": {
+    "development": 512,
+    "checkpoint": 2048,
+    "search": 2048
+  },
+  "v115_disjoint_seed_count": 269,
+  "wins": {
+    "fp32": 78,
+    "int8": 82
+  },
+  "both_win": 68,
+  "both_lose": 36,
+  "int8_only": 14,
+  "fp32_only": 10,
+  "int8_minus_fp32": 0.03125,
+  "paired_95": [
+    -0.08688610458373294,
+    0.14702567973292802
+  ],
+  "method": "Bonferroni combination of two 97.5% Wilson intervals for discordant proportions",
+  "replay": {
+    "matching_terminal_records": 256,
+    "checked_actions": {
+      "fp32": 81376,
+      "int8": 82888
+    },
+    "candidate_count_and_choice_sha256": "13dd4de9fc0c238866aef0fbf319e2ec985d4d1fc90ecce451e690704cea7af4"
+  }
+}

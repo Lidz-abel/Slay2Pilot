@@ -69,3 +69,27 @@ The [128-seed development panel](paired.json), [PyTorch replay comparison](parit
 measure the exported policies and their integration. See the [inference notes](../inference)
 for the model comparison and reproduction commands. These tests do not
 measure live Windows gameplay or the benefit to a human player.
+
+On the 128 v0.115.0 pairs, both models won 68 games and lost 36.
+INT8 alone won 14 and FP32 alone won 10. The difference of **+3.13
+percentage points** has a paired 95% interval of **−8.69 to +14.70**
+using the Bonferroni combination of Wilson intervals for the two
+discordant proportions. This sample cannot establish a win-rate advantage
+for either model.
+
+The [transfer audit](transfer-audit.json) checks the panel against 4,877
+earlier evaluation seed strings. None match. This check does not cover all
+training states. The saved records contain terminal summaries. In a separate
+replay, the C# engine accepted all 81,376 FP32 and 82,888 INT8 actions,
+and all 256 runs matched the saved summaries. The action fingerprint
+covers the replay only.
+
+With the [inference dependencies](../inference/requirements.txt) installed,
+the first command verifies the public summaries. The second repeats the
+action checks with the matching [simulator setup](../inference/README.md)
+and both model files.
+
+```sh
+python evaluation/verify_transfer.py
+python evaluation/verify_transfer.py --upstream "$UPSTREAM" --models artifacts/model --workers 4
+```
