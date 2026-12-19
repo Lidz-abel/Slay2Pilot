@@ -12,7 +12,8 @@ The test matrix separates a decision made in a simulator from a button pressed i
 | Native service | [Linux replay](../evaluation/engine-linux.json) matched Python ONNX Runtime on all 618 top actions per graph and rejected seven malformed or incompatible requests per graph | Service memory and timing exclude the game, UI and Python reference process |
 | Compiled Mod | [Bridge replay](../evaluation/interop.json) accepted 618 replies per precision with matching IDs | Same corpus as the service test |
 | Game controls | [194 assertions](../evaluation/mod-scenarios.json) across seven groups include reward continuation, shops, potion picks and skips, events, dragging, reporting and reconnect | .NET and Godot fixtures on Linux. Each assertion is a check, not a separate game |
-| Final transition | [One 582-decision regression trace](../evaluation/mod-scenarios.json) reached the Architect dialogue and Proceed. The recorded report captured 51/107 HP before cleanup, 9 normal kills, 11 elites, 4 bosses and 10 gold left from 1,354 gained | Selected successful headless trace. Graphical clicks at the Architect remain unverified |
+| Final transition | [One 582-decision regression trace](../evaluation/mod-scenarios.json) reached the Architect dialogue and Proceed. The recorded report captured 51/107 HP before cleanup, 9 normal kills, 11 elites, 4 bosses and 10 gold left from 1,354 gained | Selected successful headless trace. The trace contains decisions only |
+| Architect callbacks | [Callback test](../tests/architect) and [results](../evaluation/architect.json) cover the dialogue choice and final Proceed with the released Mod. Both CPU models triggered each choice once and reached one victory request | A constructed Godot scene with the original game callbacks, two recorded observations and substituted animation timing. The test stops before scene changes and saving. Live Windows timing and final settlement remain open |
 
 ## Reproduce the public checks
 
@@ -25,17 +26,18 @@ python -m unittest discover -s tests -p test_package_windows.py
 dotnet run --project mod/tests -c Release
 dotnet run --project app/host/tests -c Release
 python evaluation/verify.py --dashboard artifacts/dashboard.html
+python evaluation/verify_transfer.py
 python -m pip install playwright
 python -m playwright install chromium
 python tests/frontend.py
 python tests/review_session.py
 ```
 
-The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
+The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The [installation lifecycle test](../app/host/README.md) uses a temporary Steam library and both locally built ZIPs. All 56 checks passed against the RC2 payloads with the three matching game assemblies and a legacy Mod fixture. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
 
 ## Live Windows acceptance
 
-A full RC1 playthrough is pending. Screenshots of an earlier Windows trial document the initial interaction design and its failure cases. They cannot establish reliability for the new local build.
+A full Windows playthrough of the local build is pending. Screenshots of an earlier Windows trial document the initial interaction design and its failure cases. They cannot establish reliability for the new local build.
 
 For one concentrated test session, record build, precision, scenario, expected action, actual outcome and each manual intervention. Mark any unencountered scenario as untested.
 

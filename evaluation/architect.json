@@ -1,0 +1,55 @@
+{
+  "scenario": "The Architect dialogue followed by the model-owned Proceed option",
+  "harness": "tests/architect",
+  "environment": "Linux x64, Godot .NET 4.5.1 in headless mode, .NET 9",
+  "game": "v0.115.0 / 5b7e59a8",
+  "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "mod_sha256": "847c5ff2c1b42737aef53b4e52c459041aaf17d9d50b669947e4095c42291648",
+  "runs": [
+    {
+      "mode": "callback only",
+      "checks_passed": 24,
+      "checks_failed": 0
+    },
+    {
+      "mode": "fp32",
+      "checks_passed": 28,
+      "checks_failed": 0,
+      "model_sha256": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610"
+    },
+    {
+      "mode": "int8",
+      "checks_passed": 28,
+      "checks_failed": 0,
+      "model_sha256": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04"
+    }
+  ],
+  "method": [
+    "The game creates both options. The Mod rejects hidden, input-ignoring, ambiguous and stale controls.",
+    "In callback-only mode the harness supplies the singleton action to the release permission gate. Both buttons share a synthetic observation ID. The native control identity distinguishes them.",
+    "FP32 and INT8 use the same two recorded v29 observations at LiveCapture.Encode. Both runs exercise the local engine, release panel and controller, and original native option callbacks.",
+    "One automatic button signal starts each engine case. Four extra controller ticks during each pending action yield no duplicate selection.",
+    "The three runs repeat one scenario and share assertions. They do not estimate win rate."
+  ],
+  "limitations": [
+    "The test supplies a synthetic two-line dialogue, run and native control scene. It creates the replacement button from the new EventOption.",
+    "Localization and animation waits are substituted. The fixture intercepts RunManager.WinRun before saving or changing scenes.",
+    "Windows Steam startup, the original rendered scene, live observation encoding and a full graphical playthrough remain unverified by this test."
+  ],
+  "engine_sha256": "e74d247e47f7e7d03b9bfb1f64cbaff3f913513f021ba3b808fbf51110612950",
+  "counts_per_run": {
+    "room_callbacks": [
+      "THE_ARCHITECT.dialogue.0",
+      "PROCEED"
+    ],
+    "chosen_callbacks": [
+      "THE_ARCHITECT.dialogue.0",
+      "PROCEED"
+    ],
+    "dialogue_advances": 1,
+    "intercepted_run_manager_wins": 1,
+    "event_synchronizer_calls": 2,
+    "granted_choices": 2,
+    "permission_requests": 2
+  }
+}

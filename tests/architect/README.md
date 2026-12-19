@@ -1,0 +1,35 @@
+# The Architect · dialogue and Proceed
+
+This regression checks whether the released Mod can submit the two final event choices exactly once. It runs on Linux x64 in a temporary Godot .NET project using the managed assemblies from an owned Windows v0.115.0 installation, build **5b7e59a8**. It never launches Steam or opens a save.
+
+## Reproduce the callback check
+
+Use Python 3.10 or newer, the .NET 9 SDK and the Linux Godot **4.5.1 .NET** editor. Keep its bundled `GodotSharp/Tools/nupkgs` folder in place. Extract the [release Mod](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.1). The test checks the game and Mod DLLs against the SHA-256 digests in the [recorded result](../../evaluation/architect.json).
+
+From the repository root, point `GAME` at the directory containing `sts2.dll`, `0Harmony.dll`, `SmartFormat.dll` and `SmartFormat.ZString.dll`. Set `GODOT` to the editor executable and `MOD` to the extracted `StsLabMod.dll`. Run the following command.
+
+```bash
+python3 tests/architect/run.py --game "$GAME" --godot "$GODOT" --mod "$MOD"
+```
+
+The default test needs no models or replay files. It checks 24 assertions and prints an aggregate JSON report. Pass `--output` with a destination filename to save the report. The fixture never writes to the game directory.
+
+The native game creates both options. Its final `PROCEED` has `IsProceed=false` and goes through the policy path. An ordinary finished event exposes a separate UI continuation. The fixture presents the two single-choice decisions with the same synthetic observation ID so the Mod must distinguish their native controls. The release gate grants automatic execution to the only choice. The original button, room, single-player synchronizer and event handlers must each process the dialogue and then Proceed. Exactly one win request must reach the intercepted manager.
+
+## Optional local inference check
+
+For this mode, supply two private, labelled v29 observations in order. Each must contain one legal action. The first label must be `THE_ARCHITECT.dialogue.0`, the second `PROCEED`. The archived development observations are excluded from this repository. Equivalent observations from the same build may be used. Keep `bridge-config.json` alongside the Mod DLL. Place the two released `slay2pilot-v9799-*.onnx` files in the directory named by `MODELS`.
+
+```bash
+dotnet build engine/Slay2Pilot.Engine.csproj -c Release
+python3 tests/architect/run.py --game "$GAME" --godot "$GODOT" --mod "$MOD" \
+  --models "$MODELS" --frames "$DIALOGUE_FRAME" "$PROCEED_FRAME"
+```
+
+This repeats the callback test, then runs 28 checks with FP32 and 28 with INT8. Each model runs in a separate local process on a loopback port. The harness substitutes the two observations at `LiveCapture.Encode`. The released controller reads the scene, requests recommendations from the engine, and waits for the panel's automatic button signal before acting. Four extra controller ticks during each pending operation test duplicate suppression. These are repetitions of one scenario.
+
+## What still needs a Windows check
+
+The test constructs a two-line dialogue, a visible combat backdrop and a native button for each option. It replaces localization and animation timing and stops `RunManager.WinRun` before saving or changing scenes. It cannot verify the original scene's rendering and timing, the live observation encoder or an entire Windows run.
+
+For live confirmation, record an unsaved Ironclad practice run from the start of the final event. Once an actionable recommendation appears, enable automatic operation once. Keep the game in focus and avoid further input. Check for one dialogue action, one Proceed action and one victory report. If it pauses, note the selected precision, visible control and panel status before taking over.
