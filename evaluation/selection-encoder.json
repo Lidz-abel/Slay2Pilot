@@ -1,0 +1,49 @@
+{
+  "harness": "tests/selection_encoder",
+  "scope": "Two optional potion selections in a single development run, Linux x64, .NET 9",
+  "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "simulator_sha256": "6b2c17c19e236bfef140e885e78df253d9c836f1f553168452be78a4c1b23bc0",
+  "replay_sha256": "abd3751bddd5bae6f1002d89f3f9ae377812fd4f9c6c53b24475e2ca99730454",
+  "actions_replayed": 554,
+  "simulator_frames_checked": 555,
+  "prompts": [
+    {
+      "step": 364,
+      "potion": "POWER_POTION",
+      "tokens": 73,
+      "candidates": [
+        "CRUELTY",
+        "INFERNO",
+        "DEMON_FORM",
+        "Skip"
+      ],
+      "numeric_bytes_compared": 11340,
+      "different_numeric_bytes": 0,
+      "private_slots_zero": true
+    },
+    {
+      "step": 554,
+      "potion": "SKILL_POTION",
+      "tokens": 91,
+      "candidates": [
+        "TRUE_GRIT",
+        "ONE_TWO_PUNCH",
+        "PRIMAL_FORCE",
+        "Skip"
+      ],
+      "numeric_bytes_compared": 14004,
+      "different_numeric_bytes": 0,
+      "private_slots_zero": true
+    }
+  ],
+  "method": [
+    "Replayed recorded actions from the start. Compared each simulator frame including its labels to the recording.",
+    "Verified the Mod tracked the same potion object and selection purpose. Passed the pending game cards and selection bounds to the release adapter.",
+    "Invoked LiveSelection.Build and unpatched LiveCapture.Encode. Compared all numeric bytes including step and counter fields. Checked the localized labels separately."
+  ],
+  "limitations": [
+    "The probe supplies selection metadata and the simulator step count. It does not exercise Godot screen capture or click any controls.",
+    "The native callback regression uses the same prompts in a separate process. Neither probe measures Windows gameplay or win rate."
+  ]
+}
