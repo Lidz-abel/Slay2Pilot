@@ -67,7 +67,8 @@ public sealed class BridgeController
     private Button automatic = null!, step = null!, previous = null!, next = null!, play = null!;
     private bool healthy;
     private bool dispatchOverdue;
-    private int healthEpoch;
+    private readonly ServicePulse pulse = new();
+    private readonly ConcurrentQueue<Action> healthUpdates = new();
     private CancellationTokenSource? pending;
     private LiveFrame? current;
     private object? observedRun;
@@ -159,7 +160,7 @@ public sealed class BridgeController
         {
             Pause("正在连接推理服务…");
             retryAfter = DateTime.MinValue;
-            CheckService();
+            CheckService(immediate: true);
         };
         mode = TextLine(box);
         mode.Modulate = PanelArt.Mint;
@@ -223,7 +224,7 @@ public sealed class BridgeController
         tree.ProcessFrame += Tick;
         tree.Root.WindowInput += OnInput;
         tree.Root.TreeExiting += Close;
-        CheckService();
+        CheckService(immediate: true);
     }
 
     private bool Browse(DecisionGate.Display d, int offset)
@@ -260,7 +261,7 @@ public sealed class BridgeController
         if (observedRun is null)
         {
             var ready = PracticeRun.Armed ? "已预约 A10 练习" : "单人铁甲战士";
-            mode.Text = (healthy ? "已连接" : "未连接，请刷新") + $" · {ready} · F8 隐藏";
+            mode.Text = (healthy ? "已连接" : "正在重连") + $" · {ready} · F8 隐藏";
         }
         if (practice.Visible)
         {
@@ -272,33 +273,40 @@ public sealed class BridgeController
         layout.Fit();
     }
 
-    private void CheckService()
+    private void CheckService(bool immediate = false)
     {
-        healthy = false;
-        UpdateControls();
-        int epoch = ++healthEpoch;
+        if (immediate)
+        {
+            healthy = false;
+            UpdateControls();
+        }
+        if (pulse.Begin(System.Environment.TickCount64, immediate) is not long id) return;
         _ = Task.Run(async () =>
         {
             try
             {
-                var body = await http.GetStringAsync(settings["endpoint"].TrimEnd('/') + "/health");
+                var body = await http.GetStringAsync(settings["endpoint"] + "/health");
                 using var doc = JsonDocument.Parse(body);
                 BridgeHealth.Validate(doc.RootElement, settings);
-                completed.Enqueue(() =>
+                healthUpdates.Enqueue(() =>
                 {
-                    if (epoch != healthEpoch) return;
-                    healthy = true;
+                    if (!pulse.Finish(id, System.Environment.TickCount64, true)) return;
+                    // A restarted launcher requires a fresh proof even if the
+                    // engine came back between two consecutive health checks.
                     DesktopFiles.Handshake(settings);
-                    message.Text = "服务已连接，等待对局";
+                    if (healthy) return;
+                    healthy = true;
+                    message.Text = observedRun == null ? "服务已连接，等待对局" : "服务已连接，当前仅显示建议";
                     UpdateControls();
                 });
             }
             catch (Exception ex)
             {
-                completed.Enqueue(() =>
+                healthUpdates.Enqueue(() =>
                 {
-                    if (epoch != healthEpoch) return;
-                    Pause("连接失败，请启动 Slay2Pilot 后刷新");
+                    if (!pulse.Finish(id, System.Environment.TickCount64, false) || (!healthy && !immediate)) return;
+                    healthy = false;
+                    Pause("连接失败，已暂停并尝试重连");
                     Log("health_failed", new { error = ex.Message });
                 });
             }
@@ -337,6 +345,10 @@ public sealed class BridgeController
         elapsed = 0;
         try
         {
+            // Keep the desktop handshake alive even at menus and on screens
+            // where capturing a gameplay decision is temporarily impossible.
+            while (healthUpdates.TryDequeue(out var update)) update();
+            CheckService();
             var manager = MegaCrit.Sts2.Core.Runs.RunManager.Instance;
             object? run = manager.IsInProgress ? manager.DebugOnlyGetState() : null;
             runEnded = run != null && (manager.HasRunEnded || run is MegaCrit.Sts2.Core.Runs.RunState { IsGameOver: true });
@@ -419,7 +431,7 @@ public sealed class BridgeController
                 advice.Clear(dispatchOverdue ? "游戏尚未确认局面变化" : "等待上一步完成");
                 return;
             }
-            if (!healthy) { advice.Clear("服务未连接，请点击刷新"); return; }
+            if (!healthy) { advice.Clear("等待 Slay2Pilot 启动，正在重连"); return; }
             if (gate.Take(current.ControlId, current.Decision.Choices.Count) is { } permission)
             {
                 Execute(current, permission);
@@ -539,8 +551,9 @@ public sealed class BridgeController
                     if (pending != source) return;
                     Log("request_failed", new { request_id = ticket.requestId, state_id = frame.StateId,
                         elapsed_ms = duration, error = e.ToString() });
+                    pulse.Disconnect(System.Environment.TickCount64);
                     healthy = false;
-                    Pause("推理服务不可用，请启动 Slay2Pilot 后刷新");
+                    Pause("推理服务不可用，已暂停并尝试重连");
                 });
             }
         });
@@ -596,7 +609,7 @@ public sealed class BridgeController
         layout.Close();
         RunRecap.Close();
         marker?.Dispose();
-        ++healthEpoch;
+        pulse.Close();
         gate.Pause();
         CancelRequest();
         http.Dispose();

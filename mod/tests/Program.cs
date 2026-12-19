@@ -115,11 +115,32 @@ var watchdog = new CaptureWatchdog();
 Check(!watchdog.Observe(true, false, now) && watchdog.Observe(true, false, now.AddSeconds(30)) &&
       !watchdog.Observe(true, true, now.AddSeconds(31)), "waiting timeout");
 
+// A restarted desktop host rejects the previous process's handshake. Poll
+// while idle too, and never bring back a stale approval after a disconnect.
+var pulse = new ServicePulse();
+var firstPing = pulse.Begin(0, true)!.Value;
+Check(pulse.Begin(20_000) == null && pulse.Begin(20_000, true) == null, "one outstanding health check");
+Check(pulse.Finish(firstPing, 20_010, true) && pulse.Begin(25_009) == null, "healthy interval");
+var heartbeat = pulse.Begin(25_010)!.Value;
+Check(pulse.Finish(heartbeat, 25_020, false) && pulse.Begin(27_519) == null, "retry interval");
+var retry = pulse.Begin(27_520)!.Value;
+Check(pulse.Finish(retry, 27_540, true), "automatic reconnect without a gameplay decision");
+var stale = pulse.Begin(27_550, true)!.Value;
+pulse.Disconnect(27_560);
+Check(!pulse.Finish(stale, 27_590, true), "a failed request invalidates the in-flight health reply");
+var finalPing = pulse.Begin(30_060)!.Value;
+pulse.Close();
+Check(!pulse.Finish(finalPing, 30_070, true) && pulse.Begin(40_000, true) == null, "shutdown closes the heartbeat");
+
 var temp = Directory.CreateTempSubdirectory("slay2pilot-test-");
 try
 {
     string file(string name) => Path.Combine(temp.FullName, "Slay2Pilot", name);
     DesktopFiles.Handshake(cfg, temp.FullName);
+    File.SetLastWriteTimeUtc(file("handshake.json"), now.UtcDateTime);
+    DesktopFiles.Handshake(cfg, temp.FullName);
+    Check(File.GetLastWriteTimeUtc(file("handshake.json")) > now.UtcDateTime.AddMinutes(1),
+          "refresh handshake for a new engine at the same endpoint");
     cfg["endpoint"] = "http://127.0.0.1:31711";
     DesktopFiles.Handshake(cfg, temp.FullName);
     var handshake = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllBytes(file("handshake.json")))!;

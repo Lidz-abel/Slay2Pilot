@@ -34,6 +34,6 @@ On first launch the public bundle downloads and verifies the three catalogs into
 
 Run `dotnet run --project mod/tests -c Release` without installing the game. The checks cover model identity, response ordering, action permissions, nested choices, timeouts, local history and the desktop handshake. A Windows playthrough is still required to validate game integration.
 
-The mod only connects to `127.0.0.1`. After matching the model and service, it writes `handshake.json` in `%LOCALAPPDATA%\Slay2Pilot`. The same folder holds aggregate run results in `history.jsonl`. The game's Godot user-data folder stores the last report, panel position and rotating local error log. The assistant uses public observations without a run seed, replay prefix or game save in the inference request.
+The mod only connects to `127.0.0.1`. After matching the model and service, it refreshes `handshake.json` in `%LOCALAPPDATA%\Slay2Pilot` about every five seconds. A failed connection pauses automatic play. The mod retries on the same port and returns to advice mode once the service recovers. The same folder holds aggregate run results in `history.jsonl`. The game's Godot user-data folder stores the last report, panel position and rotating local error log. The assistant uses public observations without a run seed, replay prefix or game save in the inference request.
 
 See [third-party notices](notices/THIRD_PARTY_NOTICES.txt) for encoder and integration credits.
