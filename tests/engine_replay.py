@@ -20,6 +20,15 @@ sys.path.insert(0, str(ROOT))
 from inference.policy import Policy
 
 
+def memory_kib(worker):
+    """Read the native service process only. VmHWM includes model loading."""
+    if not sys.platform.startswith("linux"):
+        return {}
+    lines = Path(f"/proc/{worker.pid}/status").read_text().splitlines()
+    return {key: int(line.split()[1]) for line in lines
+            for key in ("VmRSS", "VmHWM") if line.startswith(key + ":")}
+
+
 def run(executable, model, frames):
     ref = Policy(model)
     with socket.socket() as probe:
@@ -45,6 +54,8 @@ def run(executable, model, frames):
         assert health["model_sha256"] == hashlib.sha256(model.read_bytes()).hexdigest()
         assert health["search_enabled"] is False and health["tier"] == "fast"
         assert health["device"] == "cpu" and health["checkpoint_version"] == 9799
+
+        at_ready = memory_kib(worker)
 
         def post(payload, expected=200, **headers):
             connection.request("POST", "/recommend", json.dumps(payload),
@@ -79,6 +90,7 @@ def run(executable, model, frames):
             post(dict(payload, frame_base64=base64.b64encode(raw).decode(),
                       state_id=hashlib.sha256(raw).hexdigest()), 400)
         return {"precision": ref.precision, "frames": len(times), "rejected_negative_cases": 7,
+                "service_memory_KiB": {"ready": at_ready, "after_replay": memory_kib(worker)},
                 "max_abs_error_vs_python_ort": max(errors), "first_action_matches": len(times),
                 "engine_ms": {k: sorted(times)[ceil(len(times)*q)-1] for k, q in (("p50", .5), ("p95", .95))}}
     finally:
