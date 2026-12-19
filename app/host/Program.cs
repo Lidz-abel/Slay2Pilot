@@ -273,6 +273,10 @@ internal sealed class LauncherWindow : Window
             case "status": Send(force: true); return;
             case "minimize": WindowState = WindowState.Minimized; return;
             case "close": Close(); return;
+            case "runtimeHelp":
+                Process.Start(new ProcessStartInfo("https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist")
+                    { UseShellExecute = true });
+                return;
             case "openFolder":
                 Process.Start(new ProcessStartInfo(Storage.Home) { UseShellExecute = true });
                 return;
@@ -303,6 +307,15 @@ internal sealed class LauncherWindow : Window
                     precision = requested.Precision;
                     Save();
                     Update("idle", $"已选择 {precision.ToUpperInvariant()} 模型。");
+                    return;
+                case "testModel":
+                    var label = requested.Precision.ToUpperInvariant();
+                    Update("checking", $"正在用 {label} 进行本机 CPU 自检…");
+                    var path = await Task.Run(() => models.Verified(requested), ct);
+                    if (path == null) throw new InvalidDataException("模型缺失或校验失败。请先下载或导入模型。");
+                    await InferenceCheck.RunAsync(requested, path, ct);
+                    ct.ThrowIfCancellationRequested();
+                    Update("idle", $"{label} 本机自检通过。已验证 1、3、5 个候选动作的推理结果，未启动游戏。");
                     return;
                 case "download":
                 case "importModel":

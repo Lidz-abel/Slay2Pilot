@@ -69,6 +69,16 @@ internal sealed class LocalEngine(string? root = null, string? home = null) : ID
             throw new InvalidDataException("服务未提供本地 CPU 兼容模式。");
     }
 
+    internal static string ExitHint(string runtime, string system, string original)
+    {
+        if (!File.Exists(Path.Combine(runtime, "onnxruntime.dll")))
+            return "缺少 onnxruntime.dll，请完整解压启动器后重试。";
+        string[] required = ["MSVCP140.dll", "MSVCP140_1.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"];
+        if (required.Any(name => !File.Exists(Path.Combine(runtime, name)) && !File.Exists(Path.Combine(system, name))))
+            return "未找到完整的 Microsoft Visual C++ x64 运行库。请打开「指南」中的运行库下载页，安装或修复后重试。";
+        return original;
+    }
+
     public async Task StartAsync(ModelAsset model, string file, int? fixedPort, CancellationToken ct)
     {
         Stop();
@@ -105,7 +115,10 @@ internal sealed class LocalEngine(string? root = null, string? home = null) : ID
                 if (process.HasExited)
                 {
                     await process.WaitForExitAsync(ct);
-                    throw new InvalidOperationException($"推理服务已退出 ({process.ExitCode})。{lastError}");
+                    string detail = OperatingSystem.IsWindows()
+                        ? ExitHint(Path.GetDirectoryName(native)!, Environment.SystemDirectory, lastError)
+                        : lastError;
+                    throw new InvalidOperationException($"推理服务已退出 ({process.ExitCode})。{detail}");
                 }
                 try
                 {

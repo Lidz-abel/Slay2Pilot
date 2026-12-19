@@ -4,7 +4,7 @@ The WPF host serves the packaged interface through WebView2. It discovers Steam 
 
 ## Build and test
 
-Run from the repository root with the .NET 9 SDK. The published app targets Windows x64. The target PC needs the Microsoft Edge WebView2 Runtime, Steam and the supported v0.115.0 game build.
+Run from the repository root with the .NET 9 SDK. The published app targets Windows x64. The target PC needs the Microsoft Edge WebView2 Runtime, Microsoft Visual C++ v14 x64 Redistributable, Steam and the supported v0.115.0 game build.
 
 ```sh
 dotnet run --project app/host/tests/HostChecks.csproj
@@ -30,6 +30,8 @@ Keep the complete publish output, including `notices/` and `frontend/`. Add the 
 - `models/manifest.json` contains a `models` array. Each entry includes `precision` (`fp32` or `int8`), `file`, `bytes` or `sizeBytes`, lowercase `sha256`, and an optional HTTPS `url`. Supply the model beside the manifest, download it, or import the matching file through the app.
 
 ## Verification and recovery
+
+**模型 → 本机自检** checks a cached or bundled export without opening Steam. The host verifies the file, starts an isolated engine on a fresh loopback port, checks its identity and sends three synthetic public observations with 1, 3 and 5 actions. Each reply must come from the same instance and match the model, input digest and action count. The probabilities must sum to one within 0.00001, agree with the reference for that precision within 0.0002 per action and rank the reported action first. These synthetic reference values are used only by this optional diagnostic. The engine exits on success, failure or cancellation. The test leaves model preference, game files and run history alone.
 
 The launcher checks model SHA-256 digests on a background thread. It reuses a digest for display while the file path, size and creation and modification times remain unchanged. Every launch computes a fresh digest for the selected file. The launcher checks the user cache and then the bundled model. One valid copy is enough. WebView receives `models[].installed` for a verified copy and `models[].invalid` if a local file fails verification and neither location has a valid copy. Both flags are false when the model is missing. Import the matching ONNX file or download it again to repair the cache.
 

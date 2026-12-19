@@ -102,11 +102,25 @@ def check():
         find("nav [data-page=models]").click()
         show(models=broken)
         assert find("#models .invalid").count() == 2
+        probe = "#models [data-action=testModel][data-model=int8]"
+        assert find(probe).is_disabled()
         assert "重新下载" in find("#models [data-action=download][data-model=fp32]").inner_text()
         click("#models [data-action=download][data-model=fp32]", "download", precision="fp32")
         show(models=[dict(m,installed=False) for m in STATE["models"]])
         for op in ("download", "importModel"):
             click(f"#models [data-action={op}][data-model=fp32]", op, precision="fp32")
+        assert find(probe).is_disabled()
+        show(gameFound=False)
+        click(probe, "testModel", precision="int8")
+        show(phase="checking", message="正在进行自检")
+        assert find(probe).is_disabled()
+        click("#dismiss", "stop")
+        show(phase="running", serviceReady=True)
+        assert find(probe).is_disabled()
+        show()
+        find("nav [data-page=guide]").click()
+        find("#guide details").last.locator("summary").click()
+        click("#runtime-help", "runtimeHelp")
         show(canRestore=True, modInstalled=True)
         find(".settings").click()
         for op in ("restore", "uninstall", "browse", "openFolder"):

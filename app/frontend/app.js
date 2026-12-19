@@ -88,6 +88,7 @@ function drawModels() {
     action('selectModel', selected ? '已选用' : '选用', selected);
     if (model.downloadable) action('download', model.installed || model.invalid ? '重新下载' : '下载');
     action('importModel','导入');
+    action('testModel','本机自检',!model.installed);
     box.append(info,tools);
     node.append(box);
   }
@@ -184,6 +185,7 @@ function update(next) {
     btn.disabled = op === 'openFolder' ? preview : locked() || state.gameRunning ||
       (op === 'restore' && !state.canRestore) || (op === 'uninstall' && !state.modInstalled);
   }
+  $('#runtime-help').disabled = preview;
   drawModels();
   drawHistory();
   notice();

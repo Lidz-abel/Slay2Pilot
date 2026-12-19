@@ -20,6 +20,14 @@ void Reject<T>(Action action, string problem) where T : Exception
 }
 try
 {
+    var dlls = Directory.CreateDirectory(Path.Combine(root, "dll-check")).FullName;
+    var system = Directory.CreateDirectory(Path.Combine(root, "system-check")).FullName;
+    Check(LocalEngine.ExitHint(dlls, system, "failure").Contains("onnxruntime.dll"), "missing engine library");
+    File.WriteAllText(Path.Combine(dlls, "onnxruntime.dll"), "");
+    Check(LocalEngine.ExitHint(dlls, system, "failure").Contains("Visual C++"), "missing VC++ guidance");
+    foreach (var dll in new[] { "MSVCP140.dll", "MSVCP140_1.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll" })
+        File.WriteAllText(Path.Combine(system, dll), "");
+    Check(LocalEngine.ExitHint(dlls, system, "failure") == "failure", "preserve unrelated error");
     var lifetime = new SteamLifetime();
     lifetime.Start(false, 0);
     Check(lifetime.Poll(false, 5000) == SteamLifetime.Stage.Waiting, "Steam startup grace");
@@ -129,6 +137,20 @@ try
     });
     LocalEngine.CheckHealth(health, fp);
     Reject<InvalidDataException>(() => LocalEngine.CheckHealth(health, int8), "precision mismatch");
+    var instance = Guid.NewGuid();
+    JsonElement Reply(double[] values, int action = 1) => JsonSerializer.SerializeToElement(new
+    {
+        engine_instance = instance, model_precision = fp.Precision, model_sha256 = fp.Sha256,
+        checkpoint_sha256 = GameInstallation.Checkpoint, request_id = 3, state_id = "sample", search_enabled = false,
+        policy_action = action, action, policy_probabilities = values
+    });
+    double[] expected = [0.158356, 0.7720966, 0.0695474];
+    InferenceCheck.Validate(Reply(expected), fp, 3, "sample", instance);
+    Reject<InvalidDataException>(() => InferenceCheck.Validate(Reply(expected), fp, 3, "other", instance), "stale state");
+    Reject<InvalidDataException>(() => InferenceCheck.Validate(Reply(expected), fp, 3, "sample", Guid.NewGuid()), "replaced service");
+    Reject<InvalidDataException>(() => InferenceCheck.Validate(Reply(expected, 0), fp, 3, "sample", instance), "wrong winner");
+    Reject<InvalidDataException>(() => InferenceCheck.Validate(Reply([0.5, 0.5]), fp, 3, "sample", instance), "truncated result");
+    Reject<InvalidDataException>(() => InferenceCheck.Validate(Reply([0.25, 0.5, 0.25]), fp, 3, "sample", instance), "wrong scores");
     Reject<InvalidDataException>(() => LocalEngine.CheckHealth(health, fp with { Sha256 = "bad" }), "hash mismatch");
     if (OperatingSystem.IsLinux() && File.Exists("/usr/bin/python3"))
     {
@@ -186,6 +208,16 @@ try
             Check(engine.Ready && !engine.ModConnected, "live CPU engine health for " + precision);
             engine.Stop();
             Check(!engine.Ready, "stop CPU engine for " + precision);
+            await InferenceCheck.RunAsync(weights, modelPath, default, root);
+            Check(!engine.Ready && !engine.ModConnected, "isolated local diagnostic for " + precision);
+            using var stop = new CancellationTokenSource();
+            stop.Cancel();
+            try
+            {
+                await InferenceCheck.RunAsync(weights, modelPath, stop.Token, root);
+                throw new Exception("cancelled diagnostic ran to completion");
+            }
+            catch (OperationCanceledException) { checks++; }
         }
     }
     if (args.Length == 3)
