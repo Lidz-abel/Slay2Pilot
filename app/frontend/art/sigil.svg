@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 144" role="img" aria-label="Slay2Pilot">
+  <defs>
+    <linearGradient id="edge" x1="0" x2=".4" y2="1">
+      <stop stop-color="#fff2bc"/><stop offset=".52" stop-color="#f9cc7a"/><stop offset="1" stop-color="#b47131"/>
+    </linearGradient>
+    <linearGradient id="night" x2=".25" y2="1">
+      <stop stop-color="#193237"/><stop offset="1" stop-color="#08161b"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 3 88 29 117 35 112 91 99 111 64 140 29 111 16 91 11 35 40 29Z" fill="url(#night)" stroke="#091419" stroke-width="5"/>
+  <path d="M64 5 87 30 115 36 110 89 98 109 64 137 30 109 18 89 13 36 41 30Z" fill="none" stroke="url(#edge)" stroke-width="3"/>
+  <path d="m40 36-20 5 4 46 12 19 28 23 28-23 12-19 4-46-20-5" fill="none" stroke="#be9756" stroke-width="1.4"/>
+  <path d="m29 93 18-42 6 7 4-20 5-4 2-20 5 20 6 6 3 19 6-13 15 49-35 27Z" fill="#a02d25"/>
+  <path d="m39 51 10-14 2 7 7-16 6-16 6 16 6 16 3-7 12 15-16-8-11-6-10 4Z" fill="url(#edge)"/>
+  <path d="M33 66C33 46 52 36 71 40 94 44 102 64 83 79L57 96 88 93 101 82 95 108 85 105 28 105 41 91 70 72C82 62 78 51 66 50 54 48 49 55 52 63L42 74Z" fill="url(#edge)" stroke="#1a1b1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m64 106 4 7 9 1-9 2-4 8-3-8-10-2 10-1Z" fill="#ffe0a0"/>
+</svg>
