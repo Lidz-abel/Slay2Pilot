@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <ApplicationIcon Condition="Exists('../../assets/branding/Slay2Pilot.ico')">../../assets/branding/Slay2Pilot.ico</ApplicationIcon>
+    <AssemblyName>Slay2Pilot</AssemblyName>
+    <AssemblyTitle>Slay2Pilot</AssemblyTitle>
+    <Product>Slay2Pilot</Product>
+    <Version>1.0.0</Version>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
+    <Compile Remove="tests/**/*.cs" />
+    <Content Include="../frontend/**/*" Link="frontend/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish">
+    <PropertyGroup>
+      <WebViewPackage>$(NuGetPackageRoot)/microsoft.web.webview2/1.0.3537.50</WebViewPackage>
+      <CorePackage>@(ResolvedRuntimePack-&gt;WithMetadataValue('FrameworkName', 'Microsoft.NETCore.App')-&gt;'%(PackageDirectory)')</CorePackage>
+      <DesktopPackage>@(ResolvedRuntimePack-&gt;WithMetadataValue('FrameworkName', 'Microsoft.WindowsDesktop.App')-&gt;'%(PackageDirectory)')</DesktopPackage>
+    </PropertyGroup>
+    <Copy SourceFiles="$(WebViewPackage)/LICENSE.txt;$(WebViewPackage)/NOTICE.txt" DestinationFolder="$(PublishDir)notices/WebView2" />
+    <Copy Condition="Exists('$(CorePackage)/LICENSE.TXT')" SourceFiles="$(CorePackage)/LICENSE.TXT;$(CorePackage)/THIRD-PARTY-NOTICES.TXT" DestinationFolder="$(PublishDir)notices/DotNet" />
+    <Copy Condition="Exists('$(DesktopPackage)/LICENSE')" SourceFiles="$(DesktopPackage)/LICENSE" DestinationFolder="$(PublishDir)notices/WindowsDesktop" />
+  </Target>
+</Project>
