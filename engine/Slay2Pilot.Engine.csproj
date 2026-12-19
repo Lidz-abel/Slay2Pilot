@@ -5,7 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.0.0</Version>
-    <DebugType>embedded</DebugType>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
