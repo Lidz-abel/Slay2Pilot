@@ -46,6 +46,8 @@
 
 可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/review-session.html)可分别标注 20 个场景的结果和时间点，关联一局战报并导出英文记录。没遇到的场景保留为“未观察”。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
 
+开发者可用自己的模拟器观测[构建离线模型对比工具](tools/policy_demo/README.md)。导入两份 ONNX 后，浏览器会在本机计算同一局面下每个合法动作的概率。[618 帧对拍记录](evaluation/browser-replay.json)包含 FP32 和 INT8 首选不同的两次决策。
+
 ## 常见问题
 
 - **提示版本不符**　核对游戏目录的 release_info.json。版本、构建号和程序集均需匹配。校验失败时会停止安装。请勿覆盖 Steam 的游戏文件。

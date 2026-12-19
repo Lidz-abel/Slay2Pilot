@@ -1,0 +1,61 @@
+{
+  "scope": "Fixed development inputs, one CPU thread per graph. No game actions or search.",
+  "platform": "Linux x86_64",
+  "browser": "Chromium 160.0.8195.19",
+  "offline": true,
+  "external_requests": 0,
+  "page_errors": 0,
+  "runtime": "ONNX Runtime Web 1.31.1",
+  "python_ort": "1.32.0",
+  "replay_sha256": "abd3751bddd5bae6f1002d89f3f9ae377812fd4f9c6c53b24475e2ca99730454",
+  "frames": 618,
+  "fp32_int8_first_choice_matches": 616,
+  "python_reversals_in_fp32_order": [
+    {
+      "kind": 8,
+      "legal_choices": 12,
+      "fp32": [
+        0.30861780047416687,
+        0.30845773220062256
+      ],
+      "int8": [
+        0.30947229266166687,
+        0.30991944670677185
+      ]
+    },
+    {
+      "kind": 1,
+      "legal_choices": 11,
+      "fp32": [
+        0.47954145073890686,
+        0.46171003580093384
+      ],
+      "int8": [
+        0.4532736837863922,
+        0.4839026927947998
+      ]
+    }
+  ],
+  "fp32": {
+    "sha256": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
+    "valid_distributions": 618,
+    "exact_argmax_matches_vs_python": 618,
+    "worst_reference_probability_gap": 0.0,
+    "max_abs_error_per_frame": {
+      "median": 2.384185791015625e-07,
+      "p95": 2.539157867431635e-06,
+      "max": 7.838010787963867e-06
+    }
+  },
+  "int8": {
+    "sha256": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04",
+    "valid_distributions": 618,
+    "exact_argmax_matches_vs_python": 618,
+    "worst_reference_probability_gap": 0.0,
+    "max_abs_error_per_frame": {
+      "median": 1.7881393432617188e-07,
+      "p95": 2.771615982055664e-06,
+      "max": 1.1801719665527344e-05
+    }
+  }
+}

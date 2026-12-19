@@ -68,6 +68,7 @@ The Windows launcher uses the direct policy. The last two rows use a separate se
 | --- | --- |
 | How does a choice reach the game? | [Architecture](docs/architecture.md) · [Launcher](app/host) · [Engine](engine) · [Mod](mod) |
 | How was the model trained and selected? | [Configuration](configs/final.json) · [Training, loss and entropy curves](evaluation/README.md) · [Paper](paper/report.pdf) |
+| Can I compare the two exports offline? | [Build a browser viewer from your own observations](tools/policy_demo/README.md) · [618-frame check](evaluation/browser-replay.json) |
 | How do I review a recording? | [Download the offline review tool](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/review-session.html) · [Instructions](docs/verification.md#review-a-session-offline) |
 | Which checks have passed? | [Evidence and limitations](docs/verification.md) · [Replay harness](tests/mod_replay) |
 | How do I build the app? | [Packaging instructions](tools/PACKAGING.md) · [Model tools](inference) |

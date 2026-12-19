@@ -61,3 +61,21 @@ move, every displayed probability against Python, invalid file size, a
 single changed byte, joint and sequential loading, clearing and resizing.
 Browser checks measure inference on fixed inputs. They do not measure a
 win rate or exercise the Windows Mod.
+
+## Full development replay
+
+The [worker replay](../../tests/browser_replay.py) uses the same bundle
+with the entire 618-frame corpus. The script verifies the replay digest
+and both model digests before scoring each observation in the offline
+browser and in Python. It needs the original private development corpus.
+
+```sh
+python tests/browser_replay.py artifacts/policy-demo artifacts/model /path/to/development-frames
+```
+
+The [aggregate results](../../evaluation/browser-replay.json) count two
+different comparisons. Each browser model agreed with the same graph in
+Python on 618 first choices. Across precisions the first choices matched
+on 616. The two reversal records give the top two Python scores in FP32
+action order. The merchant pair is Power Potion and card removal. The
+combat pair is Luminesce and Taunt. Only scores are retained.
