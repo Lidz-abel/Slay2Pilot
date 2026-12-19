@@ -1,0 +1,31 @@
+{
+  "character": "IRONCLAD",
+  "weights": "ema",
+  "game_version": "v0.115.0",
+  "training_game_version": "v0.114.0",
+  "mode": "run",
+  "obs_format": "29",
+  "checkpoint_version": "9799",
+  "checkpoint_sha256": "328976d62343fa4defb523791283fe5056fdffd569499238ec42616cd8f4df59",
+  "vocab_sha256": "8be1a9926206798344896d5830ff55dc54200ca1d67a7c9794dd6119a5890903",
+  "upstream_commit": "e7b9e721301563f6058285f637e0052b7708c17e",
+  "catalog_sha256": "92e68730eefaea42566fda5b68b73dd3440e4dfb305dd82313b5cb4c4a152bda",
+  "models": [
+    {
+      "precision": "fp32",
+      "file": "slay2pilot-v9799-fp32.onnx",
+      "bytes": 72974321,
+      "sha256": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
+      "int8_parameters": 0,
+      "url": "https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/slay2pilot-v9799-fp32.onnx"
+    },
+    {
+      "precision": "int8",
+      "file": "slay2pilot-v9799-int8.onnx",
+      "bytes": 39826425,
+      "sha256": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04",
+      "int8_parameters": 11534336,
+      "url": "https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/slay2pilot-v9799-int8.onnx"
+    }
+  ]
+}
