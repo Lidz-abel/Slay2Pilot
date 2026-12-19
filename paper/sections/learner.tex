@@ -1,0 +1,27 @@
+\subsection{Assigning credit across a fight}\label{sec:learner}
+
+A route choice can lead to a fight with dozens of card plays before the next reward screen. If every play advances the advantage trace, two routes with similar outcomes can receive different credit simply because one fight took longer. The learner uses two sequences of decisions to address this problem, following the upstream implementation~\cite{alphadefectcode}.
+
+During collection, an actor samples an index $i_t$ from its policy over $A_t$. It records the log probability of that choice, the scalar value estimate and the reward. Once a full-run segment contains at least 64 decisions, the actor can send it to the learner at the next map choice. The value at that choice supplies a bootstrap estimate for the preceding segment. At the end of a run the bootstrap value is zero.
+
+Let $j$ index successive decisions on the sequence being evaluated. Write $V_j$ for the recorded value and $R_j$ for the reward accumulated from decision $j$ up to, but excluding, the next decision on that sequence. With unit discount, the temporal difference $\delta_j$ and the generalized advantage $D_j$ obey
+\begin{equation}
+  \delta_j=R_j+V_{j+1}-V_j,\qquad
+  D_j=\delta_j+0.95D_{j+1}.
+  \label{eq:learner-trace}
+\end{equation}
+At a trace boundary we set $D_{j+1}=0$ while retaining the bootstrap value. The initial value target is $V_j+D_j$.
+
+The first pass uses every decision. In full runs, a combat trace can include postfight rewards up to the first map choice or the start of another fight, whichever comes first. The second pass replaces the estimates for noncombat decisions using only their subsequence. A route choice now receives the intervening fight rewards together, and the trace decays once on reaching the next noncombat choice.
+
+The combat and noncombat value estimates can differ systematically where a fight ends. For each act with at least 32 eligible fights from full runs in the batch, the learner estimates this offset as the mean advantage at the final combat action. It subtracts the offset from combat advantages and value targets, weighting it by $0.95^k$ at $k$ decisions before that action. It then standardizes combat and noncombat advantages separately to obtain $\widehat D_t$.
+
+For a minibatch $B$, let $\rho_t$ be the current probability $\pi_\theta(i_t\mid x_t,A_t)$ divided by the probability recorded at collection. Clipping this ratio to $[0.8,1.2]$ gives $\bar\rho_t$. The PPO policy loss~\cite{schulman2017ppo} is
+\begin{equation}
+  L_\pi=-\frac{1}{|B|}\sum_{t\in B}
+  \min\{\rho_t\widehat D_t,\bar\rho_t\widehat D_t\}.
+  \label{eq:learner-policy}
+\end{equation}
+For positive advantages, increasing the ratio beyond 1.2 brings no additional gain in this objective. For negative advantages the corresponding limit is 0.8 in the opposite direction. The logged clipped fraction counts ratios outside either boundary, including cases where the minimum still selects the unclipped term.
+
+The learner also rewards entropy and fits a scalar return estimate alongside a 128-bin return distribution. The plotted value loss measures only the scalar mean squared error. Auxiliary targets include fight outcome and remaining health loss. A separate predictor learns from the chosen action over at most 12 combat decisions. Its five outputs summarize the estimated return relative to baseline, changes in player and enemy health, and win and loss indicators. A learned function of these predictions adjusts combat scores. Gradients from this adjustment stop at the predictions, which the policy can compute from public inputs during play.

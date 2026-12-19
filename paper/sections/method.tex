@@ -1,28 +1,27 @@
 \section{A policy shared across decisions}\label{sec:method}
-\begin{figure*}[t]
-  \centering\includegraphics[width=\textwidth]{figures/system.pdf}
-  \caption{The selected checkpoint connects the two game builds. Training and selection end before deployment. During play, the overlay can display a ranking without dispatching any action. Dispatch requires explicit permission for one action or for autoplay.}
-  \Description{A top row connects native simulation to PPO training, selection on 512 development seeds and a frozen checkpoint. The adapted checkpoint supplies a local CPU engine. The lower row passes public state and legal actions through inference, an overlay and an execution check.}
-  \label{fig:system}
-\end{figure*}
+\PilotSystem
 
 \subsection{Public state and legal actions}
 A run is a sequence of variable-sized decisions. At step $t$, the engine emits an observation $x_t$ and an ordered list $A_t$ of legal choices. The same card played on two enemies occupies two distinct positions in $A_t$. An index therefore has meaning only in its original observation. Figure~\ref{fig:system} shows where the client preserves that correspondence.
 
-The version-29 observation format represents entities such as cards, enemies, powers and relics with identifiers, numerical attributes and relationships. The encoder binds effects and moves to their owners. It pools groups of cards outside the hand and summarizes relics, retaining counts. A six-layer Transformer with width 256 and four attention heads contextualizes these representations. Separate combat and noncombat scoring functions combine global context with candidate features and references to relevant entities. For scores $z_i$, the displayed distribution is
+The observation format represents entities such as cards, enemies, powers and relics with identifiers, numerical attributes and relationships. The encoder binds effects and moves to their owners. It pools groups of cards outside the hand and summarizes relics, retaining counts. A six-layer Transformer with width 256 and four attention heads contextualizes these representations. Separate combat and noncombat scoring functions combine global context with candidate features and references to relevant entities. For scores $z_i$, the displayed distribution is
 \begin{equation}
   \pi(i\mid x_t,A_t)=\frac{\exp z_i}{\sum_{j\in A_t}\exp z_j}.
   \label{eq:policy}
 \end{equation}
 Direct play chooses an index attaining the maximum. Presentation can sort a copy of the probabilities while execution continues to use the original indices. No card-specific rule overrides this ranking.
 
-The training value function has access to auxiliary information. The deployed policy reads public observations only. The export retains the learned action computation and excludes the privileged value inputs. This distinction matters when judging whether a recommendation could be reproduced from the state available to a player.
+\input{sections/candidate}
 
 \subsection{Training and selection}
-The project initialized its own weights and trained them with proximal policy optimization (PPO)~\cite{schulman2017ppo}. The final continuation restored the policy, optimizer state and exponential moving average (EMA) from checkpoint v7475 at 435,405,415 cumulative decisions. One learner on an RTX 4090 consumed experience from three actors, each operating 16 native environments. Eight environments per actor began full runs. The others sampled combat situations, giving the learner repeated exposure to late fights that require many earlier decisions to reach in an ordinary run.
+The project initialized its own weights and trained them with proximal policy optimization (PPO)~\cite{schulman2017ppo}. The final continuation restored the policy, optimizer state and exponential moving average (EMA) from the initial continuation checkpoint at 435,405,415 cumulative decisions. One learner on an RTX 4090 consumed experience from three actors, each operating 16 native environments. Eight environments per actor began full runs. The others sampled combat situations, giving the learner repeated exposure to late fights that require many earlier decisions to reach in an ordinary run.
 
-The curriculum allocated half the combat sampling probability to bosses. Within that component, the act probabilities were 0.24, 0.32 and 0.44. The full-run reward included 0.02 per floor, intermediate boss rewards and 2.0 for victory. These signals help assign credit before the end of a run. The evaluation criterion was always a full-run victory, regardless of the accumulated training reward.
+The curriculum allocated half the combat sampling probability to bosses. Within that component, the act probabilities were 0.24, 0.32 and 0.44. The full-run reward included 0.02 per floor, boss milestones including 2.0 for the final boss, and a separate 2.0 for victory. These signals help assign credit before the end of a run. The evaluation criterion was always a full-run victory, regardless of the accumulated training reward.
 
+\input{sections/learner}
+
+\PilotTraining
+\subsection{What training diagnostics can tell us}
 \begin{table}[t]
 \caption{Final PPO continuation. The batch target counts decisions. The learner finishes the update crossing a block boundary.}
 \label{tab:training}
@@ -44,7 +43,12 @@ EMA decay / learner precision & 0.999 / BF16\\
 
 Table~\ref{tab:training} summarizes the final configuration. Nineteen blocks used training seeds 13080 through 13098. Across 2,781 updates the learner added 364,601,896 decisions and finished at 800,007,311. We tracked policy and value losses, entropy, approximate Kullback--Leibler (KL) divergence, the clipped fraction and throughput. The median approximate KL was 0.0112 and the maximum was 0.0281. Neither statistic identifies which policy will win more games.
 
-We therefore compared checkpoints on the same 512 development seeds. The initial raw and EMA policies scored 180 and 256 wins respectively. We continued routine evaluation with EMA weights and also tested raw weights near 600, 750 and 800 million decisions. The selection rule retained the earliest maximum win count. It chose v9799 EMA at 740,092,633 decisions with 334 wins, ahead of the final EMA's 322. Reusing the panel makes the selected score optimistic. All subsequent confirmation runs used separate seeds.
+Figure~\ref{fig:training} separates three kinds of evidence. The policy and value losses describe the optimization problem the learner just saw. Approximate KL divergence and the clipped fraction describe how far the action distribution moved during the update. Throughput describes the rate at which experience reached the learner. A drop in the last curve cannot by itself diagnose a worse policy. The training mixture also changes the relative frequency of choices with very different numbers of legal actions. A rise in average entropy can therefore have more than one explanation.
+
+The selected checkpoint lies inside the training interval. Across the final continuation, the median value loss was 0.1123 and the median clipped fraction was 7.61\%. The mean curves in the figure smooth over short excursions. For instance, the largest approximate KL divergence came close to the target of 0.03 even though its trailing mean stayed well below it. We retained the individual updates in the released data so that the smoothed view can be checked against the original measurements.
+
+\subsection{Selecting a policy before confirmation}
+We compared checkpoints on the same 512 development seeds. The initial raw and EMA policies scored 180 and 256 wins respectively. We continued routine evaluation with EMA weights and also tested raw weights near 600, 750 and 800 million decisions. The selection rule retained the earliest maximum win count. It chose the EMA at 740,092,633 decisions with 334 wins, ahead of the final EMA's 322. Reusing the panel makes the selected score optimistic. All subsequent confirmation runs used separate seeds.
 
 \subsection{Selective simulation at inference time}
 Search asks whether another legal choice outperforms the direct action in simulated continuations. The direct action is available first. For the primary experiment we considered only third-act boss combat, including the second boss. We bypassed search for forced choices, when the largest policy probability reached 0.90, or when fewer than two choices each had probability at least 0.02. These thresholds determine where computation is spent.

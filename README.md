@@ -2,7 +2,7 @@
   <img src="assets/branding/banner.png" width="100%" alt="Slay2Pilot — Real-time advice. Autoplay on demand.">
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2">Downloads</a> · <a href="paper/report.pdf">Paper</a> · <a href="evaluation/README.md">Results</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/dashboard.html">Offline dashboard</a></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2">Downloads</a> · <a href="paper/report.pdf">Paper</a> · <a href="paper/README.md">Figures</a> · <a href="evaluation/README.md">Results</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/dashboard.html">Offline dashboard</a></p>
 
 # Slay2Pilot
 

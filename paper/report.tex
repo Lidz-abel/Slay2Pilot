@@ -1,4 +1,8 @@
-\documentclass[sigconf,nonacm]{acmart}
+\ifdefined\BriefReport
+  \documentclass[sigconf,nonacm]{acmart}
+\else
+  \documentclass[sigconf,nonacm,balance=false]{acmart}
+\fi
 \settopmatter{printfolios=true,printacmref=false}
 \setcopyright{none}
 \setlength{\emergencystretch}{1.6em}
@@ -7,35 +11,23 @@
   \author{Anonymous}
   \affiliation{\institution{Independent project}\city{}\country{}}
   \renewcommand{\shortauthors}{Anonymous}}
+\input{sections/plates}
 \begin{document}
 \begin{abstract}
 \input{sections/abstract}
 \end{abstract}
 \keywords{decision support, reinforcement learning, deck-building games, human control}
-\begin{teaserfigure}
-\centering
-\IfFileExists{figures/private-opening.png}{%
-  \includegraphics[width=.535\textwidth]{figures/private-opening.png}\hfill
-  \includegraphics[width=.435\textwidth]{figures/opening.pdf}
-  \caption{An opening decision in an earlier Windows trial of the assistant. Left, the player's capture of \emph{Slay the Spire 2} (Mega Crit) with the Chinese overlay. Right, an English transcription in policy order. The marker identifies the first option. The player retains control.}
-}{%
-  \begin{minipage}{.49\textwidth}
-  \sffamily\large\textbf{One decision, three possible roles}\endgraf\medskip
-  \normalsize\textbf{Advice.} Read the recommendation and choose manually.\endgraf\medskip
-  \textbf{Step.} Authorize one action for the current state.\endgraf\medskip
-  \textbf{Autoplay.} Delegate successive actions until paused. Each new state prompts a fresh decision.
-  \end{minipage}\hfill
-  \begin{minipage}{.44\textwidth}\includegraphics[width=\linewidth]{figures/opening.pdf}\end{minipage}
-  \caption{Control modes and an English transcription of the opening decision observed in an earlier Windows trial. The assistant marked option one and left control with the player.}}
-\Description{Ironclad Ascension 10 practice, advice only. The policy ranks Fishing Rod first at 62.6 percent, Silken Tress second at 37.4 percent and Scroll Boxes third below 0.1 percent.}
-\label{fig:opening}
-\end{teaserfigure}
+\PilotOverview
 \maketitle
-\input{sections/experience}
-\input{sections/method}
-\input{sections/confirmation}
-\input{sections/deployment}
-\input{sections/discussion}
+\ifdefined\BriefReport
+  \input{sections/compact}
+\else
+  \input{sections/experience}
+  \input{sections/method}
+  \input{sections/confirmation}
+  \input{sections/deployment}
+  \input{sections/discussion}
+\fi
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \end{document}

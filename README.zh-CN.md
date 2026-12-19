@@ -1,4 +1,4 @@
-[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) · [论文](paper/report.pdf) · [训练与评测](evaluation/README.md)
+[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) · [完整论文](paper/report.pdf) · [配图与精简版](paper/README.md) · [训练与评测](evaluation/README.md)
 
 ![Slay2Pilot 尖塔与盾徽](assets/branding/banner.png)
 

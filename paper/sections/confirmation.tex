@@ -1,22 +1,18 @@
 \section{Does search change full-run outcomes?}\label{sec:evaluation}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/selection-and-search.pdf}
-  \caption{Ironclad Ascension 10 in the v0.114.0 simulator. The left panel tracks checkpoint selection during the last continuation. The right panel compares two ways of using the selected checkpoint on a separate set of seeds. The paired interval uses the two types of discordant outcome.}
-  \Description{EMA development performance peaks at 65.23 percent around 740 million cumulative decisions and ends at 62.89 percent. On a separate CPU panel, direct play wins 61.33 percent and selective search wins 67.24 percent.}
-  \label{fig:main}
-\end{figure*}
+\PilotComparison
+\PilotResults
+
 \subsection{Protocol}
-We tested full runs of the Ironclad at Ascension 10 (A10), the highest difficulty. Both arms of a comparison started from the same 2,048 seeds. The GPU checkpoint comparison and CPU search comparison used distinct panels. Each run had a 6,000-action cap. One capped development run counted as a loss. All confirmation runs reached a terminal outcome. We report each arm's win proportion with a 95\% Wilson interval~\cite{wilson1927probable} and analyze differences within pairs.
+We tested full runs of the Ironclad at Ascension 10 (A10), the highest difficulty. Table~\ref{tab:heldout} separates the two comparisons. Both arms of a comparison started from the same 2,048 seeds. The GPU checkpoint comparison and CPU search comparison used distinct panels. Each run had a 6,000-action cap. One capped development run counted as a loss. All confirmation runs reached a terminal outcome. We report each arm's win proportion with a 95\% Wilson interval~\cite{wilson1927probable} and analyze differences within pairs.
 
 \paragraph{Checkpoint comparison.}
-On the GPU panel, raw v7475 won 686 runs (33.50\%, interval 31.48--35.57\%). The selected v9799 EMA won 1,271 (62.06\%, interval 59.94--64.14\%). The paired gain was 28.56 percentage points. Resampling complete pairs 20,000 times with seed 1308 yielded a 95\% bootstrap interval of 25.98 to 31.15 points. Both training duration and weight averaging changed. This comparison measures their combined effect along this training trajectory.
+On the GPU panel, the initial raw policy won 686 runs (33.50\%, interval 31.48--35.57\%). The selected EMA won 1,271 (62.06\%, interval 59.94--64.14\%). The paired gain was 28.56 percentage points. Resampling complete pairs 20,000 times with seed 1308 yielded a 95\% bootstrap interval of 25.98 to 31.15 points. Both training duration and weight averaging changed. This comparison measures their combined effect along this training trajectory.
 
 \paragraph{Search comparison.}
 The CPU panel held the weights fixed and changed only the decision procedure. Figure~\ref{fig:main} places this result beside the checkpoint curve. Direct play won 1,256 runs (61.33\%, interval 59.20--63.41\%). Selective search won 1,377 (67.24\%, interval 65.17--69.24\%). The reference for this gain is the direct CPU arm evaluated on the same seeds.
 
 \begin{table}[t]
-\caption{Matched v0.114.0 CPU outcomes. Each seed appears once. The off-diagonal cells determine the paired difference.}
+\caption{Matched CPU outcomes. Each seed appears once. The off-diagonal cells determine the paired difference.}
 \label{tab:pairs}
 \centering
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -32,6 +28,8 @@ Total & 1,377 & 671 & 2,048\\
 \end{table}
 
 Search converted 177 direct losses into wins and reversed 56 direct wins (Table~\ref{tab:pairs}). Thus the paired gain is $(177-56)/2{,}048$, or 5.91 percentage points. Let $[L_+,U_+]$ and $[L_-,U_-]$ be 97.5\% Wilson intervals for the search-only and direct-only win proportions, each over all 2,048 seeds. Bonferroni combination gives the conservative 95\% interval $[L_+-U_-, U_+-L_-]$, or 3.69 to 8.10 points. The 56 reversals are particularly relevant to an assistant. A player facing a single decision has no guarantee of benefiting from a longer computation.
+
+\input{sections/example}
 
 \subsection{Where the time went}
 The search arm attempted 79,554 searches in 1,275,453 decisions (6.24\%). Of these, 77,260 completed and 9,666 changed the direct action. Thus about one in eight completed searches chose a different move. There were 2,294 fallbacks, including one timeout. The simulator recorded 1,187,406 branch simulations. A changed recommendation does not by itself identify which move caused a win or loss.

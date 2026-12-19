@@ -1,0 +1,17 @@
+\PilotScoring
+\subsection{Why the target is part of the action}
+Consider a card that can hit either of two enemies. It appears once in the state but twice in the action list. The two candidate representations share the card and the context, while their target references differ. This lets the policy compare targets directly with moves such as ending the turn. It never needs to score every possible pairing of a card and a monster. The simulator supplies only legal pairs.
+
+Let $h_i^{(1)}$ and $h_i^{(2)}$ denote the two entity references, $e_i$ the embedding of action attributes and $g$ the global context. Missing references use a learned vector. Each term has width 256. We concatenate them into a 1,024-dimensional vector
+\begin{equation}
+ u_i=[h_i^{(1)},h_i^{(2)},e_i,g].
+\end{equation}
+The context includes a mean over the Transformer outputs and embeddings of the decision type and run mode. Five pooled groups represent the draw, discard and exhaust piles, the deck and the owned relics. Each group combines transformed mean features with its identity and a learned vector scaled by the logarithm of one plus its count. Two piles with the same average features can therefore differ in the representation.
+
+Figure~\ref{fig:scoring} expands the combat scoring path. Let $b$ denote the main combat head, $f$ the outcome predictor and $c$ the correction. During training the score is
+\begin{equation}
+ z_i=b(u_i)+c\bigl(\operatorname{stopgrad}(f(u_i))\bigr).
+\end{equation}
+The correction can learn to use a predicted change in health, for example, without sending its policy gradient into the predictor. At inference the two terms require only the current public input. Noncombat decisions use a separate scoring head with no correction.
+
+The critic serves a different purpose. During training it concatenates $g$ with a privileged summary of width 256. The extra information can include the order of future draws. The scalar return estimate and a distribution over 128 bins use this joint representation. Rollout baselines use the scalar, leaving the distribution as an auxiliary training target. No reference to the privileged summary is needed to reconstruct a displayed action probability.

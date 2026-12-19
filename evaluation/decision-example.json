@@ -1,0 +1,26 @@
+{
+  "scope": "Selected simulator demonstration, excluded from confirmation estimates",
+  "decisions": 582,
+  "changed": 5,
+  "decision": 518,
+  "act": 3,
+  "floor": 48,
+  "legal_choices": 9,
+  "energy": 3,
+  "top_three": [
+    {
+      "action": "Dingy Dagger",
+      "probability": 0.5059406
+    },
+    {
+      "action": "Anger",
+      "probability": 0.2995221
+    },
+    {
+      "action": "Havoc",
+      "probability": 0.1497718
+    }
+  ],
+  "simulations": 16,
+  "chosen_rank": 3
+}

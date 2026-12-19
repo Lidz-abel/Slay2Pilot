@@ -1,14 +1,24 @@
 \section{Limits and implications}
-The opening example and the stalled \emph{Proceed} button impose different requirements on the same application. For advice, showing a plausible alternative in the correct place can complete the interaction. For autoplay, the assistant must recognize the next screen even when the game offers no further strategic choice. This is why Slay2Pilot tracks the player's authorization, the model decision and the resulting transition separately.
+A marker beside a relic may be enough for a player seeking advice. During autoplay the client must also recognize the next screen, even when only one button is available. The stalled \emph{Proceed} button illustrates why the client tracks player authorization, policy choice and screen transition separately.
 
 \paragraph{Scope of the evidence.}
-Full-run confirmation covers one character, one difficulty and one simulator build. Search resamples future draws and rewards, but some card- and monster-specific random streams escape complete reseeding. The branch evaluator also omits the delayed penalty assessed when a discarded potion is left unreplaced. Those details limit conclusions about perfectly hidden information. The development results on the newer build have different denominators and serve a different purpose from confirmation.
+Full-run confirmation covers one character, one difficulty and one simulator build. Search resamples future draws and rewards, but some card- and monster-specific random streams escape complete reseeding. The branch evaluator also omits the delayed penalty assessed when a discarded potion is left unreplaced. Those details limit conclusions about perfectly hidden information. The newer build was tested on a separate development panel.
 
-\balance
-The earlier Windows trial exposed a stalled transition. A full evaluation of RC1 still needs end-to-end timing, intervention counts and player feedback. Logging what the player accepted or overrode and which screen followed each action would distinguish weak recommendations from failed execution.
+\ifdefined\BriefReport\balance\fi
+A live evaluation still needs timing, intervention counts and player feedback. Recording the selected action and the next screen would help distinguish a poor suggestion from a failed click.
+
+\ifdefined\BriefReport\else
+\paragraph{What a win rate cannot answer.}
+A player who intervenes at a single shop and then completes the run has used a different policy from either simulator arm. That run can demonstrate a successful handoff. Pooling it with unattended trials would obscure both the amount of help provided and the effect of the intervention. A live study should record the recommendation, the move actually taken, who initiated it, and whether the next screen appeared. These observations would separate recommendation use from execution reliability.
+\IfFileExists{private-author.tex}{\par\newpage}{}
+\fi
 
 \section{Conclusion}
-Slay2Pilot gives a player control over how far a recommendation travels, from a marker beside a relic to repeated execution across decisions. In the v0.114.0 simulator, restricting search to late boss fights gained 121 wins across 2,048 matched runs. On v0.115.0, the compressed export reduced download size by 45.4\% while retaining the full-precision export's top choice on 616 of 618 replay frames. The remaining practical question is how reliably an assistant can recognize when each authorized action has finished.
+Slay2Pilot lets a player inspect a recommendation, authorize one move or delegate several decisions. In the training simulator, restricting search to late boss fights gained 121 wins across 2,048 matched runs. On the deployment build, the compressed export reduced download size by 45.4\% while retaining the full-precision export's top choice on 616 of 618 replay frames. The remaining practical question is how reliably an assistant can recognize when each authorized action has finished.
 
 \paragraph{Reproducibility and assistance.}
-The project records the training configuration, random seed rules, per-update diagnostics, checkpoint scores, paired outcomes and model digests. The simulator and adapter derive from AlphaDefect-Public revisions \texttt{f77831b6} and \texttt{e7b9e721}, respectively. The game belongs to Mega Crit. Running the Mod requires a separately installed copy. The author chose the scope, set evaluation priorities, tested earlier Windows builds and reported failures. OpenAI Codex~\cite{codex} assisted with implementation, debugging, experiment orchestration, evidence checks, figure scripts and manuscript preparation. OpenAI image generation supplied artwork for the launcher background.
+The project records the training configuration, random seed rules, per-update diagnostics, checkpoint scores, paired outcomes and model digests. The accompanying configuration and model manifest identify the exact simulator and deployment revisions. The game belongs to Mega Crit. Running the Mod requires a separately installed copy.
+\ifdefined\BriefReport\else
+  \IfFileExists{private-author.tex}{}{\par\newpage}
+\fi
+The author chose the scope, set evaluation priorities, tested earlier Windows builds and reported failures. OpenAI Codex~\cite{codex} assisted with implementation, debugging, experiment orchestration, evidence checks, figure scripts and manuscript preparation. OpenAI image generation supplied artwork for the launcher background.

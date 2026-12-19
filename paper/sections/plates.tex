@@ -1,0 +1,86 @@
+% Shared illustrations for the full paper and the course edition.
+\newcommand{\PilotOverview}{%
+\begin{teaserfigure}
+  \centering\includegraphics[width=\textwidth]{figures/overview.pdf}
+  \caption{From simulated runs to player control. A single learned policy ranks the legal moves on each screen. A player can read the ranking, authorize one move, or delegate successive decisions. The illustrated hand and scores are schematic.}
+  \Description{A branching ascent and stacked feature maps lead to a hand of cards, a ranked distribution and three choices of control.}
+  \label{fig:overview}
+\end{teaserfigure}}
+
+\newcommand{\PilotOpening}{%
+\IfFileExists{figures/private-opening.png}{%
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[c]{.533\textwidth}\includegraphics[width=\linewidth]{figures/private-opening.png}\end{minipage}\hfill
+  \begin{minipage}[c]{.447\textwidth}\includegraphics[width=\linewidth]{figures/opening.pdf}\end{minipage}
+  \caption{An opening choice in an earlier Windows practice run. The player's screen (left, game by Mega Crit) shows the assistant in Chinese. The transcription (right) sorts the same options by policy probability. The second-ranked relic occupies the third slot on screen.}
+  \Description{The player sees three relics with Fishing Rod marked as the recommendation. The English chart identifies the three options by their original numbers and probabilities.}
+  \label{fig:opening}
+\end{figure*}
+}{%
+\begin{figure}[t]
+  \centering\includegraphics[width=\linewidth]{figures/opening.pdf}
+  \caption{A decision from an earlier Windows trial. The list preserves the original option numbers. The second-ranked relic occupies the third slot on screen.}
+  \Description{Fishing Rod, option one, receives 62.6 percent. Silken Tress, option three, receives 37.4 percent. Scroll Boxes, option two, receives under 0.1 percent.}
+  \label{fig:opening}
+\end{figure}
+}}
+
+\newcommand{\PilotSystem}{%
+\begin{figure*}[t]
+  \centering\includegraphics[width=\textwidth]{figures/system.pdf}
+  \caption{Learning and using the policy. \textbf{A}~Actors collect trajectories in parallel. The learner separates combat and other decisions for credit assignment. Only the critic sees privileged inputs. The clipping sketch illustrates a positive advantage. \textbf{B}~The exported actor scores the opening choices in their original order. The interface sorts a copy for display. The two execution modes check the state again before dispatch. The probabilities come from the observed opening. The execution branches describe available controls.}
+  \Description{On the left a shared Transformer feeds a combat or noncombat policy head and a critic. PPO updates the model. Selection transfers only inference weights to the CPU. On the right legal relics enter in order one, two, three and appear ranked one, three, two. Advice ends at display. An authorized action goes through a fresh state check and waits for the next state.}
+  \label{fig:system}
+\end{figure*}}
+
+\newcommand{\PilotTraining}{%
+\begin{figure*}[t]
+  \centering\includegraphics[width=\textwidth]{figures/training-dynamics.pdf}
+  \caption{PPO diagnostics across 2,781 updates. Pale traces show individual updates. Dark curves show trailing 32-update means. Medians use all updates. Amber lines locate the checkpoint selected by development win rate. The KL target is a training parameter.}
+  \Description{Six aligned plots show policy loss, value loss, entropy, approximate KL divergence, the fraction of clipped ratios and decisions per second. The selected policy precedes the end of training.}
+  \label{fig:training}
+\end{figure*}}
+
+\newcommand{\PilotComparison}{%
+\begin{figure*}[t]
+  \centering\includegraphics[width=\textwidth]{figures/selection-and-search.pdf}
+  \caption{Selection and confirmation use separate seeds. \textbf{(a)}~The selected exponential moving average (EMA) won 334 of 512 development runs. The last EMA won 322. \textbf{(b)}~The same selected weights gained 177 wins and lost 56 with search on 2,048 held-out pairs. Whiskers show each arm's Wilson interval. The paired gain uses both discordant counts.}
+  \Description{The selected EMA peaks at 65.23 percent on development seeds. On a separate CPU panel the direct policy wins 61.33 percent and selective search wins 67.24 percent.}
+  \label{fig:main}
+\end{figure*}}
+
+\newcommand{\PilotLatency}{%
+\begin{figure}[t]
+  \centering\includegraphics[width=\columnwidth]{figures/loopback-latency.pdf}
+  \caption{Local HTTP response time in an earlier development replay. Each point on a curve gives the share of replies received by that time. Markers show group medians. The two groups contain different decisions, so their separation also reflects case mix.}
+  \Description{The median was 142.2 milliseconds for 301 replies with search results and 13.5 milliseconds for the other 317. The overall 95th percentile was 176.8 milliseconds.}
+  \label{fig:loopback}
+\end{figure}}
+
+\newcommand{\PilotResults}{%
+\begin{table*}[t]
+\caption{Ironclad Ascension 10 on held-out simulator seeds. Each panel uses 2,048 paired runs per policy. Compare rows within a panel. Marginal intervals use Wilson scores. The final column reports paired changes in percentage points with 95\% intervals.}
+\label{tab:heldout}
+\centering
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrl@{}}
+\toprule
+Panel & Policy & Wins / runs & Win rate & 95\% interval & Paired change (points)\\
+\midrule
+Training (GPU) & Initial raw policy & 686 / 2,048 & 33.50\% & 31.48--35.57\% & Reference\\
+& Selected EMA & 1,271 / 2,048 & 62.06\% & 59.94--64.14\% & $+28.56$ $[25.98,31.15]$\\
+\midrule
+Search (CPU) & Direct policy & 1,256 / 2,048 & 61.33\% & 59.20--63.41\% & Reference\\
+& \textbf{Selective search} & \textbf{1,377 / 2,048} & \textbf{67.24\%} & 65.17--69.24\% & \textbf{+5.91} $[3.69,8.10]$\\
+\bottomrule
+\end{tabular*}
+\end{table*}}
+
+\newcommand{\PilotScoring}{%
+\begin{figure}[t]
+  \centering\includegraphics[width=\columnwidth]{figures/scoring.pdf}
+  \caption{Inside the combat actor. A card and its target supply the two entity references in this example. A learned correction depends on five forecasts. The stop prevents the policy gradient from changing the predictor through that path. The predictor still learns from its own targets.}
+  \Description{Four vectors of length 256 form a vector of length 1,024. One branch maps the vector to a scalar through 512 units. A second predicts five outcomes and yields an additive correction through 32 units.}
+  \label{fig:scoring}
+\end{figure}}

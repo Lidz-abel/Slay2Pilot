@@ -21,6 +21,7 @@ node_modules/
 dist/
 coverage/
 artifacts/
+paper/review/
 # Weights, build outputs and local gameplay data
 *.pt
 *.pth

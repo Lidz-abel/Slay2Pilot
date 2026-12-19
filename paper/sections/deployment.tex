@@ -1,6 +1,6 @@
 \section{From a checkpoint to a local assistant}\label{sec:client}
 \subsection{Adapting to the installed game}
-The player's Windows installation used v0.115.0, one release ahead of training. We retained checkpoint v9799 and mapped content features by name against the newer catalog. New vocabulary entries receive zero initialization where the original model has no learned row. This adaptation requires no further policy training. In a cross-build check on 256 shared development seeds, direct play won 173 runs on the training build and 170 on the newer build. These observations motivated deployment testing on v0.115.0 itself.
+The player's Windows installation was one release ahead of the simulator used for training. We retained the selected weights and mapped content features by name against the newer catalog. New vocabulary entries receive zero initialization where the original model has no learned row. This adaptation requires no further policy training. In a cross-build check on 256 shared development seeds, direct play won 173 runs on the training build and 170 on the newer build. These observations motivated deployment testing on the newer build itself.
 
 The desktop launcher locates Steam libraries and checks the game build and assembly digests. It verifies the selected model, starts an engine on a free loopback port and checks that the engine reports the expected checkpoint and model precision. It stages the Mod in a separate directory, backs up a recognized prior installation, then requests game launch through Steam. Updating the Mod requires a closed game. The window distinguishes engine readiness from a game handshake, so an open service alone cannot be mistaken for an active connection.
 
@@ -10,7 +10,7 @@ We exported a single-frame policy graph for ONNX Runtime~\cite{onnx}, folding th
 This design targets the download footprint. The FP32 graph occupies 72,974,321 bytes and the INT8 variant 39,826,425, a 45.4\% reduction. A smaller file can still cost more time if reconstruction offsets reduced memory traffic. We measured fidelity and timing separately.
 
 \begin{table}[t]
-\caption{One v0.115.0 replay of 618 public frames on Linux CPU. Agreement counts use the PyTorch reference unless indicated. Timings are median / 95th percentile in milliseconds.}
+\caption{One deployment replay of 618 public frames on Linux CPU. Agreement counts use the PyTorch reference unless indicated. Timings are median / 95th percentile in milliseconds.}
 \label{tab:export}
 \centering
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
@@ -38,26 +38,20 @@ For the index $a$ chosen by an export, we computed the reference gap $\max_i\pi_
 For each graph, the .NET service and Python runtime agreed on all 618 top actions. Their maximum absolute probability difference was below $3.0\cdot10^{-8}$. The service rejected seven negative cases per precision. The engine process peaked at 295.38\,MiB with FP32 and 233.77\,MiB with INT8, a reduction of 20.9\%. FP32 had the lower median time on both paths. The Python timing includes decoding and inference after 15 warm-up calls. The service timer includes request parsing, validation, inference and ranking. Both used one inference thread on a Linux AMD EPYC 7T83. Neither includes the Windows display or input path.
 
 \paragraph{Engine to Mod.}
-The compiled Mod accepted all 618 responses for each precision in the interoperability check. The response must match the model identity, request and state. A separate set of 12 tests ran the compiled panel in Godot under a Linux virtual display. They covered dragging, viewport bounds, preserving the current recommendation while collapsing the panel, and distinguishing an optional skip. The tests used sample values and did not require a live game.
+The compiled Mod accepted all 618 responses for each precision in the interoperability check. The response must match the model identity, request and state. A separate set of 12 tests ran the compiled panel in Godot under a Linux virtual display. They covered dragging, viewport bounds, preserving the current recommendation while collapsing the panel, and distinguishing an optional skip. The tests used sample values. In a constructed final event, each CPU export drove the original dialogue and continuation callbacks once. The fixture supplied two recorded observations and stopped at the victory request, before saving or changing scenes.
 
 \paragraph{Windows release check.}
-On a clean Windows Server 2022 runner, we launched the published RC1 executable, switched precision in its WebView2 interface and downloaded both models. The cached files matched the published digests. A second job tested the packaged CPU engine with one, two and five legal options per synthetic frame. Neither job started Steam or dispatched moves in the game.
+On a clean Windows Server 2022 runner, we launched the released launcher, switched precision in its WebView2 interface and downloaded both models. The cached files matched their published digests. We changed one byte in a test copy of the compressed model without changing its length. The launcher flagged the corrupt file. Requesting a fresh download through the interface restored the expected digest. A second job tested the packaged CPU engine with one, two and five legal options per synthetic frame. Neither job started Steam or dispatched moves in the game.
 
 \subsection{What changes over a full run?}
-A replay fixes the next observation even after a disagreement. In a game, changing one choice can instead produce hundreds of different subsequent decisions. We therefore ran both exports on 128 matched v0.115.0 A10 development seeds with greedy selection and a 4,096-action cap. Both arms finished all runs, with 81,376 FP32 actions and 82,888 INT8 actions.
+A replay fixes the next observation. In play, a single choice can alter the rest of a run. We tested both exports on 128 matched A10 development seeds with greedy selection and a 4,096-action cap. Both arms finished all runs. A separate replay checked 81,376 FP32 and 82,888 INT8 actions against the legal lists. All 256 terminal summaries matched. The original logs did not retain action sequences.
 
-FP32 won 78 runs (60.94\%, Wilson interval 52.28--68.95\%) and INT8 won 82 (64.06\%, 55.45--71.85\%). Both won 68 seeds and both lost 36. INT8 alone won 14, while FP32 alone won ten. The four-win margin is small relative to the 24 discordant outcomes. We consequently treat this panel as a check that the exported policies can complete runs. Neither a ranking of precisions nor equivalence follows from these counts.
+FP32 won 78 runs (60.94\%, Wilson interval 52.28--68.95\%) and INT8 won 82 (64.06\%, 55.45--71.85\%). Both won 68 seeds and both lost 36. INT8 alone won 14, while FP32 alone won ten. The paired INT8 minus FP32 difference was $+3.125$ percentage points (conservative 95\% interval $-8.69$ to $+14.70$). These data establish neither superiority nor equivalence.
 
 \subsection{How long does an answer take?}
-A separate Linux replay used an earlier assistant service with a broader search scope. It timed the local HTTP request through receipt of the reply. This gives a different measurement boundary from the engine timer in Table~\ref{tab:export}. The 618 requests had a median of 25.6\,ms and a 95th percentile of 176.8\,ms. Of 301 replies with a search result, 53 differed from the highest-probability direct choice.
+A separate Linux replay used an earlier assistant service with a broader search scope. It timed the local HTTP request through receipt of the reply. This gives a different measurement boundary from the engine timer in Table~\ref{tab:export}. The 618 requests had a nearest-rank 50th percentile of 25.6\,ms and a 95th percentile of 176.8\,ms. Of 301 replies with a search result, 53 differed from the highest-probability direct choice.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figures/loopback-latency.pdf}
-  \caption{Local HTTP time in the earlier v0.115.0 development replay. The two curves condition on different decisions. Their separation combines differences in state complexity and search work.}
-  \Description{Median time was 142.2 milliseconds for 301 requests with search results and 13.5 milliseconds for the other 317. The overall 95th percentile was 176.8 milliseconds.}
-  \label{fig:loopback}
-\end{figure}
+\PilotLatency
 
 Figure~\ref{fig:loopback} separates those calls from the 317 others. The latter included 218 decisions with concentrated policy mass, 71 forced choices and 28 cases with insufficient candidates. For example, the opening event took 11.8\,ms and the first map choice took 19.3\,ms. At the first combat decision the service used 16 simulations, took 165.4\,ms and retained the direct choice. Such variation makes the current game state a necessary part of the reply check even when most requests return quickly.
 
@@ -66,7 +60,11 @@ The client sends the ordered frame with a request identifier and a state digest.
 
 An earlier A10 practice capture shows why this distinction matters. After combat, a red \emph{Proceed} button was visible while the assistant still reported that it was waiting for reward settlement. Ten seconds after sending an action, the client paused to avoid sending it twice. This protected against a duplicate command but stranded the player on a screen with only one way forward.
 
-The player also reported a shop that reopened after the player had closed its stock view. An isolated regression test reproduced a lookup error when a purchased card left an empty slot. The revised adapter skips missing stock, preserves the identity of remaining items and distinguishes an unvisited merchant from a closed, previously visited one. In the earlier adapter suite, 51 isolated checks included a manual return from the shop and a subsequent Step that advances instead of reopening it. The test establishes a specific reproducible failure and a tested correction. It cannot identify every cause of the original player's stall.
+The player also reported a merchant reopening after the stock view had closed. We reproduced a lookup error when a purchased card left an empty slot. The adapter now skips missing stock, preserves item identities and tracks whether the player already visited the shop. The earlier suite of 51 checks included returning from the shop manually and advancing with Step. This isolated test cannot establish the cause of every stall.
+
+\input{sections/checks}
+\paragraph{Two choices with one button each.}
+The last event illustrates a different failure mode. The dialogue and the subsequent continuation each have one legal choice. Counting available buttons cannot tell the states apart. In a separate test we kept each button available for four additional controller ticks after dispatch. Neither model sent a duplicate command. Each produced one advance and one request to finish the run. This fixture exercised the original option callbacks using recorded inputs. It replaced animation timing and intercepted the victory request before saving.
 
 \paragraph{Reviewing a session.}
-The assistant writes a local summary at the end of a run. The player can reopen the report to inspect elapsed time, remaining health, enemies defeated, and the distinction between gold earned and gold left. The report also distinguishes recommendations, automatic actions and interventions. A partial session carries a flag because a client that joins halfway through a run cannot reconstruct all earlier actions. Separately, the training dashboard lets a reviewer inspect each checkpoint and switch between raw diagnostics and a trailing 32-update mean. The dashboard reads experiment records and has no control over the game.
+The summary separates recommendations, automatic actions and interventions. It can establish that an action was sent without establishing what the player saw afterwards. For that question the operator can attach a local recording and mark the observed outcomes and timestamps of eleven interactions. The review tool leaves unseen scenarios open and exports an English record without including video, filenames or absolute dates.

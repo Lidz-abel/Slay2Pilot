@@ -1,11 +1,46 @@
-# Slay2Pilot paper
+# Slay2Pilot · Paper and figures
 
-This is the anonymous, ACM-style project report. The opening figure transcribes a recommendation observed during an earlier play session. It omits the private gameplay screenshot. The report has two distinct evaluation settings, the version 0.114.0 full-run confirmation experiment and version 0.115.0 development checks.
+[**Read the full paper**](report.pdf) · [Six-page edition](short.pdf) · [Evaluation tables](../evaluation) · [Training configuration](../configs/final.json)
 
-The six-page PDF and all necessary sources are here. Run the following command inside this folder with Tectonic and its ACM dependencies.
+![From parallel simulations to advice, one step and autoplay](../assets/figures/overview.png)
+
+## The architecture at a glance
+
+The actor and critic share a representation during training. The critic has additional training inputs. The exported actor needs only the public state and ordered legal actions. The illustration follows one observed opening choice through the local assistant.
+
+[![PPO data collection and learning on the left, ranking and authorization on the right](../assets/figures/system.png)](figures/system.pdf)
+
+| Figure | Vector source for reading and print |
+| --- | --- |
+| 1 | [From simulation to player control](figures/overview.pdf) |
+| 2 | [An opening decision, reordered by policy probability](figures/opening.pdf) |
+| 3 | [The PPO learner and local execution loop](figures/system.pdf) |
+| 4 | [Combat logits and the forecast correction](figures/scoring.pdf) |
+| 5 | [Training diagnostics across 2,781 updates](figures/training-dynamics.pdf) |
+| 6 | [Checkpoint selection and held-out search outcomes](figures/selection-and-search.pdf) |
+| 7 | [Local HTTP latency across 618 requests](figures/loopback-latency.pdf) |
+
+## Reading the results
+
+Table 2 of the full paper and Table 1 of the short edition use two independent panels of 2,048 held-out seeds. Comparisons are paired within each panel. The training simulator uses v0.114.0. The newer deployment build uses v0.115.0, with separate validation data. The selected policy is the v9799 EMA, trained for 740,092,633 decisions. The starting point for the final continuation was the v7475 checkpoint. These identifiers and exact model digests are recorded in the [configuration](../configs/final.json) and [model manifest](../evaluation/models.json).
+
+The [single combat example](../evaluation/decision-example.json) illustrates how search changed the preferred action. It makes no causal claim about the outcome of the game. The [transfer audit](../evaluation/transfer-audit.json) covers a separate 128-pair development panel. The [verification matrix](../docs/verification.md) identifies the remaining in-game checks.
+
+## Rebuild
+
+These anonymous editions omit the private gameplay capture. Both use the ACM two-column conference layout. Run the following in this directory with Tectonic and its ACM dependencies. The seven vector PDFs are included.
 
 ~~~sh
 tectonic report.tex
+tectonic short.tex
 ~~~
 
-The vector figures are included. The optional script draw.py regenerates the opening decision and system overview using PyCairo and Liberation Sans. The experiment tables in the repository contain the aggregate observations behind the main evaluation.
+To regenerate the figures, install Python 3.10+, PyCairo, Liberation Sans and Poppler. Run from this directory in a checkout with the public evaluation tables. The diagrams, original icons and labels are drawn as vectors. The optional PNG proofs are written to a local review directory.
+
+~~~sh
+python3 case.py
+python3 draw.py
+python3 charts.py
+~~~
+
+The training and selection plots read the public tables in [evaluation/data](../evaluation/data). The HTTP timing plot uses a separate development replay. The distribution estimate uses nearest-rank percentiles for the aggregate sample and ordinary medians within the two odd-sized groups.

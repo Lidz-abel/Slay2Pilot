@@ -1,0 +1,87 @@
+\section{A player at a decision point}
+\PilotOpening
+The Ironclad starts a practice run with 64 of 80 health points and 99 gold. Three relics are available in \emph{Slay the Spire 2}~\cite{megacrit2026sts2}. Fishing Rod periodically upgrades a random card. Scroll Boxes offers card packs. Silken Tress trades the player's gold for an enchantment on the first card reward. Which option should the player inspect first?
+
+Figure~\ref{fig:opening} records the answer shown in an earlier Windows trial. Fishing Rod led the ranking. The second suggestion, Silken Tress, was third on screen. The assistant kept the original slot numbers beside the sorted choices. The 62.6\% beside Fishing Rod denotes its share of the policy distribution over the current choices. It does not estimate the player's probability of winning. The capture establishes what the player saw. Their eventual choice is unknown.
+
+Slay2Pilot targets players who know the rules and want to decide when to delegate (Figure~\ref{fig:overview}). Advice leaves the player in control. Step grants one action. Autoplay requires explicit authorization and can be interrupted. These distinctions matter because a dispatched move can be irreversible. They follow the principle that people should be able to invoke and dismiss AI help efficiently~\cite{amershi2019guidelines}.
+
+\paragraph{Why a run policy?}
+A solver such as CombatSolver~\cite{combatsolver} focuses on the current encounter. The relic decision changes later fights. We studied \emph{sts2-sim}~\cite{sts2sim} and adopted the native simulation host and decision representation of AlphaDefect~\cite{chen2026alphadefect}. We trained our own policy from random initialization with the open implementation~\cite{alphadefectcode}. STS2MCP~\cite{sts2mcp} informed the action queue and rest-site interaction. Our contribution is a player-controlled interface coupled to this policy, a paired full-run evaluation and a local CPU deployment with checks at the boundaries between components.
+
+\section{Learning a shared policy}
+\PilotSystem
+\paragraph{State and legal actions.}
+Each screen supplies a public observation $x_t$ and an ordered list $A_t$ of legal actions. Playing the same card on two enemies produces two entries. The encoder attaches powers and intended moves to their owners and pools cards outside the hand and owned relics. Six Transformer layers with four attention heads and width 256 contextualize the entities.
+
+For each candidate, the actor concatenates two entity references, an action representation and global context. Separate combat and noncombat heads map 1,024 features through 512 hidden units to a scalar score. A learned adjustment from five outcome forecasts contributes to combat logits. The policy assigns
+\begin{equation}
+  \pi(i\mid x_t,A_t)=\frac{\exp z_i}{\sum_{j\in A_t}\exp z_j}.
+\end{equation}
+Direct play chooses a highest-scoring index. The interface sorts a copy and retains the original index for execution. The training critic also receives privileged information. Only the public action computation is exported.
+
+\PilotScoring
+Figure~\ref{fig:scoring} expands a card play with a target. Two legal attacks using the same card on different enemies share a card representation but obtain different target vectors. The forecast branch estimates the change in player health, the change in enemy health, a return relative to the baseline, and two indicators for winning or losing within the prediction window. It trains on the chosen action over at most 12 combat decisions. A correction network can use those predictions without updating the predictor through the policy gradient. Noncombat scores use a separate head.
+
+\paragraph{Collection and updates.}
+Figure~\ref{fig:system} shows the two paths. One learner on an RTX 4090 received trajectories from three actors with 16 environments each. Half the environments began full runs. The others sampled fights, with half the combat sampling probability allocated to bosses. This gives the learner repeated exposure to late encounters. Full-run rewards included 0.02 per floor, boss milestones and a 2.0 victory bonus. Evaluation always counted complete victories.
+
+We used proximal policy optimization (PPO)~\cite{schulman2017ppo}. The rollout target was 131,072 decisions. Each update used two epochs with minibatches of 4,096. For combat and other choices the advantage estimator used different traces. A route choice accumulated the rewards through the following fight before the next noncombat decision. With discount 1 and trace decay 0.95, this avoids applying the decay once for every intervening card play. The learner standardized the two advantage groups separately.
+
+For a sampled action let $\rho$ be its current probability divided by its recorded probability. For standardized advantage $D$, the policy maximizes the average of
+\begin{equation}
+ \min\{\rho D,\,\operatorname{clip}(\rho,0.8,1.2)D\}.
+\end{equation}
+The entropy coefficients were 0.01 for combat and 0.05 otherwise. The learner fit both a scalar value and a 128-bin return distribution. The scalar supplied the bootstrap estimate. Muon and Adam updated the network. We tracked an exponential moving average (EMA) with decay 0.999.
+
+\PilotTraining
+\paragraph{Choosing when to stop.}
+The final continuation began after 435,405,415 decisions. Across 19 blocks and 2,781 updates the learner reached 800,007,311 decisions. The median approximate KL divergence was 0.0112 and the maximum was 0.0281 against a target of 0.03 (Figure~\ref{fig:training}). These diagnostics describe policy changes. To select weights we evaluated 20 EMA checkpoints on the same 512 development seeds, retaining the first maximum. The selected EMA at 740,092,633 decisions won 334 games, 12 more than the final EMA. Reuse of these seeds makes the selected score optimistic.
+
+\section{Full-run evaluation}
+\PilotComparison
+\PilotResults
+\paragraph{Selective search.}
+The simulator comparison asked whether additional computation helps at third-act bosses. We skipped forced decisions, decisions with top probability at least 0.90, and cases with fewer than two options of probability at least 0.02. Eligible roots were reconstructed from the seed and action history. Workers checked the ordered public state before simulating alternative draws and rewards. Competing actions shared sampled worlds.
+
+Sequential halving~\cite{karnin2013exploration} divided up to 16 simulations among at most four action groups. Four workers had a two-second budget. A group with at least four visits was ranked by $\log p+Q/0.06$, combining the policy prior $p$ and backed-up value $Q$. A timeout or root mismatch returned the direct choice. Such cases stayed in the search arm.
+
+\paragraph{Held-out tests.}
+We used two independent panels, each containing 2,048 matched simulator seeds separate from development. Every confirmation run finished within 6,000 actions. Table~\ref{tab:heldout} reports each arm's 95\% Wilson interval~\cite{wilson1927probable}. The GPU comparison changed both training duration and weight averaging. Its gain of 28.56 percentage points has a paired bootstrap interval based on 20,000 resamples with seed 1308. It cannot isolate the effect of EMA.
+
+The CPU comparison held the selected weights fixed (Figure~\ref{fig:main}). Both procedures won on 1,200 seeds and lost on 615. Search turned 177 losses into wins at the cost of 56 reversals. The gain was $(177-56)/2{,}048$, or 5.91 percentage points. Subtracting the upper bound of one discordant proportion from the lower bound of the other, and conversely, combines two 97.5\% Wilson intervals into a conservative 95\% interval of 3.69 to 8.10 points.
+
+Of 1,275,453 decisions, 79,554 triggered search. There were 77,260 completed comparisons and 2,294 fallbacks. Search changed 9,666 choices. Median decision time rose from 13.6 to 14.8\,ms, while the 95th percentile rose from 20.7 to 243.1\,ms. These times describe 12 concurrent simulator games.
+
+\input{sections/example}
+
+\section{Deployment and testing}
+\paragraph{A newer game build.}
+The player's installation was one release ahead of training. We mapped catalog entries by name and initialized missing rows to zero. We exported the policy through ONNX Runtime~\cite{onnx}. The compressed model stores lookup tables in signed eight-bit blocks of 32 entries and reconstructs the requested rows. Attention and dense layers keep single precision. The resulting download shrank from 69.6 to 38.0\,MiB.
+
+\paragraph{Fidelity and latency.}
+On 618 public frames from eight kinds of decision, the full-precision and compressed exports agreed on 616 top choices. Against the PyTorch reference, their respective counts were 614 and 612. Four full-precision discrepancies had probability gaps under $10^{-5}$. The largest gap for the compressed graph was 0.01783.
+
+For each graph the local .NET engine matched Python on all 618 top choices. The compiled Mod accepted all matching replies. On a Linux CPU, median service times were 6.08 and 7.91\,ms for full and compressed precision. Peak memory fell from 295.38 to 233.77\,MiB. The smaller model saved memory without improving median latency.
+
+\PilotLatency
+Figure~\ref{fig:loopback} uses a different timer in an earlier Linux replay. It includes the local HTTP exchange. A search result was present in 301 of 618 replies. The overall nearest-rank 95th percentile was 176.8\,ms. Neither benchmark includes rendering or game input.
+
+\paragraph{Paired development runs.}
+On the newer simulator build, full precision won 78 of 128 runs and the compressed export won 82. Fourteen seeds favored the compressed export and ten favored full precision. The paired gain of 3.125 points has a conservative interval from $-8.69$ to $+14.70$ points. These results do not establish a superior precision. A separate replay checked all 164,264 actions against the available lists and reproduced all 256 terminal summaries.
+
+\paragraph{Why a full-run replay matters.}
+A recorded frame fixes the next observation even if a model changes its mind. A simulated game instead follows the action each model actually selected. One changed target can remove an enemy and change the next set of legal actions. This distinction explains how a two-frame difference in a fixed replay can coexist with 24 discordant outcomes in a separate set of complete games. The original full-run records retained final summaries only, so the later replay establishes action legality without establishing identity of all intermediate states.
+
+\paragraph{From response to action.}
+The launcher verifies game assemblies and model digests, starts the local engine, backs up the recognized Mod and requests game launch through Steam. Engine readiness and the Mod handshake have separate indicators. On a clean Windows Server runner the released interface downloaded both models, detected a one-byte mutation in a test copy and restored the expected digest after a new download. A second job ran both policies with one, two and five synthetic choices.
+
+Before dispatch, the Mod checks the request, state and ordered choices again. A manual intervention pauses automation. In an earlier player trial a visible \emph{Proceed} button stalled after combat. The client paused after ten seconds without a new state. Preventing a duplicate command still left the player stranded. We also reproduced an empty stock slot after a shop purchase. The revised adapter skips missing items and distinguishes closing the shop from entering it.
+
+The end report distinguishes automatic actions from manual interventions. A separate offline review page lets the operator mark the corresponding instant in a recording.
+
+\input{sections/checks}
+\paragraph{An acceptance test for the last two buttons.}
+The final event provides a small but revealing example. Both the dialogue and the following continuation have a single option. Using only the number of choices to detect a transition would treat them as the same decision. In a constructed Godot scene, we supplied two recorded observations to each model. The test kept each button present for four extra controller ticks after dispatch and verified that neither received a duplicate click. The game callbacks advanced the dialogue once and reached one victory request. The test stopped there to avoid writing a save.
+
+\input{sections/discussion}

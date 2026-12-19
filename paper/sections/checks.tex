@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\caption{What the client tests exercise. Counts are passing assertions on Linux. They share fixtures and cannot be interpreted as independent games.}
+\label{tab:checks}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Boundary or interaction & Checks\\
+\midrule
+Request identity and permission & 66\\
+Shops, potion choices and events & 51\\
+Opening event and tutorial & 22\\
+Reward continuation & 19\\
+Run accounting & 20\\
+Service reconnection & 4\\
+Panel layout and interaction & 12\\
+\midrule
+Total & 194\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Testing the transition as well as the choice.}
+Table~\ref{tab:checks} separates state checks from interactions with native game controls. One test closes the merchant after a purchase. It fails if the next action opens the stock view again. Another presents a potion choice in two forms. An optional selection may expose a skip action, while a required selection with a single candidate must select it. Both tests depend on which controls remain available after the previous action. Scoring only the first choice would miss the failure.
+
+\paragraph{What the run report retains.}
+A selected regression trace ended with 51 of 107 health, nine ordinary enemies, 11 elites and four bosses defeated. The player had gained 1,354 gold and retained ten. After cleanup the health field read zero. Reading it only when the history screen opens would turn a victory into an apparent death. The assistant preserves the terminal values for the report. A run joined partway through carries a separate warning because cumulative quantities may be incomplete.
