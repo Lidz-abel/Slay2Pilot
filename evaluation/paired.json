@@ -1,0 +1,2108 @@
+{
+  "panel": "slay2pilot-dev-v115-onnx-01",
+  "reset": {
+    "op": "reset",
+    "mode": "run",
+    "character": "IRONCLAD",
+    "ascension": 10,
+    "obs_format": 29,
+    "labels": true,
+    "route_summary": true,
+    "loop_cut": true,
+    "stall_turns": 20,
+    "privileged": false,
+    "oracle": false,
+    "future_content": false
+  },
+  "game": "v0.115.0",
+  "onnxruntime": "1.32.0",
+  "models": {
+    "fp32": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
+    "int8": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04"
+  },
+  "summary": {
+    "pairs": 128,
+    "by_arm": {
+      "fp32": {
+        "win": 78,
+        "loss": 50,
+        "stuck": 0,
+        "step_limit": 0,
+        "win_rate": 0.609375,
+        "wilson95": [
+          0.522846,
+          0.68953
+        ],
+        "actions": 81376
+      },
+      "int8": {
+        "win": 82,
+        "loss": 46,
+        "stuck": 0,
+        "step_limit": 0,
+        "win_rate": 0.640625,
+        "wilson95": [
+          0.554523,
+          0.718533
+        ],
+        "actions": 82888
+      }
+    },
+    "paired_wins": {
+      "neither": 36,
+      "int8_only": 14,
+      "fp32_only": 10,
+      "both": 68
+    }
+  },
+  "runs": [
+    {
+      "index": 0,
+      "seed": "SPB9EA620CEA",
+      "fp32": {
+        "status": "win",
+        "actions": 746,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 820,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 1,
+      "seed": "SP01C7700B38",
+      "int8": {
+        "status": "loss",
+        "actions": 339,
+        "floor": 28,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 338,
+        "floor": 28,
+        "act": 1
+      }
+    },
+    {
+      "index": 2,
+      "seed": "SPF147A7E2FB",
+      "fp32": {
+        "status": "loss",
+        "actions": 697,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 644,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 3,
+      "seed": "SP6A381B66BE",
+      "int8": {
+        "status": "win",
+        "actions": 670,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 691,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 4,
+      "seed": "SPC28D2537D7",
+      "fp32": {
+        "status": "win",
+        "actions": 739,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 784,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 5,
+      "seed": "SP1BEB23B006",
+      "int8": {
+        "status": "win",
+        "actions": 676,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 650,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 6,
+      "seed": "SPDA200AF0AD",
+      "fp32": {
+        "status": "loss",
+        "actions": 712,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 694,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 7,
+      "seed": "SPFFA1966B80",
+      "int8": {
+        "status": "win",
+        "actions": 660,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 651,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 8,
+      "seed": "SPF7CE69502B",
+      "fp32": {
+        "status": "loss",
+        "actions": 738,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 778,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 9,
+      "seed": "SPEFF0D7D009",
+      "int8": {
+        "status": "loss",
+        "actions": 374,
+        "floor": 33,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 374,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 10,
+      "seed": "SPF876295DE5",
+      "fp32": {
+        "status": "win",
+        "actions": 638,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 638,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 11,
+      "seed": "SP377CCD1BC1",
+      "int8": {
+        "status": "win",
+        "actions": 764,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 417,
+        "floor": 31,
+        "act": 1
+      }
+    },
+    {
+      "index": 12,
+      "seed": "SP8F5F7ACBB6",
+      "fp32": {
+        "status": "win",
+        "actions": 704,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 746,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 13,
+      "seed": "SPC47850572A",
+      "int8": {
+        "status": "win",
+        "actions": 825,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 829,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 14,
+      "seed": "SP9F6038BF43",
+      "fp32": {
+        "status": "loss",
+        "actions": 684,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 706,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 15,
+      "seed": "SP7EDBB40ECD",
+      "int8": {
+        "status": "win",
+        "actions": 754,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 719,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 16,
+      "seed": "SP9406F434C9",
+      "fp32": {
+        "status": "loss",
+        "actions": 208,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "win",
+        "actions": 837,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 17,
+      "seed": "SPD334A4D4D1",
+      "int8": {
+        "status": "win",
+        "actions": 598,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 598,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 18,
+      "seed": "SP5A6437C01C",
+      "fp32": {
+        "status": "loss",
+        "actions": 728,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 770,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 19,
+      "seed": "SP2B0C28043D",
+      "int8": {
+        "status": "win",
+        "actions": 812,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 733,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 20,
+      "seed": "SP9D2A821D72",
+      "fp32": {
+        "status": "loss",
+        "actions": 179,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 179,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 21,
+      "seed": "SP68A811C6C4",
+      "int8": {
+        "status": "win",
+        "actions": 831,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 761,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 22,
+      "seed": "SP0417BAACDB",
+      "fp32": {
+        "status": "loss",
+        "actions": 193,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 124,
+        "floor": 12,
+        "act": 0
+      }
+    },
+    {
+      "index": 23,
+      "seed": "SPBE03F6B96D",
+      "int8": {
+        "status": "win",
+        "actions": 692,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 722,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 24,
+      "seed": "SP273380BC7B",
+      "fp32": {
+        "status": "loss",
+        "actions": 617,
+        "floor": 48,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 617,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 25,
+      "seed": "SPAD5D90EA4A",
+      "int8": {
+        "status": "loss",
+        "actions": 874,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 869,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 26,
+      "seed": "SP591D5541E5",
+      "fp32": {
+        "status": "win",
+        "actions": 573,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 573,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 27,
+      "seed": "SP383ED023C0",
+      "int8": {
+        "status": "win",
+        "actions": 643,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 643,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 28,
+      "seed": "SPDECA2FF5FA",
+      "fp32": {
+        "status": "win",
+        "actions": 581,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 391,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 29,
+      "seed": "SP2E93CF4DC9",
+      "int8": {
+        "status": "loss",
+        "actions": 669,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 714,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 30,
+      "seed": "SPF63D993081",
+      "fp32": {
+        "status": "win",
+        "actions": 705,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 676,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 31,
+      "seed": "SP9FFBFBE614",
+      "int8": {
+        "status": "win",
+        "actions": 930,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 881,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 32,
+      "seed": "SP227C74BD66",
+      "fp32": {
+        "status": "loss",
+        "actions": 229,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 229,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 33,
+      "seed": "SPD3D9DB1692",
+      "int8": {
+        "status": "win",
+        "actions": 572,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 595,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 34,
+      "seed": "SP4AC56B1791",
+      "fp32": {
+        "status": "win",
+        "actions": 651,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 646,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 35,
+      "seed": "SP527CB4D891",
+      "int8": {
+        "status": "win",
+        "actions": 729,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 732,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 36,
+      "seed": "SP0F9C7B9F51",
+      "fp32": {
+        "status": "win",
+        "actions": 842,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 804,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 37,
+      "seed": "SPC15F42909D",
+      "int8": {
+        "status": "win",
+        "actions": 647,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 656,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 38,
+      "seed": "SP65D75D48B9",
+      "fp32": {
+        "status": "win",
+        "actions": 915,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 879,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 39,
+      "seed": "SP24CE71EA5D",
+      "int8": {
+        "status": "win",
+        "actions": 501,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 536,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 40,
+      "seed": "SPBFA254236C",
+      "fp32": {
+        "status": "win",
+        "actions": 744,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 746,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 41,
+      "seed": "SP4EE5251A14",
+      "int8": {
+        "status": "loss",
+        "actions": 668,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 668,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 42,
+      "seed": "SPD43681BD3A",
+      "fp32": {
+        "status": "win",
+        "actions": 727,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 726,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 43,
+      "seed": "SP12BCD617E9",
+      "int8": {
+        "status": "loss",
+        "actions": 724,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 692,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 44,
+      "seed": "SPFC1DF9C7F8",
+      "fp32": {
+        "status": "win",
+        "actions": 634,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 621,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 45,
+      "seed": "SPA7E54B61A6",
+      "int8": {
+        "status": "win",
+        "actions": 705,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 724,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 46,
+      "seed": "SPC2C987D927",
+      "fp32": {
+        "status": "win",
+        "actions": 779,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 846,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 47,
+      "seed": "SP3CC1D87C8F",
+      "int8": {
+        "status": "win",
+        "actions": 711,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 682,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 48,
+      "seed": "SP957D58D00E",
+      "fp32": {
+        "status": "win",
+        "actions": 679,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 680,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 49,
+      "seed": "SPA1566E0DC4",
+      "int8": {
+        "status": "win",
+        "actions": 708,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 708,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 50,
+      "seed": "SPD1E3AFDA9B",
+      "fp32": {
+        "status": "loss",
+        "actions": 368,
+        "floor": 33,
+        "act": 1
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 368,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 51,
+      "seed": "SP98448297B7",
+      "int8": {
+        "status": "win",
+        "actions": 1002,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 990,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 52,
+      "seed": "SP60A0CAEF2A",
+      "fp32": {
+        "status": "win",
+        "actions": 685,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 685,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 53,
+      "seed": "SPA050669E23",
+      "int8": {
+        "status": "win",
+        "actions": 909,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 863,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 54,
+      "seed": "SP0B2794942B",
+      "fp32": {
+        "status": "win",
+        "actions": 945,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 933,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 55,
+      "seed": "SPDB39E7A571",
+      "int8": {
+        "status": "loss",
+        "actions": 535,
+        "floor": 33,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 897,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 56,
+      "seed": "SP3E1F10AA71",
+      "fp32": {
+        "status": "win",
+        "actions": 556,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 553,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 57,
+      "seed": "SP9A836DA915",
+      "int8": {
+        "status": "loss",
+        "actions": 272,
+        "floor": 33,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 272,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 58,
+      "seed": "SPD0A072986B",
+      "fp32": {
+        "status": "win",
+        "actions": 604,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 600,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 59,
+      "seed": "SP6ABDCCE7C9",
+      "int8": {
+        "status": "win",
+        "actions": 713,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 710,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 60,
+      "seed": "SP24CC30D2B9",
+      "fp32": {
+        "status": "win",
+        "actions": 634,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 634,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 61,
+      "seed": "SP06AEA01FB1",
+      "int8": {
+        "status": "loss",
+        "actions": 673,
+        "floor": 48,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 673,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 62,
+      "seed": "SP081001FA5F",
+      "fp32": {
+        "status": "win",
+        "actions": 801,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 806,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 63,
+      "seed": "SPF952533C74",
+      "int8": {
+        "status": "win",
+        "actions": 716,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 721,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 64,
+      "seed": "SPD9B2CE7D49",
+      "fp32": {
+        "status": "win",
+        "actions": 659,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 658,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 65,
+      "seed": "SP90CD8A2F14",
+      "int8": {
+        "status": "win",
+        "actions": 521,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 511,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 66,
+      "seed": "SPDD3EF24FBA",
+      "fp32": {
+        "status": "win",
+        "actions": 722,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 722,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 67,
+      "seed": "SP864E1861F9",
+      "int8": {
+        "status": "loss",
+        "actions": 256,
+        "floor": 24,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 256,
+        "floor": 24,
+        "act": 1
+      }
+    },
+    {
+      "index": 68,
+      "seed": "SPFB1B2C2C31",
+      "fp32": {
+        "status": "loss",
+        "actions": 745,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 660,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 69,
+      "seed": "SPECA4120B8E",
+      "int8": {
+        "status": "win",
+        "actions": 628,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 634,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 70,
+      "seed": "SPD656205E5C",
+      "fp32": {
+        "status": "win",
+        "actions": 638,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 654,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 71,
+      "seed": "SPF48A0AD5FC",
+      "int8": {
+        "status": "win",
+        "actions": 808,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 797,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 72,
+      "seed": "SPCA99EF314C",
+      "fp32": {
+        "status": "win",
+        "actions": 639,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 648,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 73,
+      "seed": "SP7F7C3C83E1",
+      "int8": {
+        "status": "loss",
+        "actions": 153,
+        "floor": 11,
+        "act": 0
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 152,
+        "floor": 11,
+        "act": 0
+      }
+    },
+    {
+      "index": 74,
+      "seed": "SPB82B8A63ED",
+      "fp32": {
+        "status": "loss",
+        "actions": 241,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 230,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 75,
+      "seed": "SP547646AF95",
+      "int8": {
+        "status": "win",
+        "actions": 676,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 274,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 76,
+      "seed": "SP3893610EF7",
+      "fp32": {
+        "status": "loss",
+        "actions": 217,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 217,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 77,
+      "seed": "SP3E9996D3D2",
+      "int8": {
+        "status": "win",
+        "actions": 751,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 143,
+        "floor": 11,
+        "act": 0
+      }
+    },
+    {
+      "index": 78,
+      "seed": "SP2E3EBCE7FE",
+      "fp32": {
+        "status": "loss",
+        "actions": 656,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 652,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 79,
+      "seed": "SPB0A6C123A7",
+      "int8": {
+        "status": "win",
+        "actions": 696,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 694,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 80,
+      "seed": "SPC474589F9F",
+      "fp32": {
+        "status": "win",
+        "actions": 901,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 898,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 81,
+      "seed": "SP082EA69E7F",
+      "int8": {
+        "status": "win",
+        "actions": 692,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 691,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 82,
+      "seed": "SPFBA9809428",
+      "fp32": {
+        "status": "loss",
+        "actions": 688,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 675,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 83,
+      "seed": "SP712A03DEA1",
+      "int8": {
+        "status": "win",
+        "actions": 673,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 619,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 84,
+      "seed": "SP0B22A4905C",
+      "fp32": {
+        "status": "win",
+        "actions": 676,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 712,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 85,
+      "seed": "SP2A20FA9B7D",
+      "int8": {
+        "status": "loss",
+        "actions": 449,
+        "floor": 33,
+        "act": 1
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 450,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 86,
+      "seed": "SP61EBD628AF",
+      "fp32": {
+        "status": "loss",
+        "actions": 288,
+        "floor": 25,
+        "act": 1
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 288,
+        "floor": 25,
+        "act": 1
+      }
+    },
+    {
+      "index": 87,
+      "seed": "SP61F4D598AF",
+      "int8": {
+        "status": "loss",
+        "actions": 643,
+        "floor": 43,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 826,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 88,
+      "seed": "SP62E9765A34",
+      "fp32": {
+        "status": "loss",
+        "actions": 673,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 412,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 89,
+      "seed": "SP8A95707154",
+      "int8": {
+        "status": "loss",
+        "actions": 569,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 365,
+        "floor": 33,
+        "act": 1
+      }
+    },
+    {
+      "index": 90,
+      "seed": "SPEEDC854DC4",
+      "fp32": {
+        "status": "win",
+        "actions": 551,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 539,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 91,
+      "seed": "SP11A7219214",
+      "int8": {
+        "status": "win",
+        "actions": 715,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 732,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 92,
+      "seed": "SP00C1237DBD",
+      "fp32": {
+        "status": "win",
+        "actions": 709,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 673,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 93,
+      "seed": "SP55C81A4257",
+      "int8": {
+        "status": "loss",
+        "actions": 674,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 685,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 94,
+      "seed": "SP8EC35BF04F",
+      "fp32": {
+        "status": "loss",
+        "actions": 743,
+        "floor": 48,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 662,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 95,
+      "seed": "SP53EF4B371B",
+      "int8": {
+        "status": "loss",
+        "actions": 486,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 509,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 96,
+      "seed": "SP44E123EC20",
+      "fp32": {
+        "status": "loss",
+        "actions": 244,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 243,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 97,
+      "seed": "SPCEBC74FD9C",
+      "int8": {
+        "status": "win",
+        "actions": 740,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 740,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 98,
+      "seed": "SP3472C77046",
+      "fp32": {
+        "status": "win",
+        "actions": 708,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 691,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 99,
+      "seed": "SPCFCC5DC874",
+      "int8": {
+        "status": "win",
+        "actions": 721,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 710,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 100,
+      "seed": "SP0E7EF2F66A",
+      "fp32": {
+        "status": "win",
+        "actions": 694,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 712,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 101,
+      "seed": "SP960773779D",
+      "int8": {
+        "status": "loss",
+        "actions": 655,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 658,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 102,
+      "seed": "SPAD756A6557",
+      "fp32": {
+        "status": "loss",
+        "actions": 593,
+        "floor": 40,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 593,
+        "floor": 40,
+        "act": 2
+      }
+    },
+    {
+      "index": 103,
+      "seed": "SPEF6A7F1C0D",
+      "int8": {
+        "status": "win",
+        "actions": 756,
+        "floor": 51,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 745,
+        "floor": 51,
+        "act": 2
+      }
+    },
+    {
+      "index": 104,
+      "seed": "SP1A67C3D296",
+      "fp32": {
+        "status": "loss",
+        "actions": 728,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 715,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 105,
+      "seed": "SPEF51F5E84F",
+      "int8": {
+        "status": "win",
+        "actions": 587,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 587,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 106,
+      "seed": "SP98C8189FB4",
+      "fp32": {
+        "status": "loss",
+        "actions": 250,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 307,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 107,
+      "seed": "SP55D7D5463D",
+      "int8": {
+        "status": "loss",
+        "actions": 614,
+        "floor": 48,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 608,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 108,
+      "seed": "SPDEA2501008",
+      "fp32": {
+        "status": "win",
+        "actions": 654,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 655,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 109,
+      "seed": "SP441BE4243C",
+      "int8": {
+        "status": "loss",
+        "actions": 711,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 761,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 110,
+      "seed": "SPA98C50ABA2",
+      "fp32": {
+        "status": "win",
+        "actions": 776,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 777,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 111,
+      "seed": "SPC1BFB1A260",
+      "int8": {
+        "status": "win",
+        "actions": 728,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 731,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 112,
+      "seed": "SPC203C1C8A9",
+      "fp32": {
+        "status": "loss",
+        "actions": 552,
+        "floor": 43,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 683,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 113,
+      "seed": "SP31283F76F0",
+      "int8": {
+        "status": "win",
+        "actions": 644,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 738,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 114,
+      "seed": "SP7B4E246FCC",
+      "fp32": {
+        "status": "win",
+        "actions": 691,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 708,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 115,
+      "seed": "SPB7B0A7B7EA",
+      "int8": {
+        "status": "win",
+        "actions": 699,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 684,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 116,
+      "seed": "SP5986B0F38C",
+      "fp32": {
+        "status": "win",
+        "actions": 672,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 681,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 117,
+      "seed": "SPFA9B42C4CA",
+      "int8": {
+        "status": "win",
+        "actions": 770,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 757,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 118,
+      "seed": "SP31A4911639",
+      "fp32": {
+        "status": "loss",
+        "actions": 585,
+        "floor": 46,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 660,
+        "floor": 48,
+        "act": 2
+      }
+    },
+    {
+      "index": 119,
+      "seed": "SPB2888B65EF",
+      "int8": {
+        "status": "win",
+        "actions": 746,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 763,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 120,
+      "seed": "SPA3A29D196D",
+      "fp32": {
+        "status": "loss",
+        "actions": 792,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 795,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 121,
+      "seed": "SPE012CB6D72",
+      "int8": {
+        "status": "win",
+        "actions": 671,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 662,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 122,
+      "seed": "SP205ED4B93C",
+      "fp32": {
+        "status": "loss",
+        "actions": 645,
+        "floor": 48,
+        "act": 2
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 671,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 123,
+      "seed": "SP878C629E9F",
+      "int8": {
+        "status": "loss",
+        "actions": 884,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "loss",
+        "actions": 914,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 124,
+      "seed": "SPBBBF5FC521",
+      "fp32": {
+        "status": "loss",
+        "actions": 196,
+        "floor": 17,
+        "act": 0
+      },
+      "int8": {
+        "status": "loss",
+        "actions": 197,
+        "floor": 17,
+        "act": 0
+      }
+    },
+    {
+      "index": 125,
+      "seed": "SPFB5CC13C4E",
+      "int8": {
+        "status": "win",
+        "actions": 929,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 906,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 126,
+      "seed": "SPDEF49C7F76",
+      "fp32": {
+        "status": "win",
+        "actions": 877,
+        "floor": 49,
+        "act": 2
+      },
+      "int8": {
+        "status": "win",
+        "actions": 877,
+        "floor": 49,
+        "act": 2
+      }
+    },
+    {
+      "index": 127,
+      "seed": "SP55027FC494",
+      "int8": {
+        "status": "win",
+        "actions": 749,
+        "floor": 49,
+        "act": 2
+      },
+      "fp32": {
+        "status": "win",
+        "actions": 727,
+        "floor": 49,
+        "act": 2
+      }
+    }
+  ]
+}
