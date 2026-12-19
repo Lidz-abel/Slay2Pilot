@@ -1,0 +1,124 @@
+{
+  "scenario": "Optional three-card prompts after Power Potion and Skill Potion",
+  "harness": "tests/architect/selection.py",
+  "environment": "Linux x64, headless Godot .NET 4.5.1, .NET 9, local CPU inference",
+  "game": "v0.115.0 / 5b7e59a8",
+  "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "engine_sha256": "0879b36360c6c75605e97b1b6cc48785fd39fc351b88ba25355446d5ee2da18a",
+  "models": {
+    "fp32": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
+    "int8": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04"
+  },
+  "source": "Two fixed prompts from the 618-frame development replay",
+  "method": [
+    "Each condition starts a fresh scene. Four advice ticks yield no click. The actual panel grants Step, automatic operation, or a player-selected Skip.",
+    "Next selects Skip after Demon Form. Previous wraps to Skip before True Grit. Browsing alone never authorizes execution.",
+    "The controller recaptures before dispatch. Native SelectHolder or OnSkipButtonReleased returns the same card object or an empty selection. Four additional ticks issue no duplicate.",
+    "Each displayed four-action distribution agrees with Python ONNX Runtime for the same graph within 0.000001 absolute error."
+  ],
+  "limitations": [
+    "A minimal run, overlay and signal connections replace resource-owned scenes. LiveCapture.Encode substitutes the recorded input after verifying ordered control identities, bounds and Skip.",
+    "The test starts at the selection prompt. It does not consume the potion, encode live combat, play the resulting card, or exercise Windows rendering or physical mouse input.",
+    "Both models prefer a card on each prompt. Skip is a scripted player override. Repeated modes share inputs and checks and do not measure gameplay success."
+  ],
+  "runs": [
+    {
+      "precision": "fp32",
+      "potion": "power",
+      "candidates": [
+        "CRUELTY",
+        "INFERNO",
+        "DEMON_FORM",
+        "Skip"
+      ],
+      "recommended": "DEMON_FORM",
+      "probabilities": [
+        3.915176e-08,
+        8.722763e-14,
+        1,
+        2.79409e-10
+      ],
+      "callbacks": {
+        "step": "DEMON_FORM",
+        "automatic": "DEMON_FORM",
+        "skip": "Skip"
+      },
+      "checks_passed": 39,
+      "checks_failed": 0
+    },
+    {
+      "precision": "fp32",
+      "potion": "skill",
+      "candidates": [
+        "TRUE_GRIT",
+        "ONE_TWO_PUNCH",
+        "PRIMAL_FORCE",
+        "Skip"
+      ],
+      "recommended": "TRUE_GRIT",
+      "probabilities": [
+        0.9974044,
+        0.0024157197,
+        0.00017050862,
+        9.351717e-06
+      ],
+      "callbacks": {
+        "step": "TRUE_GRIT",
+        "automatic": "TRUE_GRIT",
+        "skip": "Skip"
+      },
+      "checks_passed": 39,
+      "checks_failed": 0
+    },
+    {
+      "precision": "int8",
+      "potion": "power",
+      "candidates": [
+        "CRUELTY",
+        "INFERNO",
+        "DEMON_FORM",
+        "Skip"
+      ],
+      "recommended": "DEMON_FORM",
+      "probabilities": [
+        4.3061434e-08,
+        8.91903e-14,
+        1,
+        2.733246e-10
+      ],
+      "callbacks": {
+        "step": "DEMON_FORM",
+        "automatic": "DEMON_FORM",
+        "skip": "Skip"
+      },
+      "checks_passed": 39,
+      "checks_failed": 0
+    },
+    {
+      "precision": "int8",
+      "potion": "skill",
+      "candidates": [
+        "TRUE_GRIT",
+        "ONE_TWO_PUNCH",
+        "PRIMAL_FORCE",
+        "Skip"
+      ],
+      "recommended": "TRUE_GRIT",
+      "probabilities": [
+        0.9973725,
+        0.0024548022,
+        0.00016327099,
+        9.346684e-06
+      ],
+      "callbacks": {
+        "step": "TRUE_GRIT",
+        "automatic": "TRUE_GRIT",
+        "skip": "Skip"
+      },
+      "checks_passed": 39,
+      "checks_failed": 0
+    }
+  ],
+  "conditions_passed": 12
+}

@@ -50,3 +50,38 @@ the gap. The FP32 case arms automatic play. INT8 arms a single step. Both
 must revoke permission before dispatch, then reconnect in advice mode. The
 [recorded checks](../../evaluation/engine-restart.json) cover this transition
 in an isolated Godot panel without Steam or a gameplay scene.
+
+## Optional potion choices
+
+This test starts at the three-card prompt after a Power Potion or Skill Potion.
+It requires the two ONNX exports, the built CPU engine, the owned assemblies
+above and the private 618-frame development replay. The replay directory
+contains the labelled frames, the action trace and the report. Its digest
+must match [the original comparison](../../evaluation/parity.json).
+
+```bash
+python3 -m pip install -r inference/requirements.txt
+python3 tests/architect/selection.py --game "$GAME" --godot "$GODOT" \
+  --mod "$MOD" --frames "$FRAMES" --models artifacts/model
+```
+
+The [recorded results](../../evaluation/selection.json) cover two prompts,
+two precisions and three panel operations. Each cell below holds for both
+precisions. The final column exercises a scripted player override.
+
+| Prompt | Step | Autoplay | Browse to Skip and execute |
+| --- | --- | --- | --- |
+| Power Potion | Demon Form | Demon Form | Empty selection |
+| Skill Potion | True Grit | True Grit | Empty selection |
+
+The fixture mounts the original choice screen in a minimal Godot scene. It
+checks that hiding Skip blocks a partial recommendation. Once all four
+actions are available, it checks card identity and order before substituting
+the recorded observation at the encoder boundary. The released controller
+receives real engine scores. Panel signals exercise the native card and Skip
+handlers. Each case requires zero callbacks while browsing and exactly one
+after authorization, including four extra controller ticks.
+
+These 12 conditions reuse two prompts. They are separate from the 225
+control assertions. This fixture does not test taking the potion, encoding a
+live fight, playing the returned card or interacting with the Windows game.
