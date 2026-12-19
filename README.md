@@ -11,7 +11,7 @@
 The same reinforcement learning policy ranks legal choices in combat, shops, events and the map. It runs on your CPU and keeps run reports on your PC. Advice is the default. Autoplay is opt-in.
 
 > **Windows preview · v1.0.0-rc.1**<br>
-> Requires Steam, a licensed copy of **v0.115.0 (5b7e59a8)**, Windows x64 and Microsoft Edge WebView2 Runtime. Single-player Ironclad only. The interface is in Chinese. Live end-to-end Windows acceptance is pending.
+> Requires Steam, a licensed copy of **v0.115.0 (5b7e59a8)**, Windows x64 and Microsoft Edge WebView2 Runtime. Single-player Ironclad only. The interface is in Chinese. [Windows launcher and model downloads passed](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50465207271). A full live game remains unverified.
 
 ## Start a run
 

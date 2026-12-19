@@ -18,4 +18,4 @@ The script reads NuGet licenses from the engine restore cache. Use `--nuget PATH
 
 **The public release set is `artifacts/release/public/`.** It contains the launcher ZIP, standalone mod component ZIP, model manifest, both ONNX files and checksums. The launcher fetches the selected model from the GitHub release tagged `v1.0.0-rc.1`. The asset names and tag must match the generated URLs. The script performs no uploads.
 
-**Keep `artifacts/release/private/` local.** Its owner ZIP embeds the models and the three game-derived catalog files. Both editions require Windows x64, WebView2 Runtime, Steam and the compatible game. Before publishing, verify installation, a recommendation, manual takeover and backup restoration on Windows.
+**Keep `artifacts/release/private/` local.** Its owner ZIP embeds the models and the three game-derived catalog files. Both editions require Windows x64, WebView2 Runtime, Steam and the compatible game. The RC is marked as a preview. Before labelling a build stable, verify installation, a recommendation, manual takeover and backup restoration in the game on Windows.

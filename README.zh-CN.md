@@ -6,7 +6,7 @@
 
 遇到难选的奖励时，先看看模型的前三个选择。想自己打下一场，就让建议留在屏幕上。想交给助手，可以只授权一步，也可以打开自动，随时按 **Esc** 接管。
 
-> **Windows x64 预览版**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。完整 Windows 对局仍在验收中。请先完成或保存当前游戏。
+> **Windows x64 预览版**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[启动器与两种模型的下载已在 Windows 测试机通过](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50465207271)。完整游戏对局仍待验收。请先完成或保存当前游戏。
 
 ## 三步启程
 
