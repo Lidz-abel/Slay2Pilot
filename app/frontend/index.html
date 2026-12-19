@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Slay2Pilot</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="tower" viewBox="0 0 24 24"><path d="m2 21 5-4V9l3 2V6l2-5 2 5v5l3-2v8l5 4H2Zm10-5v5M5 14h2m10 0h2"/></symbol>
+    <symbol id="shard" viewBox="0 0 24 24"><path d="m12 2 8 7-8 13L4 9Zm0 0L9 9l3 13 3-13-3-7M4 9h16"/></symbol>
+    <symbol id="scroll" viewBox="0 0 24 24"><path d="M6 4h13a2 2 0 0 1 2 2v2h-4M6 4a2 2 0 0 0-2 2v2h3m10 10V6a2 2 0 0 1 2-2M5 4c2 0 2 2 2 3v9M3 16h11v2a3 3 0 0 0 3 3H6a3 3 0 0 1-3-3Zm14 5a3 3 0 0 0 3-3v-2h-3M10 8h4m-4 4h4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q6-1 10 2 4-3 10-2V4q-5-1-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 3 2 .8 2.5-1.5 2.5 3-1.7 2.2.5 2 2.2 1.5-1.2 3.7-3-.2-1.5 1.6.2 3.1-3.8 1.1-1.5-2.2-2-.4-2.3 1.6-3.1-2.6 1.4-2.6-.9-2-3-.5v-3.5l3-.6.8-2L4.6 5l2.8-2.2L10 4Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+    <symbol id="sword" viewBox="0 0 24 24"><path d="m8 13 10-11 4-.5-.5 4-11 10m-5-5 8 8m-5-3-5 5m-1-2 3 3M11 13l6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5Z"/></symbol>
+  </svg>
+  <div class="world" aria-hidden="true"></div>
+  <header>
+    <button data-page="home" class="brand" aria-label="返回启程"><img src="art/sigil.svg" alt="">Slay<span>2</span>Pilot</button>
+    <nav aria-label="主导航">
+      <button data-page="home" aria-current="page"><svg><use href="#tower"/></svg>启程</button>
+      <button data-page="models"><svg><use href="#shard"/></svg>模型</button>
+      <button data-page="history"><svg><use href="#scroll"/></svg>战报</button>
+      <button data-page="guide"><svg><use href="#book"/></svg>指南</button>
+    </nav>
+    <button data-page="settings" class="settings"><svg><use href="#gear"/></svg>设置</button>
+  </header>
+  <main>
+    <section id="home" aria-label="启程">
+      <div class="hero">
+        <div class="eyebrow"><i></i>SLAY THE SPIRE II<i></i></div>
+        <h1>Slay<span>2</span>Pilot</h1>
+        <p class="lead">铁甲战士<span>◆</span>智能爬塔助手</p>
+        <div class="launch-box">
+          <div class="picker" role="group" aria-label="模型精度">
+            <button data-action="selectModel" data-model="fp32"><b>FP32</b> 原精度</button>
+            <button data-action="selectModel" data-model="int8"><b>INT8</b> 轻量版</button>
+          </div>
+          <button id="launch" class="primary" disabled><span><svg><use href="#sword"/></svg><strong>启动游戏</strong></span></button>
+          <p id="hint">默认只给建议，自动操作由你开启</p>
+        </div>
+      </div>
+    </section>
+    <section id="models" hidden>
+      <p class="kicker">POLICY LIBRARY</p><h2>选择模型</h2>
+      <p>两种精度使用同一套铁甲战士策略。任选一种即可在本机运行。</p>
+      <div id="model-list"></div>
+      <p class="note">已有文件可直接导入 .onnx。安装和启动时会校验模型，联网下载仅在缺少文件时需要。</p>
+      <button class="link" data-page="home">返回启程 <svg><use href="#arrow"/></svg></button>
+    </section>
+    <section id="history" hidden>
+      <p class="kicker">RUN CHRONICLE</p><h2>爬塔战报</h2>
+      <div id="empty">
+        <svg><use href="#scroll"/></svg>
+        <h3>尚无战报</h3><p>结束第一局后，在这里回顾击杀、金币、用时和助手操作。</p>
+        <button class="link" data-page="home">开始第一局 <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div id="ledger" hidden><label>选择对局 <select id="runs"></select></label><div id="report"></div></div>
+    </section>
+    <section id="guide" hidden>
+      <p class="kicker">FIELD GUIDE</p><h2>冒险指南</h2>
+      <details open><summary>01　第一次出发</summary>
+        <p>先登录 Steam，关闭游戏。选择原精度或轻量版，点击「启动游戏」。若未自动识别，请选择包含 SlayTheSpire2.exe 的目录。首次使用可能需要下载模型和词表。</p>
+        <p>在游戏中确认启用 Mod，根据提示重启。保持启动器运行，进入单人铁甲战士对局。</p></details>
+      <details><summary>02　看懂推荐</summary><p>面板列出至多三个推荐，金色标记指向可定位的目标。百分比表示模型在当前可选动作中的偏好。它和整局通关率是两个不同的指标。继续、前进等界面操作无需模型打分。</p></details>
+      <details><summary>03　单步、自动与接管</summary><p>「单步执行」只执行一次推荐。需要连续操作时，点面板上的自动开关。按 Esc 或在游戏中手动操作可暂停。遇到暂不支持的选择，请手动完成后再恢复自动。</p><p>拖动标题栏可移动面板，双击复位。F8 只切换显示，隐藏时自动操作仍可能继续。</p></details>
+      <details><summary>04　练习与战报</summary><p>没有待继续的对局时，可在主菜单选择「下一局练习 A10」，再开一局标准铁甲战士。练习不保存进度，也不会解锁成就。战报最多显示最近 100 局。</p></details>
+      <details><summary>05　助手没有出现</summary><p>检查游戏版本和 Mod 开关。游戏已打开时，先尝试重新连接。若仍未连接，请保存并退出游戏，确认安装目录后重新启动。需要恢复旧版时前往设置。</p><button class="link" data-page="settings">检查设置 <svg><use href="#arrow"/></svg></button></details>
+    </section>
+    <section id="settings" hidden>
+      <p class="kicker">PREFERENCES</p><h2>设置</h2>
+      <div class="row"><div><h3>游戏目录</h3><p id="path"></p></div><button data-action="browse">选择目录</button></div>
+      <div class="row"><div><h3>助手 Mod</h3><p id="mod-status"></p></div>
+        <button data-action="restore">恢复备份</button><button data-action="uninstall">移除</button></div>
+      <div class="row"><div><h3>本地数据</h3><p>查看模型缓存、连接状态和战报文件。</p></div><button data-action="openFolder">打开目录</button></div>
+      <div class="row"><div><h3>减少动态效果</h3><p>关闭切页和按钮的过渡动画。</p></div><button id="motion" role="switch" aria-checked="false">已关闭</button></div>
+      <p class="note">支持 Windows x64 · 游戏 v0.115.0（5b7e59a8）· 模型 v9799 EMA</p>
+    </section>
+  </main>
+  <aside hidden role="status" aria-live="polite"><div><span id="message"></span><progress hidden max="100"></progress></div><button id="dismiss" aria-label="关闭提示">×</button></aside>
+  <footer>
+    <button data-page="settings" id="game-state"></button><button data-page="models" id="model-state"></button>
+    <span id="engine-state"></span><span class="build"><svg><use href="#cpu"/></svg> CPU <em>·</em> v1.0 RC1</span>
+  </footer>
+</body>
+</html>
