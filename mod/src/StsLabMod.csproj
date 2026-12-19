@@ -14,6 +14,7 @@
     <Sts2GameDir Condition="'$(Sts2GameDir)' == ''">../../private/game/v0.115.0</Sts2GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../engine/EngineSession.cs" Link="Bridge/EngineSession.cs" />
     <Reference Include="sts2"><HintPath>$(Sts2GameDir)/sts2.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="GodotSharp"><HintPath>$(Sts2GameDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(Sts2GameDir)/0Harmony.dll</HintPath><Private>false</Private></Reference>

@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../engine/EngineSession.cs" Link="Bridge/EngineSession.cs" />
     <Compile Include="../src/PolicyReply.cs;../src/DecisionGate.cs;../src/DispatchTracker.cs;../src/CaptureWatchdog.cs;../src/DesktopFiles.cs;../src/RunSummary.cs;../src/ServicePulse.cs" />
     <None Include="../bridge-config.json" Link="bridge-config.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

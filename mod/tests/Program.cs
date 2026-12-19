@@ -1,3 +1,4 @@
+using Slay2Pilot.Bridge;
 using System.Text.Json;
 using StsLab;
 
@@ -152,6 +153,19 @@ Check(!watchdog.ObserveFailure(true, "shop", now).Expired &&
 
 // A restarted desktop host rejects the previous process's handshake. Poll
 // while idle too, and never bring back a stale approval after a disconnect.
+var firstEngine = new EngineSession(Guid.NewGuid());
+var secondEngine = new EngineSession(Guid.NewGuid());
+Reject(() => EngineSession.Read(JsonSerializer.SerializeToElement(new { })), "missing engine identity");
+Reject(() => EngineSession.Read(JsonSerializer.SerializeToElement(new { engine_instance = Guid.Empty })), "empty engine identity");
+Check(!firstEngine.IsAlive && !default(EngineSession).IsAlive, "absent session is unavailable");
+using (firstEngine.Hold())
+{
+    var snapshot = EngineSession.Read(JsonSerializer.SerializeToElement(new { engine_instance = firstEngine.Id }));
+    Check(snapshot == firstEngine && snapshot.IsAlive && snapshot.IsAlive, "same process stays live across repeated probes");
+}
+using (secondEngine.Hold())
+    Check(secondEngine.IsAlive && !firstEngine.IsAlive, "replacement cannot keep the previous session alive");
+
 var pulse = new ServicePulse();
 var firstPing = pulse.Begin(0, true)!.Value;
 Check(pulse.Begin(20_000) == null && pulse.Begin(20_000, true) == null, "one outstanding health check");

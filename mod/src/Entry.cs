@@ -1,3 +1,4 @@
+using Slay2Pilot.Bridge;
 using System.Collections.Concurrent;
 using System.Net.Http;
 using System.Text;
@@ -64,6 +65,7 @@ public sealed class BridgeController
     private void UpdateMarker() => marker?.Update(current, gate.Shown, healthy && panel.Visible && !gate.Armed);
     private Button automatic = null!, step = null!, previous = null!, next = null!, play = null!;
     private bool healthy;
+    private EngineSession engineSession;
     private bool dispatchOverdue;
     private readonly ServicePulse pulse = new();
     private readonly ConcurrentQueue<Action> healthUpdates = new();
@@ -284,11 +286,14 @@ public sealed class BridgeController
                 var body = await http.GetStringAsync(settings["endpoint"] + "/health");
                 using var doc = JsonDocument.Parse(body);
                 BridgeHealth.Validate(doc.RootElement, settings);
+                var session = EngineSession.Read(doc.RootElement);
+                if (!session.IsAlive) throw new InvalidOperationException("The engine already exited");
                 healthUpdates.Enqueue(() =>
                 {
                     if (!pulse.Finish(id, System.Environment.TickCount64, true)) return;
-                    // A restarted launcher requires a fresh proof even if the
-                    // engine came back between two consecutive health checks.
+                    if (healthy && engineSession != session)
+                        Pause("推理服务已重启，当前仅显示建议");
+                    engineSession = session;
                     DesktopFiles.Handshake(settings);
                     if (healthy) return;
                     healthy = true;
@@ -307,6 +312,18 @@ public sealed class BridgeController
                 });
             }
         });
+    }
+
+    // Pure UI continuations make no HTTP request. Check before taking a
+    // grant too, even if the same port has been rebound between heartbeats.
+    private bool EngineAvailable()
+    {
+        if (!healthy) return false;
+        if (engineSession.IsAlive) return true;
+        pulse.Disconnect(System.Environment.TickCount64);
+        healthy = false;
+        Pause("推理服务已停止，已暂停并尝试重连");
+        return false;
     }
 
     private void OnInput(InputEvent e)
@@ -343,6 +360,7 @@ public sealed class BridgeController
             // Keep the desktop handshake alive even at menus and on screens
             // where capturing a gameplay decision is temporarily impossible.
             while (healthUpdates.TryDequeue(out var update)) update();
+            if (healthy) EngineAvailable();
             CheckService();
             var manager = MegaCrit.Sts2.Core.Runs.RunManager.Instance;
             object? run = manager.IsInProgress ? manager.DebugOnlyGetState() : null;
@@ -420,7 +438,7 @@ public sealed class BridgeController
                 advice.Clear(dispatchOverdue ? "游戏尚未确认局面变化" : "等待上一步完成");
                 return;
             }
-            if (!healthy) { advice.Clear("等待 Slay2Pilot 启动，正在重连"); return; }
+            if (!EngineAvailable()) { advice.Clear("等待 Slay2Pilot 启动，正在重连"); return; }
             if (gate.Take(current.ControlId, current.Decision.Choices.Count) is { } permission)
             {
                 Execute(current, permission);
@@ -499,6 +517,7 @@ public sealed class BridgeController
             ["vocab_sha256"] = settings["vocab_sha256"], ["aliases_sha256"] = settings["aliases_sha256"],
             ["game_assembly_sha256"] = settings["game_assembly_sha256"]
         };
+        var session = engineSession;
         var source = pending = new CancellationTokenSource();
         var token = source.Token;
         advice.Clear("正在计算建议…");
@@ -513,6 +532,8 @@ public sealed class BridgeController
                 var text = await response.Content.ReadAsStringAsync(token);
                 response.EnsureSuccessStatusCode();
                 using var doc = JsonDocument.Parse(text);
+                if (EngineSession.Read(doc.RootElement) != session)
+                    throw new InvalidOperationException("The local engine changed during inference");
                 var reply = PolicyReply.Parse(doc.RootElement, settings, legalCount);
                 if (reply.RequestId != ticket.requestId || reply.StateId != frame.StateId)
                     throw new InvalidOperationException("Response does not match this request");

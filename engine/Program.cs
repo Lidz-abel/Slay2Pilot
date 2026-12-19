@@ -1,3 +1,4 @@
+using Slay2Pilot.Bridge;
 using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
@@ -39,6 +40,8 @@ builder.WebHost.ConfigureKestrel(server => {
     server.AddServerHeader = false;
 });
 var app = builder.Build();
+var instance = new EngineSession(Guid.NewGuid());
+using var lifetime = instance.Hold();
 using var queue = new SemaphoreSlim(1, 1);
 long requests = 0;
 app.Use(async (context, next) =>
@@ -52,7 +55,7 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapGet("/health", () => new {
-    status = "ready", protocol = Protocol, game_version = GameVersion, obs_format = 29,
+    engine_instance = instance.Id, status = "ready", protocol = Protocol, game_version = GameVersion, obs_format = 29,
     character = "IRONCLAD", mode = "run", tier = "fast", device = "cpu", threads = 1,
     weights = "ema", checkpoint_version = 9799, checkpoint_sha256 = Checkpoint,
     game_assembly_sha256 = Game, vocab_sha256 = Vocab, aliases_sha256 = Aliases,
@@ -84,7 +87,7 @@ app.MapPost("/recommend", async (HttpRequest request, CancellationToken cancella
             .Select(i => new { action = i, policy_probability = probabilities[i] }).ToArray();
         Interlocked.Increment(ref requests);
         return Results.Json(new {
-            request_id = id, state_id = state, action = best[0].action, policy_action = best[0].action,
+            engine_instance = instance.Id, request_id = id, state_id = state, action = best[0].action, policy_action = best[0].action,
             checkpoint_sha256 = Checkpoint, model_precision = precision, model_sha256 = modelHash,
             tier = "fast", requested_tier = "fast", search_enabled = false,
             inference_ms = clock.Elapsed.TotalMilliseconds, policy_probabilities = probabilities, alternatives = best

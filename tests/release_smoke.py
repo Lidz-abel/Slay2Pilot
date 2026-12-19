@@ -12,6 +12,26 @@ import struct
 import subprocess
 import sys
 import time
+from uuid import UUID
+
+
+def check_engine_marker(identifier, expected):
+    """Probe the same session-local kernel object used by the Mod, with no lock acquisition."""
+    name = "Slay2Pilot-Engine-" + UUID(identifier).hex
+    if sys.platform != "win32":
+        return
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenMutexW.restype = wintypes.HANDLE
+    kernel.OpenMutexW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenMutexW(0x00100000, False, name)  # SYNCHRONIZE
+    if handle:
+        assert kernel.CloseHandle(handle)
+    else:
+        assert ctypes.get_last_error() == 2  # ERROR_FILE_NOT_FOUND
+    assert bool(handle) == expected
 
 
 def observation(n, m):
@@ -48,6 +68,7 @@ def run(engine, model, asset):
             raise TimeoutError("No response from local model")
         assert health["model_sha256"] == asset["sha256"] and health["model_precision"] == precision
         assert health["device"] == "cpu" and health["status"] == "ready" and not health["search_enabled"]
+        check_engine_marker(health["engine_instance"], True)
         req = {k: health[k] for k in ("game_version", "protocol", "tier", "vocab_sha256",
                                        "game_assembly_sha256", "aliases_sha256")}
         for n, m in [(1, 1), (3, 2), (17, 5)]:
@@ -58,10 +79,10 @@ def run(engine, model, asset):
             reply = c.getresponse()
             assert reply.status == 200, reply.read()
             result = json.loads(reply.read())
+            assert result["engine_instance"] == health["engine_instance"]
             p = result["policy_probabilities"]
             assert len(p) == m and all(0 <= x <= 1 for x in p) and abs(sum(p) - 1) < 1e-5
             assert p[result["action"]] == max(p) and result["state_id"] == req["state_id"]
-        print(f"{precision} passed: health, identity and 1, 2 and 5 legal actions")
     finally:
         c.close()
         proc.terminate()
@@ -70,6 +91,8 @@ def run(engine, model, asset):
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
+    check_engine_marker(health["engine_instance"], False)
+    print(f"{precision} passed: health, engine lifetime, identity and 1, 2 and 5 legal actions")
 
 
 if __name__ == "__main__":
