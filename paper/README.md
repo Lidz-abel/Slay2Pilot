@@ -19,6 +19,7 @@ The actor and critic share a representation during training. The critic has addi
 | 5 | [Training diagnostics across 2,781 updates](figures/training-dynamics.pdf) |
 | 6 | [Checkpoint selection and held-out search outcomes](figures/selection-and-search.pdf) |
 | 7 | [Local HTTP latency across 618 requests](figures/loopback-latency.pdf) |
+| 8 | [Both top-two rank reversals after quantization](figures/rank-reversals.pdf) · full edition |
 
 ## Reading the results
 
@@ -28,7 +29,7 @@ The [single combat example](../evaluation/decision-example.json) illustrates how
 
 ## Rebuild
 
-These anonymous editions omit the private gameplay capture. Both use the ACM two-column conference layout. Run the following in this directory with Tectonic and its ACM dependencies. The seven vector PDFs are included.
+These anonymous editions omit the private gameplay capture. Both use the ACM two-column conference layout. Run the following in this directory with Tectonic and its ACM dependencies. The eight vector PDFs are included. The short edition uses Figures 1–7.
 
 ~~~sh
 tectonic report.tex
@@ -42,5 +43,7 @@ python3 case.py
 python3 draw.py
 python3 charts.py
 ~~~
+
+Figure 8 uses the [development replay](../evaluation/browser-replay.json). The two curves in each panel connect ranks. Each endpoint shows a probability from the Python ONNX reference, computed over the entire legal list. The eight scenes used in the offline presentation were selected to include these two changes. Only the full 618-frame replay measures agreement between exports.
 
 The training and selection plots read the public tables in [evaluation/data](../evaluation/data). The HTTP timing plot uses a separate development replay. The distribution estimate uses nearest-rank percentiles for the aggregate sample and ordinary medians within the two odd-sized groups.

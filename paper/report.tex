@@ -1,7 +1,9 @@
 \ifdefined\BriefReport
   \documentclass[sigconf,nonacm]{acmart}
 \else
-  \documentclass[sigconf,nonacm,balance=false]{acmart}
+  \IfFileExists{figures/private-selection.png}
+    {\documentclass[sigconf,nonacm]{acmart}}
+    {\documentclass[sigconf,nonacm,balance=false]{acmart}}
 \fi
 \settopmatter{printfolios=true,printacmref=false}
 \setcopyright{none}

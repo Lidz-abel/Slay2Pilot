@@ -35,13 +35,13 @@ The replay covers 459 combat decisions, 48 map choices, 40 reward screens, 19 sh
 For the index $a$ chosen by an export, we computed the reference gap $\max_i\pi_{\rm ref}(i)-\pi_{\rm ref}(a)$. This distinguishes a changed index in a near tie from a substantive change in ranking. All four FP32 disagreements with PyTorch had gaps below $10^{-5}$ (Table~\ref{tab:export}). Two of the six INT8 disagreements exceeded that tolerance. The largest gap was 0.01783. A direct comparison of the two exports found the same top action on 616 frames.
 
 \paragraph{Export to engine.}
-For each graph, the .NET service and Python runtime agreed on all 618 top actions. Their maximum absolute probability difference was below $3.0\cdot10^{-8}$. The service rejected seven negative cases per precision. The engine process peaked at 295.38\,MiB with FP32 and 233.77\,MiB with INT8, a reduction of 20.9\%. FP32 had the lower median time on both paths. The Python timing includes decoding and inference after 15 warm-up calls. The service timer includes request parsing, validation, inference and ranking. Both used one inference thread on a Linux AMD EPYC 7T83. Neither includes the Windows display or input path.
+Python and .NET agreed on all 618 first choices per graph. Every probability differed by less than $3.0\cdot10^{-8}$. The service rejected seven invalid requests per precision. Peak service memory fell from 295.38\,MiB to 233.77\,MiB (20.9\%). FP32 had lower median latency in both runtimes. On one AMD EPYC 7T83 thread under Linux, we timed Python decoding and inference after 15 warm-up calls. The service timer covered parsing, validation, inference and ranking. Neither timer includes Windows rendering or input.
 
 \paragraph{Engine to Mod.}
-The compiled Mod accepted all 618 responses for each precision in the interoperability check. The response must match the model identity, request and state. A separate set of 12 tests ran the compiled panel in Godot under a Linux virtual display. They covered dragging, viewport bounds, preserving the current recommendation while collapsing the panel, and distinguishing an optional skip. The tests used sample values. In a constructed final event, each CPU export drove the original dialogue and continuation callbacks once. The fixture supplied two recorded observations and stopped at the victory request, before saving or changing scenes.
+The compiled Mod accepted all 618 responses per precision after checking model identity, request and state. Twelve Godot tests on a Linux virtual display used sample values to check dragging, viewport bounds, collapsing the panel without losing a recommendation and distinguishing an optional skip. We also exercised the final dialogue with recorded observations, as detailed below.
 
 \paragraph{Windows release check.}
-On a clean Windows Server 2022 runner, we launched the released launcher, switched precision in its WebView2 interface and downloaded both models. The cached files matched their published digests. We changed one byte in a test copy of the compressed model without changing its length. The launcher flagged the corrupt file. Requesting a fresh download through the interface restored the expected digest. A second job tested the packaged CPU engine with one, two and five legal options per synthetic frame. Neither job started Steam or dispatched moves in the game.
+On a clean Windows Server 2022 runner, we switched models in the launcher and downloaded both through WebView2. Both digests matched. The launcher detected a single changed byte in a copy of the compressed file. Downloading it again restored the expected digest. A second job ran both CPU policies with one, two and five legal options per synthetic frame. Neither job started Steam or sent moves to the game.
 
 \subsection{What changes over a full run?}
 A replay fixes the next observation. In play, a single choice can alter the rest of a run. We tested both exports on 128 matched A10 development seeds with greedy selection and a 4,096-action cap. Both arms finished all runs. A separate replay checked 81,376 FP32 and 82,888 INT8 actions against the legal lists. All 256 terminal summaries matched. The original logs did not retain action sequences.
@@ -56,18 +56,55 @@ A separate Linux replay used an earlier assistant service with a broader search 
 Figure~\ref{fig:loopback} separates those calls from the 317 others. The latter included 218 decisions with concentrated policy mass, 71 forced choices and 28 cases with insufficient candidates. For example, the opening event took 11.8\,ms and the first map choice took 19.3\,ms. At the first combat decision the service used 16 simulations, took 165.4\,ms and retained the direct choice. Such variation makes the current game state a necessary part of the reply check even when most requests return quickly.
 
 \subsection{A recommendation can expire}
-The client sends the ordered frame with a request identifier and a state digest. A manual action can change the game while a response is in flight. Before dispatch the client checks that the recommendation still refers to the current state and choice count. Step grants one dispatch. Autoplay repeats this process for successive observations. Pausing cancels outstanding work. The Mod tracks unique interface transitions, such as pressing a sole continuation button, separately from strategic decisions. Assigning probability one to such a click would inflate the apparent confidence of the policy.
+The client attaches a request identifier and state digest to each ordered frame. A player can act while a reply is in flight. Before dispatch the client checks the request, state and choice count again. Step permits one dispatch. Autoplay repeats the check for each new observation. Pausing cancels pending work. We count forced transitions separately from strategic choices because a single legal button always receives probability one.
 
-An earlier A10 practice capture shows why this distinction matters. After combat, a red \emph{Proceed} button was visible while the assistant still reported that it was waiting for reward settlement. Ten seconds after sending an action, the client paused to avoid sending it twice. This protected against a duplicate command but stranded the player on a screen with only one way forward.
+In an earlier A10 practice run, a red \emph{Proceed} button appeared after combat while the assistant waited for reward settlement. Ten seconds after dispatch the client paused to avoid a duplicate command. The player had to advance manually.
 
-The player also reported a merchant reopening after the stock view had closed. We reproduced a lookup error when a purchased card left an empty slot. The adapter now skips missing stock, preserves item identities and tracks whether the player already visited the shop. The suite of 51 checks included returning from the shop manually and advancing with Step. This isolated test cannot establish the cause of every stall.
+The player reported a merchant reopening after the stock view closed. We reproduced a lookup error when a purchase left an empty slot. The adapter now skips empty slots, preserves item identities and records shop visits. The 51 checks include closing the shop manually and advancing with Step. Other stalls may have different causes.
+
+\begin{figure*}[t]
+  \centering\includegraphics[width=\textwidth]{figures/rank-reversals.pdf}
+  \caption{Both changes in first choice across 618 development decisions. Each line follows one action from FP32 to INT8. Height encodes rank. Probabilities are from the Python ONNX replay over all legal choices. The gap between first and second uses unrounded probabilities and is measured in percentage points.}
+  \Description{In a shop the top rank switches from Power Potion to card removal. In combat the top rank switches from Luminesce to Taunt. Each pair retains the same two leading actions.}
+  \label{fig:reversals}
+\end{figure*}
 
 \input{sections/checks}
 \paragraph{Two choices with one button each.}
-The final dialogue and its continuation each offer one action. We left each control visible for four extra ticks after dispatch. With either CPU model, the original handlers advanced the dialogue once and requested victory once. The fixture used recorded observations and substituted animation timing. It stopped before saving.
+The final dialogue and continuation each offer one choice. We kept each button visible for four ticks after dispatch. Both exports triggered the original handlers once per button and requested victory once. The fixture substitutes animation timing and stops before saving.
 
 \paragraph{A restart between two polls.}
 We replaced the engine on the same port with the same weights between health checks. The controller revoked autoplay in one test and a pending step in another. Reconnection restored advice only.
 
 \paragraph{Reviewing a session.}
-The review tool records outcomes and video timestamps for 20 interactions. It separates leaving a shop after a purchase from leaving empty-handed. A run summary alone cannot establish which occurred. Unseen steps remain open. The English export omits the recording, filenames and absolute dates.
+The review tool timestamps 20 interactions and distinguishes leaving a shop after a purchase from leaving empty-handed. Unseen steps remain open. Exported notes omit video, filenames and absolute dates.
+
+\subsection{When the top two actions switch}
+In both disagreements, the same two actions traded places (Figure~\ref{fig:reversals}). FP32 favored buying a potion over card removal by 0.016 percentage points. In combat, a 1.783-point lead for Luminesce became a 3.063-point lead for Taunt. Showing only the winning action would hide these margins.
+
+Viewers can choose a move before running either model offline. We selected eight positions to include both reversals. In a separate test, a single-threaded WebAssembly worker in offline Chromium scored all 618 frames without sending any game actions. For each export, Chromium and Python agreed on all 618 first choices. The largest absolute probability error was below $1.19\times10^{-5}$.
+
+\IfFileExists{figures/private-selection.png}{%
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[t]{.611\textwidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth,trim=0 0 112bp 0,clip]{figures/private-selection.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.351\textwidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth,viewport=0 473bp 238bp 637bp,clip]{figures/private-selection.png}
+    \par\smallskip\raggedright\small
+    \textbf{Panel detail, translated}\\[2pt]
+    \emph{Waiting for a new recommendation.}\\
+    Read failed. Check the game screen.\\[4pt]
+    No action probabilities appear. The player can still choose a card or skip.
+  \end{minipage}
+  \caption{A card prompt in an earlier Windows trial (game by Mega Crit). The enlarged panel on the right comes from the same frame. The game offers three cards and a skip button while the assistant reports a read failure.}
+  \Description{The game is waiting for a card selection. The assistant in the top left displays a read error in place of an action ranking. The right panel enlarges this message and supplies an English translation.}
+  \label{fig:unreadable}
+\end{figure*}
+
+\paragraph{A missing recommendation.}
+Figure~\ref{fig:unreadable} shows why a player may get no advice even when the choice looks straightforward. The capture establishes what the player saw. It cannot identify which internal read failed. A useful retest would record the prompt, the ordered legal choices and the screen after selecting a card or skipping. A successful test of either path leaves the other unverified.
+}{}

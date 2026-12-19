@@ -1,4 +1,4 @@
-"""Regenerate the paper's three quantitative figures from the public tables.
+"""Regenerate the paper's four quantitative figures from the public tables.
 
 Run `python3 charts.py` in either paper tree. For a standalone copy use
 `python3 charts.py --evaluation ../evaluation --config ../configs/final.json`.
@@ -306,6 +306,91 @@ def latency(args):
     f.save()
 
 
+def reversals(args):
+    """Connect the two leading actions by rank, with direct probability labels."""
+    report = json.loads((args.evaluation / "browser-replay.json").read_bytes())
+    cases = report["python_reversals_in_fp32_order"]
+    if (report["frames"] - report["fp32_int8_first_choice_matches"] != len(cases)
+            or [case["kind"] for case in cases] != [8, 1]):
+        raise ValueError("Expected one merchant and one combat rank reversal")
+    f = Figure("rank-reversals", 506, 117, args)
+    text, line, dot, c = f.text, f.line, f.marker, f.ctx
+
+    def patch(points, fill, stroke=NAVY, width=.85):
+        c.new_path()
+        c.move_to(*points[0])
+        for xy in points[1:]:
+            c.line_to(*xy)
+        c.close_path()
+        f.color(fill)
+        c.fill_preserve()
+        c.set_line_width(width)
+        f.color(stroke)
+        c.stroke()
+
+    def emblem(cx, shop):
+        c.save()
+        c.translate(cx, 12)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        dot(0, 0, 11.5, "FFF0D6" if shop else "EAE7F7")
+        if shop:
+            # An original round flask and stopper, drawn at print size.
+            c.rotate(.30)
+            patch([(-2.7,-6),(2.7,-6),(2.7,-2.6),(5.8,.3),(6.5,4),
+                   (4.6,7),(0,8),(-4.6,7),(-6.5,4),(-5.8,.3),(-2.7,-2.6)], WHITE)
+            patch([(-5.1,2),(-1.9,.6),(1.8,1.3),(5.2,-.05),(5.6,3.6),
+                   (4,6.2),(0,7),(-4,6.2),(-5.6,3.6)], "ED9A45", "ED9A45", .4)
+            patch([(-2.3,-8.4),(2.3,-8.4),(2.1,-5.6),(-2.1,-5.6)], "D88343")
+            patch([(-3.6,-6.5),(3.6,-6.5),(3.6,-4.4),(-3.6,-4.4)], "F9CA78")
+            line([(-4,2.1),(-3.3,4.2),(-1.6,5)], WHITE, 1.25)
+        else:
+            patch([(-7,-5.8),(0,-8.2),(7,-5.8),(6.4,.4),(4.8,4),(0,8.2),
+                   (-4.8,4),(-6.4,.4)], "F4C56C")
+            patch([(-5.2,-4.6),(0,-6.5),(5.2,-4.6),(4.5,.6),(3.3,3),(0,6),
+                   (-3.3,3),(-4.5,.6)], VIOLET)
+            patch([(0,-5.8),(4.5,-4.2),(3.8,.5),(2.6,2.9),(0,5.2)], "9786CA", VIOLET, .5)
+            patch([(-1,-1.3),(0,-4.2),(1,-1.3),(3.2,-.5),(1,.3),(0,3.6),
+                   (-1,.3),(-3.2,-.5)], WHITE, WHITE, .3)
+        c.restore()
+
+    line([(253, 1), (253, 115)], GRID, .8)
+    labels = [("Shop", "Power Potion", "Card removal"), ("Combat", "Luminesce", "Taunt")]
+    for offset, case, (name, a, b) in zip((0, 262), cases, labels):
+        full, small = case["fp32"], case["int8"]
+        if not (full[0] > full[1] and small[0] < small[1]):
+            raise ValueError("Rank order changed")
+        emblem(offset+12, name == "Shop")
+        text(offset+29, 15.4, name, 11.2, bold=True)
+        text(offset+242, 15, f'{case["legal_choices"]} legal actions', 8.4, SLATE, align="right")
+        line([(offset+1,25.4),(offset+243,25.4)], AXIS)
+        for side, key in enumerate(("FP32", "INT8")):
+            x = offset + (2 if not side else 242)
+            text(x, 37, key, 8.6, SLATE, bold=True, align="right" if side else "left")
+        text(offset+122, 37, "Rank", 8.1, SLATE, align="mid")
+        for row, (label, col, marker) in enumerate([(a, TEAL, "circle"), (b, VIOLET, "diamond")]):
+            start, end = (51, 77) if not row else (77, 51)
+            left, right = offset+103, offset+141
+            for ink, thickness in [(WHITE, 5.1), (col, 1.65)]:
+                c.new_path()
+                c.move_to(left, start)
+                c.curve_to(left+16, start, right-16, end, right, end)
+                f.color(ink)
+                c.set_line_width(thickness)
+                c.stroke()
+            for x, y, p, align in [(left, start, full[row], "right"), (right, end, small[row], "left")]:
+                dot(x, y, 3.75 if marker == "circle" else 4.3, col, marker)
+                text(x+(-7 if x==left else 7), y+2.8, f"{p:.3%}", 8.35, col, bold=(y == 51), align=align)
+            text(offset+2, start+2.8, label, 8.35, NAVY, bold=(start == 51))
+            text(offset+242, end+2.8, label, 8.35, NAVY, bold=(end == 51), align="right")
+        line([(offset+1,90),(offset+243,90)], GRID)
+        text(offset+2, 104.8, "Lead over second place", 8.05, SLATE)
+        text(offset+124, 105, f"{100*(full[0]-full[1]):.3f}", 9, TEAL, bold=True, align="mid")
+        line([(offset+147,102),(offset+160,102)], SLATE, .95)
+        line([(offset+157,99.8),(offset+160,102),(offset+157,104.2)], SLATE, .95)
+        text(offset+242, 105, f"{100*(small[1]-small[0]):.3f} points", 9, VIOLET, bold=True, align="right")
+    f.save()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--evaluation", type=Path, help="Path to the public evaluation directory")
@@ -334,6 +419,7 @@ def main():
     selection(args, dev, pick)
     training(args, pick, cfg)
     latency(args)
+    reversals(args)
 
 
 if __name__ == "__main__":
