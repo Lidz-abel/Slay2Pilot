@@ -18,7 +18,7 @@ from xml.sax.saxutils import quoteattr
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 GAME_HASH = "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0"
-MOD_HASH = "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf"
+MOD_HASH = "8d7e5b38171e71064cbc2a5496f83ec8f08ba83e732f2847a1f8f3f8a6fd8f87"
 MODELS = {
     "fp32": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
     "int8": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04",

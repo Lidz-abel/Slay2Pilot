@@ -1,6 +1,6 @@
 {
   "passed": 9,
-  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "mod_sha256": "8d7e5b38171e71064cbc2a5496f83ec8f08ba83e732f2847a1f8f3f8a6fd8f87",
   "checks": [
     "Starting auto from a pending suggestion does not count as an intervention",
     "Panel Pause stops auto and counts once",
@@ -12,5 +12,5 @@
     "Panel Refresh stops auto and counts once",
     "A stale suggestion cannot dispatch after the control click"
   ],
-  "scope": "Godot 4.5.1 under Linux Xvfb. RC3 real panel with a synthetic decision and in-memory recap session. Unconnected game and service."
+  "scope": "Godot 4.5.1 under Linux Xvfb. RC5 real panel with a synthetic decision and in-memory recap session. Unconnected game and service."
 }

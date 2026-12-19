@@ -4,7 +4,7 @@
   "environment": "Linux x64, Godot .NET 4.5.1 in headless mode, .NET 9",
   "game": "v0.115.0 / 5b7e59a8",
   "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
-  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "mod_sha256": "8d7e5b38171e71064cbc2a5496f83ec8f08ba83e732f2847a1f8f3f8a6fd8f87",
   "runs": [
     {
       "mode": "callback only",

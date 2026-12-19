@@ -4,7 +4,7 @@ This regression checks whether the released Mod can submit the two final event c
 
 ## Reproduce the callback check
 
-Use Python 3.10 or newer, the .NET 9 SDK and the Linux Godot **4.5.1 .NET** editor. Keep its bundled `GodotSharp/Tools/nupkgs` folder in place. Extract the [release Mod](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.3). The test checks the game and Mod DLLs against the SHA-256 digests in the [recorded result](../../evaluation/architect.json).
+Use Python 3.10 or newer, the .NET 9 SDK and the Linux Godot **4.5.1 .NET** editor. Keep its bundled `GodotSharp/Tools/nupkgs` folder in place. Extract the [release Mod](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.5). The test checks the game and Mod DLLs against the SHA-256 digests in the [recorded result](../../evaluation/architect.json).
 
 From the repository root, point `GAME` at the directory containing `sts2.dll`, `0Harmony.dll`, `SmartFormat.dll` and `SmartFormat.ZString.dll`. Set `GODOT` to the editor executable and `MOD` to the extracted `StsLabMod.dll`. Run the following command.
 

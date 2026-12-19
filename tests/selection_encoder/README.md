@@ -10,7 +10,7 @@ Use Linux x64, Python 3.10+ and the .NET 9 SDK. Supply these private inputs.
 
 - `GAME` points to the owned v0.115.0 managed assemblies and localization directory.
 - `ENGINE` points to the matching AlphaDefect simulator's `engine` directory containing `catalog/` and the compiled `Sts2Headless/bin/Release/net9.0/Sts2Headless.dll`.
-- `MOD` points to the released RC3 `StsLabMod.dll` beside its `bridge-config.json`.
+- `MOD` points to the released RC5 `StsLabMod.dll` beside its `bridge-config.json`.
 - `FRAMES` points to the original 618-frame development recording with `report.json`, `trace.jsonl` and labelled `frame-*.bin` files. The runner checks its digest against [the parity report](../../evaluation/parity.json). A new recording cannot reproduce this particular comparison.
 
 Run from the repository root. Omit `--output` to print the result without writing a report.

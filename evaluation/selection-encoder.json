@@ -2,7 +2,7 @@
   "harness": "tests/selection_encoder",
   "scope": "Two optional potion selections in a single development run, Linux x64, .NET 9",
   "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
-  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "mod_sha256": "8d7e5b38171e71064cbc2a5496f83ec8f08ba83e732f2847a1f8f3f8a6fd8f87",
   "simulator_sha256": "6b2c17c19e236bfef140e885e78df253d9c836f1f553168452be78a4c1b23bc0",
   "replay_sha256": "abd3751bddd5bae6f1002d89f3f9ae377812fd4f9c6c53b24475e2ca99730454",
   "actions_replayed": 554,

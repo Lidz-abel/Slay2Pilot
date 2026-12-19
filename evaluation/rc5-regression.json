@@ -1,0 +1,74 @@
+{
+  "release": "v1.0.0-rc.5",
+  "scope": "Linux x64 with .NET 9, Godot 4.5.1 and Xvfb. No Steam or live Windows gameplay.",
+  "mod_revision": "7accd92",
+  "mod_sha256": "8d7e5b38171e71064cbc2a5496f83ec8f08ba83e732f2847a1f8f3f8a6fd8f87",
+  "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "scenario_checks": [
+    {
+      "area": "Protocol and permission gates",
+      "passed": 91
+    },
+    {
+      "area": "Merchant, potion and embedded event routing",
+      "passed": 51
+    },
+    {
+      "area": "Opening event and tutorial",
+      "passed": 22
+    },
+    {
+      "area": "Post-combat reward continuation",
+      "passed": 19
+    },
+    {
+      "area": "End-of-run accounting",
+      "passed": 20
+    },
+    {
+      "area": "Service reconnection",
+      "passed": 4
+    },
+    {
+      "area": "Panel layout and interaction",
+      "passed": 12
+    },
+    {
+      "area": "Manual takeover controls",
+      "passed": 9
+    }
+  ],
+  "failed": 0,
+  "protocol_changes": [
+    "Append after a complete line without LF",
+    "Append after an interrupted final line",
+    "Append after a line ending in CR"
+  ],
+  "headless_recap": {
+    "decisions": 582,
+    "deaths": 24,
+    "Victory": true,
+    "Floor": 49,
+    "MonsterKills": 9,
+    "EliteKills": 11,
+    "BossKills": 4,
+    "Gold": 10,
+    "GoldGained": 1354,
+    "Hp": 51,
+    "MaxHp": 107,
+    "afterCleanupHp": 0
+  },
+  "launcher_checks": 74,
+  "installation": {
+    "checks": 56,
+    "gameDlls": true,
+    "legacyTrial": true,
+    "simulatedProcess": true,
+    "scope": "Release ZIP payloads and linked host source. Temporary Steam layout, no live Steam, game, registry or GUI."
+  },
+  "notes": [
+    "The 225 checks reported in the paper were rerun with three additional tests in mod/tests. The original study remains in mod-scenarios.json.",
+    "The selected 582-decision simulator trace exercises accounting and does not measure win rate.",
+    "The desktop tests used local fixtures and both models. Native Windows GUI checks are reported separately."
+  ]
+}
