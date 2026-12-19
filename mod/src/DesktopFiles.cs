@@ -36,7 +36,18 @@ internal static class DesktopFiles
     {
         try
         {
-            File.AppendAllText(Path.Combine(Folder(localData), "history.jsonl"), JsonSerializer.Serialize(summary) + "\n");
+            var row = JsonSerializer.SerializeToUtf8Bytes(summary);
+            using var history = new FileStream(Path.Combine(Folder(localData), "history.jsonl"),
+                FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+            // An interrupted final write (or a complete row without a newline)
+            // must not swallow this run. Preserve every byte of the old file.
+            if (history.Length > 0)
+            {
+                history.Seek(-1, SeekOrigin.End);
+                if (history.ReadByte() != '\n') history.WriteByte((byte)'\n');
+            }
+            history.Write(row);
+            history.WriteByte((byte)'\n');
         }
         catch (Exception e) { System.Diagnostics.Trace.TraceWarning($"[Slay2Pilot] History: {e.Message}"); }
     }

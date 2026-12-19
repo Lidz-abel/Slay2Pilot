@@ -120,12 +120,28 @@ try
     var text = $"\t\"path\"\t\"{path.Replace("\\", "\\\\")}\"";
     Check(GameInstallation.LibraryPaths(text).SequenceEqual([path]), "Steam library parser");
     var file = Path.Combine(home, "history.jsonl");
-    File.WriteAllLines(file, [
-        """{"CompletedUtc":"2026-12-19T12:30:00Z","Floor":5,"MaxHp":80,"Seconds":40}""",
+    var history = new History(home);
+    Check(history.Read().Count == 0, "no run history yet");
+    var first = new RunReport("2026-12-19T12:30:00Z", false, false, false, true, 0, 5, 1, 4, 0,
+        123, 98, 0, 80, 40, 8, 5, 1, 3.25, "int8");
+    var second = first with { CompletedUtc = "2026-12-19T13:00:00Z", Floor = 19, MaxHp = 72,
+        Seconds = 70, Victory = true, Hp = 51, Partial = false, Ascension = 10, ModelPrecision = "fp32" };
+    var pascal = JsonSerializer.Serialize(first);
+    var camel = JsonSerializer.Serialize(second, Storage.Json);
+    File.WriteAllLines(file, [pascal, pascal.Replace("\"Victory\":false,", ""),
         """{"CompletedUtc":"2026-12-19T13:00:00Z","Floor":19,"MaxHp":72,"Seconds":70}""",
-        """{"invalid":""" ]);
-    var history = new History(home).Read();
-    Check(history.Count == 2 && history[0].Floor == 19 && history[1].Floor == 5, "most recent recap");
+        JsonSerializer.Serialize(second with { Abandoned = true }),
+        JsonSerializer.Serialize(first with { Hp = 81 }), JsonSerializer.Serialize(first with { Gold = -1 }),
+        JsonSerializer.Serialize(first with { ModelPrecision = "unknown" }), """{"invalid":""" ]);
+    Check(history.Read().SequenceEqual([first]), "reject missing or inconsistent fields without inventing counters");
+    File.AppendAllText(file, camel[..24]);
+    var sameStamp = File.GetLastWriteTimeUtc(file);
+    Check(history.Read().SequenceEqual([first]), "keep older recaps during a split write");
+    File.AppendAllText(file, camel[24..]);
+    File.SetLastWriteTimeUtc(file, sameStamp);
+    Check(history.Read().SequenceEqual([second, first]), "refresh Pascal and camel recaps without a final newline");
+    File.Delete(file);
+    Check(history.Read().Count == 0, "removed run history no longer visible");
     var health = JsonSerializer.SerializeToElement(new
     {
         protocol = "stslab-policy-v1", status = "ready", game_version = "v0.115.0",

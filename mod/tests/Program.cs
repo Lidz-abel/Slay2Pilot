@@ -195,12 +195,23 @@ try
     var handshake = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllBytes(file("handshake.json")))!;
     Check(handshake.Count == 2 && handshake["endpoint"] == cfg["endpoint"] &&
           handshake["model_sha256"] == cfg["model_sha256"], "latest handshake only");
-    var result = new RunSummary { Victory = true, Ascension = 10, ModelPrecision = "int8", CompletedUtc = now };
+    var result = new RunSummary { Victory = true, Ascension = 10, MaxHp = 80, Hp = 37,
+        ModelPrecision = "int8", CompletedUtc = now };
     DesktopFiles.AppendSummary(result, temp.FullName);
     DesktopFiles.AppendSummary(result with { Victory = false }, temp.FullName);
     var history = File.ReadAllLines(file("history.jsonl"));
     Check(history.Length == 2 && JsonSerializer.Deserialize<RunSummary>(history[0]) == result &&
           JsonSerializer.Deserialize<RunSummary>(history[1])!.Victory == false, "aggregate local run history");
+    var historyPath = file("history.jsonl");
+    var complete = JsonSerializer.Serialize(result);
+    var next = result with { CompletedUtc = now.AddMinutes(1), ModelPrecision = "fp32" };
+    foreach (string prior in new[] { complete, complete + "\r\n" + complete[..20], complete + "\r" })
+    {
+        File.WriteAllText(historyPath, prior);
+        DesktopFiles.AppendSummary(next, temp.FullName);
+        Check(File.ReadAllText(historyPath) == prior + "\n" + JsonSerializer.Serialize(next) + "\n",
+            "keep original history and give the new result its own line");
+    }
 }
 finally { temp.Delete(recursive: true); }
 
