@@ -1,0 +1,77 @@
+{
+  "game_version": "v0.115.0",
+  "training_game_version": "v0.114.0",
+  "obs_format": "29",
+  "character": "IRONCLAD",
+  "mode": "run",
+  "checkpoint_version": "9799",
+  "weights": "ema",
+  "checkpoint_sha256": "328976d62343fa4defb523791283fe5056fdffd569499238ec42616cd8f4df59",
+  "upstream_commit": "e7b9e721301563f6058285f637e0052b7708c17e",
+  "vocab_sha256": "8be1a9926206798344896d5830ff55dc54200ca1d67a7c9794dd6119a5890903",
+  "catalog_sha256": "92e68730eefaea42566fda5b68b73dd3440e4dfb305dd82313b5cb4c4a152bda",
+  "replay_sha256": "abd3751bddd5bae6f1002d89f3f9ae377812fd4f9c6c53b24475e2ca99730454",
+  "frames": 618,
+  "decisions_by_kind": {
+    "1": 459,
+    "2": 14,
+    "3": 9,
+    "5": 40,
+    "6": 18,
+    "7": 11,
+    "8": 19,
+    "11": 48
+  },
+  "threads": 1,
+  "platform": "Linux x86_64",
+  "onnxruntime": "1.32.0",
+  "torch": "2.14.0+cu130",
+  "fp32": {
+    "bytes": 72974321,
+    "sha256": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610",
+    "latency_ms": {
+      "median": 3.320929,
+      "p95": 8.927613999999998,
+      "max": 10.66026
+    },
+    "versus_pytorch": {
+      "exact_argmax_matches": 614,
+      "selected_within_1e-5_of_reference_max": 618,
+      "worst_reference_probability_gap": 6.258487701416016e-07,
+      "max_abs_error_per_frame": {
+        "median": 2.384185791015625e-07,
+        "p95": 2.3931264877319322e-06,
+        "max": 6.735324859619141e-06
+      }
+    }
+  },
+  "int8": {
+    "bytes": 39826425,
+    "sha256": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04",
+    "latency_ms": {
+      "median": 3.5606245000000003,
+      "p95": 9.052036149999998,
+      "max": 11.03518
+    },
+    "versus_pytorch": {
+      "exact_argmax_matches": 612,
+      "selected_within_1e-5_of_reference_max": 616,
+      "worst_reference_probability_gap": 0.01782962679862976,
+      "max_abs_error_per_frame": {
+        "median": 0.0009644837118685246,
+        "p95": 0.015190010890364645,
+        "max": 0.08632862567901611
+      }
+    },
+    "versus_fp32": {
+      "exact_argmax_matches": 616,
+      "selected_within_1e-5_of_reference_max": 616,
+      "worst_reference_probability_gap": 0.017831414937973022,
+      "max_abs_error_per_frame": {
+        "median": 0.0009635305032134056,
+        "p95": 0.015190830454230307,
+        "max": 0.08632397651672363
+      }
+    }
+  }
+}
