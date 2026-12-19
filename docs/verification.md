@@ -28,6 +28,7 @@ python evaluation/verify.py --dashboard artifacts/dashboard.html
 python -m pip install playwright
 python -m playwright install chromium
 python tests/frontend.py
+python tests/review_session.py
 ```
 
 The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
@@ -45,3 +46,19 @@ For one concentrated test session, record build, precision, scenario, expected a
 - [ ] Confirm the Architect dialogue and Proceed independently when reached.
 - [ ] Compare the end report with the game. Reopen the launcher and verify the saved summary.
 - [ ] Switch models, launch with cached files and verify recovery or removal after closing the game.
+
+### Review a session offline
+
+Open [review_session.html](../tools/review_session.html) locally in Edge or
+Chrome. You can review a local MP4 or WebM, attach one matching run from
+`%LOCALAPPDATA%\Slay2Pilot\history.jsonl`, or record observations without
+either file. A run summary alone cannot establish that a click succeeded.
+Mark each observed step as passed, manual intervention or failed. Leave
+unseen steps unobserved. Separate the dialogue choice from the subsequent
+Proceed button.
+
+Export the English Markdown report before closing the page. It includes
+the selected run statistics and relative timestamps, and omits filenames,
+absolute dates and other log fields. The tool sends no files over the
+network. The [browser test](../tests/review_session.py) uses synthetic
+records and a blank video to check the controls, export and privacy filters.
