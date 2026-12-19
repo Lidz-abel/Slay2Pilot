@@ -92,6 +92,7 @@ p {margin:.6em 0}
 #model-list {margin-top:1.7em}
 #model-list .row {align-items:flex-start;flex-wrap:wrap}
 #model-list h3 {font-family:var(--display);color:var(--gold);font-size:1.48rem}
+#model-list .invalid h3 small {color:#ffb49c}
 #model-list h3 small {font:400 .9rem/1.4 "Microsoft YaHei UI",sans-serif;color:var(--text);margin-left:1em}
 .tools {gap:.65em;flex-wrap:wrap}
 .tools button {font-size:.94em}

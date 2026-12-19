@@ -70,10 +70,13 @@ function drawModels() {
   for (const model of state.models) {
     const id = model.precision, selected = id === state.precision;
     const box = make('div', undefined, 'row'), info = make('div'), tools = make('div', undefined, 'tools');
+    box.classList.toggle('invalid', !!model.invalid);
     const title = make('h3', id.toUpperCase());
     title.append(make('small', (model.sizeBytes / 1048576).toFixed(1) + ' MiB · ' +
-      (preview ? '预览' : model.installed ? '已就绪' : '未下载')));
-    info.append(title, make('p', id === 'fp32' ? '保留完整精度，优先推荐。' : '压缩模型权重，节省约 45% 下载体积。'));
+      (preview ? '预览' : model.installed ? '已就绪' : model.invalid ? '校验失败' : '未下载')));
+    info.append(title, make('p', model.invalid
+      ? (model.downloadable ? '请重新下载或导入原始文件。' : '请重新导入原始文件。')
+      : id === 'fp32' ? '保留完整精度，优先推荐。' : '压缩模型权重，节省约 45% 下载体积。'));
     function action(name, label, unavailable = false) {
       const button = make('button', label);
       button.dataset.action = name;
@@ -83,7 +86,7 @@ function drawModels() {
       tools.append(button);
     }
     action('selectModel', selected ? '已选用' : '选用', selected);
-    if (model.downloadable) action('download', model.installed ? '重新下载' : '下载');
+    if (model.downloadable) action('download', model.installed || model.invalid ? '重新下载' : '下载');
     action('importModel','导入');
     box.append(info,tools);
     node.append(box);
@@ -152,24 +155,26 @@ function update(next) {
   const unavailable = !selected?.installed && !selected?.downloadable;
   const label = busy() ? '取消操作' : running() ? '停止服务' : state.gameRunning ? '重新连接'
     : unavailable && !preview ? '导入模型' : !state.gameFound && !preview ? '选择游戏目录'
-    : (selected?.installed || preview) ? '启动游戏' : '下载并启动';
+    : selected?.invalid ? '修复并启动' : (selected?.installed || preview) ? '启动游戏' : '下载并启动';
   $('#launch strong').textContent = label;
   $('#launch').disabled = preview || !selected;
   $('#launch use').setAttribute('href',running() || busy() ? '#stop' : '#sword');
   $('#hint').textContent = preview ? '浏览器预览 · 请从桌面应用启动' : busy() ? '正在准备本地环境，请稍候'
-    : running() ? (state.modConnected ? '助手已连接，切回游戏查看建议' : '等待游戏连接，请保持启动器运行')
+    : running() ? (state.modConnected ? '助手已连接，切回游戏查看建议'
+      : state.handshakeDelayed ? '请在游戏中启用模组并按提示重启' : '等待游戏连接，请保持启动器运行')
     : state.gameRunning ? '只有匹配的已安装 Mod 可以直接重连'
-    : unavailable ? '请先导入所选精度的模型文件' : '默认只给建议，自动操作由你开启';
+    : unavailable ? '请先导入所选精度的模型文件'
+    : selected?.invalid ? '模型校验失败，启动时将重新下载' : '默认只给建议，自动操作由你开启';
   for (const btn of $$('.picker button')) {
     btn.setAttribute('aria-pressed',String(btn.dataset.model === state.precision));
     btn.disabled = locked() || !getModel(btn.dataset.model);
   }
   status('#game-state', preview ? '兼容 v0.115.0' : state.gameRunning ? '游戏运行中' :
     state.gameFound ? '已找到游戏' : '选择游戏目录', state.gameFound ? 'ok' : 'warn');
-  status('#model-state',state.precision.toUpperCase() + (preview ? ' 模型' : selected?.installed ? ' 已就绪' : ' 待安装'),
+  status('#model-state',state.precision.toUpperCase() + (preview ? ' 模型' : selected?.installed ? ' 已就绪' : selected?.invalid ? ' 校验失败' : ' 待安装'),
     selected?.installed ? 'ok' : 'warn');
   status('#engine-state',preview ? '界面预览' : state.modConnected ? '助手已连接' :
-    state.serviceReady ? '服务已就绪' : busy() ? '准备中' : state.phase === 'error' ? '启动异常' : '服务待机',
+    state.handshakeDelayed ? '助手未连接' : state.serviceReady ? '服务已就绪' : busy() ? '准备中' : state.phase === 'error' ? '启动异常' : '服务待机',
     state.modConnected ? 'ok' : (state.serviceReady || state.phase === 'error') ? 'warn' : '');
   $('#path').textContent = state.gameDir || '未指定。选择包含 SlayTheSpire2.exe 的文件夹。';
   $('#mod-status').textContent = (state.modInstalled ? '检测到助手。' : '首次启动时会安装助手。') +
