@@ -5,7 +5,7 @@ The test matrix separates a decision made in a simulator from a button pressed i
 | Check | Evidence | Boundary |
 | --- | --- | --- |
 | Release download | [Windows Server 2022 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50464500023) downloaded release files, checked SHA-256, extracted the launcher and ran both native CPU policies with 1, 2 and 5 candidates | Synthetic observations, no Steam |
-| Desktop UI | [Chromium script](../tests/frontend.py) rendered five screens at five window/scale combinations and checked controls, loading, errors and history with injected host messages | Browser preview with fixture state |
+| Desktop UI | [Chromium script](../tests/frontend.py) and [preview](../assets/screenshots/launcher.png) cover five screens at five window/scale combinations and checked controls, loading, errors and history with injected host messages | Browser preview with fixture state |
 | Installation | [Host tests](../app/host/tests/Program.cs) cover path discovery, catalog and model verification, backup/restore, migration, stale handshakes and restart timing | Temporary files, local services and a private compatibility fixture |
 | Policy transfer | [Replay](../evaluation/parity.json) and [paired runs](../evaluation/paired.json) compare both exported models | 618 frames from eight decision types, plus 128 fresh paired development seeds |
 | Native service | [Linux replay](../evaluation/engine-linux.json) matched Python ONNX Runtime on all 618 top actions per graph and rejected seven malformed or incompatible requests per graph | Service memory and timing exclude the game, UI and Python reference process |

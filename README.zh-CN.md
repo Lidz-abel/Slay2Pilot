@@ -16,7 +16,7 @@
 
 启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.1/SHA256SUMS)。
 
-![启动器界面，使用测试环境状态渲染](assets/screenshots/launcher.png)
+![发行包在 Windows Server 2022 上运行的实际启动器，尚未指定游戏目录](assets/screenshots/windows.png)
 
 ## 选一种模型就够了
 

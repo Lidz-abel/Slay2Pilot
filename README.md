@@ -21,7 +21,7 @@ The same reinforcement learning policy ranks legal choices in combat, shops, eve
 
 The app ships with its .NET runtime. The first launch downloads missing model and catalog files. Once the files are present, inference works offline with no Python installation, CUDA, terminal or remote service. This is an unsigned preview. [Check the SHA-256 digests](release/v1.0.0-rc.1/SHA256SUMS) and [read the setup and recovery guide](docs/guide.md).
 
-![The Chinese launcher rendered in Chromium with a test host state](assets/screenshots/launcher.png)
+![The released launcher in WebView2 on Windows Server 2022 before game selection](assets/screenshots/windows.png)
 
 ## Stay in control
 
@@ -34,7 +34,7 @@ The app ships with its .NET runtime. The first launch downloads missing model an
 
 A displayed percentage is the policy's probability of that action among the current choices. For example, **62.6%** in the [opening-relic case](paper/report.pdf) describes the preference for Fishing Rod. It does not estimate the chance of winning.
 
-<p align="center"><img src="assets/screenshots/panel.png" width="760" alt="Advice and run report panels rendered in Godot with sample values"><br><em>Compiled Godot panels with test data. The launcher above uses a test host state.</em></p>
+<p align="center"><img src="assets/screenshots/panel.png" width="760" alt="Advice and run report panels rendered in Godot with sample values"><br><em>Compiled Godot panels with test data. The launcher above is the released Windows app before game setup.</em></p>
 
 ## Pick one model
 
