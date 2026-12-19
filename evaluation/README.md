@@ -93,3 +93,14 @@ and both model files.
 python evaluation/verify_transfer.py
 python evaluation/verify_transfer.py --upstream "$UPSTREAM" --models artifacts/model --workers 4
 ```
+
+### HTTP timing in the paper
+
+[The latency sample](data/loopback.csv) contains the reason and elapsed
+milliseconds for each of 618 local requests in an earlier development replay.
+The rows have been reordered and contain no states, action labels or user
+identifiers. The overall nearest-rank p50 is 25.616 ms and p95 is 176.758 ms.
+The two conditional medians are 142.151 ms for 301 search results and
+13.482 ms for the remaining 317 requests. The [figure script](../paper/charts.py)
+regenerates the empirical distributions. These requests have a different timing
+boundary and workload from the exported CPU policy measurements.
