@@ -81,11 +81,17 @@ public sealed class DecisionGate
         if (Shown is Display d) Shown = d with { Selection = null };
     }
 
-    public void Pause()
+    public enum PauseSource { System, GameInput, PauseButton, AutoOff, Refresh }
+
+    // A manual takeover is a transition out of automatic mode. An input can
+    // arrive twice (window input and a control signal), so consume it once.
+    public bool Pause(PauseSource source = PauseSource.System)
     {
+        bool intervention = Automatic && source != PauseSource.System;
         Automatic = false;
         Clear();
         Revision++;
+        return intervention;
     }
 
     public Permission? Take(string currentId, int legalCount)

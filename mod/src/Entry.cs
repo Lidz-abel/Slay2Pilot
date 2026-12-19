@@ -57,8 +57,6 @@ public sealed class BridgeController
     private ReportView report = null!;
     private int reportRevision;
     private bool showReport, runEnded;
-    private string? captureFailure;
-    private DateTime failureAt;
     private AdviceView advice = null!;
     private VBoxContainer runControls = null!;
     private RecommendationMarker? marker;
@@ -74,7 +72,6 @@ public sealed class BridgeController
     private object? observedRun;
     private string? lastCaptureStatus;
     private double elapsed;
-    private DateTime retryAfter = DateTime.MinValue;
 
     public BridgeController(Dictionary<string, string> settings, SceneTree tree)
     {
@@ -158,8 +155,7 @@ public sealed class BridgeController
         fold.Pressed+=()=> { body.Visible=!body.Visible; fold.Text=body.Visible?"收起":"展开"; layout.Fit(); };
         refresh.Pressed += () =>
         {
-            Pause("正在连接推理服务…");
-            retryAfter = DateTime.MinValue;
+            Pause("正在连接推理服务…", DecisionGate.PauseSource.Refresh);
             CheckService(immediate: true);
         };
         mode = TextLine(box);
@@ -194,7 +190,7 @@ public sealed class BridgeController
         automatic.ActionMode = BaseButton.ActionModeEnum.Press;
         automatic.Pressed += () =>
         {
-            if (gate.Automatic) Pause("已暂停自动操作");
+            if (gate.Automatic) Pause("已暂停自动操作", DecisionGate.PauseSource.AutoOff);
             else if (healthy && !gate.Armed && gate.Shown is not null)
             {
                 gate.StartAutomatic();
@@ -203,7 +199,7 @@ public sealed class BridgeController
         };
         var pause = AddButton(buttons, "暂停");
         pause.ActionMode = BaseButton.ActionModeEnum.Press;
-        pause.Pressed += () => Pause("已手动暂停");
+        pause.Pressed += () => Pause("已手动暂停", DecisionGate.PauseSource.PauseButton);
         PanelArt.Rule(box);
         selection = TextLine(box);
         var choices = new HBoxContainer(); box.AddChild(choices);
@@ -324,9 +320,8 @@ public sealed class BridgeController
         var pointer = e switch { InputEventMouseButton mouse => mouse.Position,
             InputEventScreenTouch touch => touch.Position, _ => (Vector2?)null };
         if (pointer is Vector2 position && PanelPointer.Contains(tree.Root, panel, position)) return;
-        if (gate.Automatic) RunRecap.Intervention();
         if (gate.Automatic || gate.Armed || gate.Shown is not null || pending is not null)
-            Pause("检测到手动操作，自动已暂停");
+            Pause("检测到手动操作，自动已暂停", DecisionGate.PauseSource.GameInput);
     }
 
     private void Tick()
@@ -358,8 +353,7 @@ public sealed class BridgeController
                 observedRun = run;
                 ascension = (run as MegaCrit.Sts2.Core.Runs.RunState)?.AscensionLevel;
                 if (run != null) showReport = false;
-                retryAfter = DateTime.MinValue;
-                captureFailure = null;
+                captureWatchdog.Reset();
                 LiveCapture.NewRun();
                 dispatch.NewRun();
                 gate.Observe(null);
@@ -391,11 +385,6 @@ public sealed class BridgeController
             }
             else current = LiveCapture.Capture(out status);
             message.Modulate = PanelArt.Quiet;
-            if (captureFailure != null && current != null)
-            {
-                captureFailure = null;
-                retryAfter = DateTime.MinValue;
-            }
             lastCaptureStatus = status;
             if (captureWatchdog.Observe(gate.Automatic || gate.Armed, current is not null, DateTimeOffset.UtcNow))
                 Pause("等待超过 30 秒，已暂停。" + AdviceView.Status(status));
@@ -438,7 +427,7 @@ public sealed class BridgeController
                 ClearAdvice();
                 return;
             }
-            if (gate.Shown is null && pending is null && DateTime.UtcNow >= retryAfter)
+            if (gate.Shown is null && pending is null)
                 Request(current);
         }
         catch (Exception e)
@@ -448,12 +437,10 @@ public sealed class BridgeController
             CancelRequest();
             marker?.Hide();
             string id = e.GetType().Name + e.Message;
-            if (id != captureFailure)
-            {
-                captureFailure = id; failureAt = DateTime.UtcNow;
+            var failure = captureWatchdog.ObserveFailure(gate.Automatic || gate.Armed, id, DateTimeOffset.UtcNow);
+            if (failure.Changed)
                 Log("capture_error", new { error = e.ToString(), lastCaptureStatus });
-            }
-            bool transient = DateTime.UtcNow - failureAt < TimeSpan.FromSeconds(1.2);
+            bool transient = !failure.Expired;
             advice.Clear(transient ? "正在重新读取界面" : "等待可操作的界面");
             if (!transient && (gate.Automatic || gate.Armed)) Pause("读取异常，已暂停");
             string area = e.StackTrace switch {
@@ -481,10 +468,10 @@ public sealed class BridgeController
         advice.Clear("等待新建议");
     }
 
-    private void Pause(string reason)
+    private void Pause(string reason, DecisionGate.PauseSource source = DecisionGate.PauseSource.System)
     {
-        captureWatchdog.Reset();
-        gate.Pause();
+        captureWatchdog.StopWaiting();
+        if (gate.Pause(source)) RunRecap.Intervention();
         CancelRequest();
         ClearAdvice();
         message.Text = reason;

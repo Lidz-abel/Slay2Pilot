@@ -100,6 +100,21 @@ Offer("cancel");
 gate.ArmStep();
 gate.Pause();
 Check(gate.Take("cancel", 3) == null, "pause revokes step");
+foreach (var source in new[] { DecisionGate.PauseSource.GameInput, DecisionGate.PauseSource.PauseButton,
+                               DecisionGate.PauseSource.AutoOff, DecisionGate.PauseSource.Refresh })
+{
+    Offer("manual stop " + source);
+    gate.StartAutomatic();
+    Check(gate.Pause(source) && !gate.Automatic && gate.Shown == null &&
+          !gate.Pause(source) && !gate.Pause(DecisionGate.PauseSource.GameInput),
+          source + " counts exactly one takeover, subsequent input counts none");
+}
+Offer("fault");
+gate.StartAutomatic();
+Check(!gate.Pause() && !gate.Automatic, "system pause never counts as player takeover");
+Offer("cancel step");
+Check(gate.ArmStep() && !gate.Pause(DecisionGate.PauseSource.PauseButton) && !gate.Armed,
+      "revoking a single step is not an autoplay intervention");
 
 var now = DateTimeOffset.UnixEpoch;
 var dispatch = new DispatchTracker();
@@ -114,6 +129,26 @@ Check(dispatch.Poll(now).Single() is { PreviousRun: true, Error: IOException }, 
 var watchdog = new CaptureWatchdog();
 Check(!watchdog.Observe(true, false, now) && watchdog.Observe(true, false, now.AddSeconds(30)) &&
       !watchdog.Observe(true, true, now.AddSeconds(31)), "waiting timeout");
+Check(watchdog.ObserveFailure(true, "shop", now) == (false, true) &&
+      watchdog.ObserveFailure(true, "shop", now.AddMilliseconds(250)) == (false, false) &&
+      watchdog.ObserveFailure(true, "selection", now.AddMilliseconds(750)) == (false, true) &&
+      watchdog.ObserveFailure(true, "shop", now.AddMilliseconds(1200)) == (true, true),
+      "alternating exceptions cannot extend the 1.2s grace period");
+watchdog.StopWaiting();
+Check(watchdog.ObserveFailure(false, "shop", now.AddSeconds(2)) == (true, false),
+      "pausing retains the error status and suppresses duplicate log entries");
+Check(!watchdog.Observe(false, true, now.AddSeconds(3)) &&
+      watchdog.ObserveFailure(true, "shop", now.AddSeconds(4)) == (false, true),
+      "a recovered decision starts a fresh error streak");
+watchdog.Reset();
+Check(!watchdog.Observe(true, false, now) &&
+      watchdog.ObserveFailure(true, "shop", now.AddSeconds(30)) == (true, true),
+      "a first exception at the waiting deadline also expires");
+watchdog.Reset();
+Check(!watchdog.ObserveFailure(true, "shop", now).Expired &&
+      !watchdog.Observe(true, true, now.AddMilliseconds(500)) &&
+      !watchdog.ObserveFailure(true, "selection", now.AddSeconds(2)).Expired,
+      "new runs and successful reads tolerate brief independent transitions");
 
 // A restarted desktop host rejects the previous process's handshake. Poll
 // while idle too, and never bring back a stale approval after a disconnect.
