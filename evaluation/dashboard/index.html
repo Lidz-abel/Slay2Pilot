@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ironclad on Ascension 10 · Slay2Pilot</title>
+<style>__STYLES__</style>
+</head>
+<body id="overview">
+<header>
+  <div class="wrap masthead">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#103b3b"/>
+        <path d="M8 30 21 6l3 12-5 4 1-8-7 16z" fill="#77efc4"/>
+        <path d="m16 30 11-12 5 12-5-1-1-5-6 6z" fill="#fbfffa"/>
+      </svg>
+      Slay2Pilot
+    </div>
+    <nav aria-label="Dashboard">
+      <a class="active" href="#overview">Overview</a>
+      <a href="#training">Training</a>
+      <a href="#evaluation">Evaluation</a>
+    </nav>
+    <span class="lock">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M10 11v3"/></svg>
+      Frozen snapshot
+    </span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <div class="eyebrow" id="edition"></div>
+      <h1>Ironclad on Ascension 10</h1>
+    </div>
+    <p id="provenance"></p>
+  </div>
+  <section class="summary" aria-label="Results at a glance">
+    <div>
+      <div class="kpi-title">Win rate with search</div>
+      <strong id="win-rate"></strong>
+      <div id="win-caption"></div>
+    </div>
+    <div>
+      <div class="kpi-title">Gain from search</div>
+      <strong id="uplift"></strong>
+      <div id="uplift-caption"></div>
+    </div>
+    <div>
+      <div class="kpi-title">Total training decisions</div>
+      <strong id="decisions"></strong>
+      <div id="steps-caption"></div>
+    </div>
+  </section>
+  <div class="columns first">
+    <section class="card development">
+      <div class="row section-top">
+        <div>
+          <h2>Development win rate</h2>
+          <p id="development-note"></p>
+        </div>
+        <div class="legend">
+          <span><i class="key"></i>EMA</span><span><i class="key raw"></i>Raw</span>
+        </div>
+      </div>
+      <div id="curve" tabindex="0" class="chart" role="slider" aria-label="Inspect a development checkpoint" aria-describedby="curve-hint"></div>
+      <div class="readout" id="reading" aria-live="polite"></div>
+      <p class="foot" id="curve-hint">Select a checkpoint or use the arrow keys. The dashed line connects four raw evaluations.</p>
+    </section>
+    <section class="card contrasts">
+      <h2>Independent evaluations</h2>
+      <p id="panel-note"></p>
+      <div id="panels"></div>
+      <a class="details" href="#evaluation">View paired intervals and latency <span aria-hidden="true">↓</span></a>
+    </section>
+  </div>
+  <section id="training" class="section">
+    <div class="section-title"><h2>Training diagnostics</h2><span id="update-note"></span></div>
+    <div class="columns">
+      <article class="card diagnostics">
+        <div class="metric-buttons" id="metrics" role="group" aria-label="Select a logged metric"></div>
+        <div class="row metric-header">
+          <div id="metric-value"></div>
+          <label><input id="smooth" type="checkbox" checked> 32-update mean</label>
+        </div>
+        <div id="diagnostic" class="chart" tabindex="0" role="slider" aria-label="Inspect a training update"></div>
+        <div id="metric-summary" class="readout"></div>
+        <p class="foot" id="metric-help"></p>
+      </article>
+      <article class="card" id="configuration">
+        <h3>Training configuration</h3>
+        <p>Shared across all continuation blocks</p>
+        <dl id="parameters"></dl>
+      </article>
+    </div>
+  </section>
+  <section id="evaluation" class="section">
+    <div class="section-title"><h2>Evaluation details</h2><span>Full runs in the simulator</span></div>
+    <div class="columns">
+      <article class="card evidence">
+        <h3>Paired outcomes</h3>
+        <p>Each comparison reuses the same seeds across both policies. The two comparisons use separate seed sets.</p>
+        <div id="paired-details"></div>
+        <p class="foot">Win rates use Wilson 95% intervals. The paired differences use a bootstrap for checkpoint comparison and Bonferroni-adjusted Wilson intervals for search. All differences are in percentage points (pp).</p>
+      </article>
+      <article class="card">
+        <h3>Search latency</h3>
+        <p>CPU inference · milliseconds per decision</p>
+        <div id="latency"></div>
+        <p class="foot" id="latency-note"></p>
+      </article>
+    </div>
+    <article class="card caveats">
+      <div><h3>Reading the results</h3><p id="selection-note"></p></div>
+      <div><h3>Scope and limits</h3><p id="scope-note"></p></div>
+    </article>
+  </section>
+  <footer><span id="release-id"></span><span id="digest"></span></footer>
+</main>
+<noscript>This offline dashboard requires JavaScript to display the embedded run data.</noscript>
+<script type="application/json" id="snapshot">__SNAPSHOT__</script>
+<script>__SCRIPTS__</script>
+</body>
+</html>
