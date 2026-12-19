@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $tag = "v1.0.0-rc.3"
+          $tag = "v1.0.0-rc.4"
           $file = "Slay2Pilot-$tag-win-x64.zip"
           gh release download $tag --pattern $file
           if ($LASTEXITCODE) { throw "Release download failed" }
@@ -38,5 +38,6 @@ jobs:
           name: windows-launcher
           path: |
             windows-launcher.png
+            windows-model-check.png
             desktop-check.txt
           if-no-files-found: ignore

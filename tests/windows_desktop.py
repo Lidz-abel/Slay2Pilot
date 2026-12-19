@@ -2,7 +2,8 @@
 
 The WebView2 diagnostics port exists only for this test process. A temporary
 Steam library and two example run summaries exercise the real desktop host.
-Neither Steam nor a game executable or model service runs in this check.
+The launcher starts temporary CPU engines to check both local models.
+Neither Steam nor a game executable runs in this check.
 """
 from contextlib import contextmanager
 import hashlib
@@ -93,6 +94,45 @@ def close(page, worker):
     assert worker.wait(timeout=20) == 0
 
 
+def diagnostic_button(page, precision):
+    return page.locator(f"#models [data-action=testModel][data-model={precision}]")
+
+
+def check_model(page, settings, history, precision, *, selected, screenshot=False):
+    """Check the requested row independently of the user's selected model."""
+    before = history.read_bytes() if history.exists() else None
+    expected = f"{precision.upper()} 本机自检通过。已验证 1、3、5 个候选动作的推理结果，未启动游戏。"
+    button = diagnostic_button(page, precision)
+    selected_row = page.locator(f"#models [data-action=selectModel][data-model={selected}]")
+    expect(selected_row).to_have_attribute("aria-pressed", "true")
+    expect(button).to_be_enabled()
+    button.click()
+    # A warm engine may finish between polls. Wait for the precision-specific
+    # result instead of requiring a visible transient startup phase.
+    page.wait_for_function("""expected =>
+        document.querySelector('#message').textContent === expected ||
+        document.querySelector('aside').classList.contains('error')
+    """, arg=expected, timeout=120000)
+    if page.locator("aside.error").count():
+        raise RuntimeError(page.locator("#message").text_content())
+    if screenshot:
+        expect(page.locator("aside")).to_be_visible()
+        page.screenshot(path="windows-model-check.png")
+    expect(page.locator("#message")).to_have_text(expected)
+    expect(page.locator("#engine-state")).to_have_text("服务待机")
+    expect(button).to_be_enabled()
+    expect(selected_row).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#model-state")).to_have_text(selected.upper() + " 已就绪")
+    assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == selected
+    assert (history.read_bytes() if history.exists() else None) == before
+    assert not (settings.parent / "catalog").exists()
+    assert not (settings.parent / "handshake.json").exists()
+    if page.locator("aside").is_visible():
+        page.locator("#dismiss").click()
+    print(f"Verified {precision.upper()} in the launcher on 1, 3 and 5 synthetic candidates. "
+          f"{selected.upper()} stayed selected, service returned to idle, no catalog or history changes.")
+
+
 def test(app):
     settings = Path(os.environ["LOCALAPPDATA"]) / "Slay2Pilot/settings.json"
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
@@ -144,6 +184,7 @@ def exercise(app, settings, history, game=None):
             expect.set_options(timeout=15000)
             page.set_default_timeout(15000)
             expect(page.locator("#launch")).to_be_enabled()
+            expect(page.locator(".build")).to_contain_text("RC4")
             expect(page.locator("#model-state")).to_contain_text("FP32")
             if game is not None:
                 phase = "detect secondary Steam library after restart"
@@ -154,10 +195,14 @@ def exercise(app, settings, history, game=None):
                 assert Path(page.locator("#path").inner_text()).samefile(game)
                 phase = "persisted run reports after restart"
                 check_history(page, history, create=False)
+                phase = "diagnostic with an incompatible game and existing history"
+                before = {f.name: f.read_bytes() for f in game.iterdir()}
+                page.locator("nav [data-page=models]").click()
+                check_model(page, settings, history, "int8", selected="fp32")
+                assert {f.name: f.read_bytes() for f in game.iterdir()} == before
                 phase = "reject unsupported game before installation"
                 page.locator("nav [data-page=home]").click()
                 expect(page.locator("#launch strong")).to_have_text("启动游戏")
-                before = {f.name: f.read_bytes() for f in game.iterdir()}
                 page.locator("#launch").click()
                 expect(page.locator("aside.error")).to_be_visible()
                 expect(page.locator("#message")).to_contain_text("仅支持 v0.115.0")
@@ -193,6 +238,7 @@ def exercise(app, settings, history, game=None):
                 asset = next(m for m in manifest["models"] if m["precision"] == precision)
                 model = settings.parent / "models" / asset["file"]
                 assert not model.exists()
+                expect(diagnostic_button(page, precision)).to_be_disabled()
                 page.locator(f"#models [data-action=download][data-model={precision}]").click()
                 page.wait_for_function("""precision => {
                     const status = document.querySelector('#model-state').textContent;
@@ -203,8 +249,13 @@ def exercise(app, settings, history, game=None):
                     raise RuntimeError(page.locator("#message").inner_text())
                 assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
                 assert not list(model.parent.glob("*.part"))
+                expect(diagnostic_button(page, precision)).to_be_enabled()
                 if page.locator("aside").is_visible():
                     page.locator("#dismiss").click()
+            phase = "standalone FP32 diagnostic with INT8 selected"
+            assert not history.exists()
+            check_model(page, settings, history, "fp32", selected="int8")
+            expect(page.locator("#game-state")).to_have_text("选择游戏目录")
             phase = "same-length damage and INT8 recovery"
             # The cache was absent before this job. Only edit the copy downloaded
             # by this disposable hosted account. Keep the published file untouched.
@@ -219,6 +270,8 @@ def exercise(app, settings, history, game=None):
             os.utime(model, (before.st_atime, before.st_mtime + 2))
             assert model.stat().st_size == before.st_size
             expect(page.locator("#model-state")).to_contain_text("INT8 校验失败")
+            expect(diagnostic_button(page, "int8")).to_be_disabled()
+            expect(diagnostic_button(page, "fp32")).to_be_enabled()
             bad = page.locator("#model-list .invalid")
             expect(bad).to_have_count(1)
             repair = bad.locator("[data-action=download][data-model=int8]")
@@ -230,6 +283,10 @@ def exercise(app, settings, history, game=None):
             assert not list(model.parent.glob("*.part"))
             if page.locator("aside").is_visible():
                 page.locator("#dismiss").click()
+            phase = "standalone INT8 diagnostic after GUI repair"
+            check_model(page, settings, history, "int8", selected="int8", screenshot=True)
+            expect(page.locator("#game-state")).to_have_text("选择游戏目录")
+            assert not history.exists()
             phase = "live history refresh and partial record recovery"
             check_history(page, history, create=True)
             phase = "settings"
