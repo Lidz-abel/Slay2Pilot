@@ -37,3 +37,15 @@ Run `dotnet run --project mod/tests -c Release` without installing the game. The
 The mod only connects to `127.0.0.1`. After matching the model and service, it refreshes `handshake.json` in `%LOCALAPPDATA%\Slay2Pilot` about every five seconds. A failed connection pauses automatic play. The mod retries on the same port and returns to advice mode once the service recovers. The same folder holds aggregate run results in `history.jsonl`. The game's Godot user-data folder stores the last report, panel position and rotating local error log. The assistant uses public observations without a run seed, replay prefix or game save in the inference request.
 
 See [third-party notices](notices/THIRD_PARTY_NOTICES.txt) for encoder and integration credits.
+
+### Session changes and intervention counts
+
+Pair the RC3 Mod with its matching local engine. The engine creates a fresh
+session ID and a named mutex for its lifetime. The Mod checks that the
+process is still present before using advice, even for a UI continuation.
+A different process on the same port must obtain a new permission from the
+player before it can act. See the [same-port regression](../tests/architect#same-port-engine-replacement).
+
+A manual action, Esc, the Pause button, turning off Auto or refreshing the
+connection counts as one intervention when it stops autoplay. Repeated input
+after that and stops due to an error do not increment the counter.

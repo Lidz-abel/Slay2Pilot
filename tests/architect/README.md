@@ -33,3 +33,20 @@ This repeats the callback test, then runs 28 checks with FP32 and 28 with INT8. 
 The test constructs a two-line dialogue, a visible combat backdrop and a native button for each option. It replaces localization and animation timing and stops `RunManager.WinRun` before saving or changing scenes. It cannot verify the original scene's rendering and timing, the live observation encoder or an entire Windows run.
 
 For live confirmation, record an unsaved Ironclad practice run from the start of the final event. Once an actionable recommendation appears, enable automatic operation once. Keep the game in focus and avoid further input. Check for one dialogue action, one Proceed action and one victory report. If it pauses, note the selected precision, visible control and panel status before taking over.
+
+## Same-port engine replacement
+
+With both models and the built engine present, run this independent check.
+It does not require recorded observations.
+
+```bash
+python3 tests/architect/restart.py --game "$GAME" --godot "$GODOT" --mod "$MOD"
+```
+
+The supervisor terminates its own CPU process and starts a replacement on the
+same loopback port with the same weights. The released panel controller has
+an authorized synthetic choice and receives no heartbeat or HTTP error during
+the gap. The FP32 case arms automatic play. INT8 arms a single step. Both
+must revoke permission before dispatch, then reconnect in advice mode. The
+[recorded checks](../../evaluation/engine-restart.json) cover this transition
+in an isolated Godot panel without Steam or a gameplay scene.

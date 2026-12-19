@@ -1,0 +1,33 @@
+{
+  "scope": "Linux Godot .NET 4.5.1. Compiled panel controller, synthetic pending choice, real CPU engines. No gameplay.",
+  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
+  "engine_sha256": "0879b36360c6c75605e97b1b6cc48785fd39fc351b88ba25355446d5ee2da18a",
+  "runs": [
+    {
+      "precision": "fp32",
+      "passed": 7,
+      "checks": [
+        "Connected in advice mode",
+        "Pending legal choice",
+        "Granted autoplay",
+        "No health probe or failed HTTP request during restart",
+        "A replacement on the same port invalidates the old permission before dispatch",
+        "Connected in advice mode",
+        "Reconnect cannot restore a previous permission"
+      ]
+    },
+    {
+      "precision": "int8",
+      "passed": 7,
+      "checks": [
+        "Connected in advice mode",
+        "Pending legal choice",
+        "Granted step",
+        "No health probe or failed HTTP request during restart",
+        "A replacement on the same port invalidates the old permission before dispatch",
+        "Connected in advice mode",
+        "Reconnect cannot restore a previous permission"
+      ]
+    }
+  ]
+}

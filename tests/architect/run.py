@@ -34,7 +34,7 @@ def require_hash(path, expected):
         raise SystemExit(f"Missing or mismatched release file {path.name}")
 
 
-def prepare_project(work, args, dotnet):
+def prepare_project(work, args, dotnet, script="ArchitectProbe.cs"):
     packages = args.godot.parent / "GodotSharp/Tools/nupkgs"
     if not packages.is_dir():
         raise SystemExit("The Godot .NET editor must include its GodotSharp package directory.")
@@ -67,7 +67,10 @@ renderer/rendering_method="gl_compatibility"
 [node name="ArchitectProbe" type="Node"]
 script = ExtResource("1")
 """)
-    shutil.copy(HERE / "ArchitectProbe.cs", work)
+    if script != "ArchitectProbe.cs":
+        scene = work / "main.tscn"
+        scene.write_text(scene.read_text().replace("ArchitectProbe.cs", script))
+    shutil.copy(HERE / script, work)
     env = dict(os.environ, DOTNET_ROOT=str(dotnet.parent), HOME=str(work),
                DOTNET_CLI_HOME=str(work), DOTNET_CLI_TELEMETRY_OPTOUT="1",
                DOTNET_NOLOGO="1", NUGET_PACKAGES=str(work / "nuget"),
@@ -91,15 +94,16 @@ def stage_observations(work, files):
 
 
 @contextmanager
-def start_engine(work, args, dotnet, precision, env):
+def start_engine(work, args, dotnet, precision, env, port=None):
     if precision is None:
         yield
         return
     model = args.models / f"slay2pilot-v9799-{precision}.onnx"
     require_hash(model, MODELS[precision])
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
+    if port is None:
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
     cfg = json.loads(args.mod.with_name("bridge-config.json").read_bytes())
     cfg.update(endpoint=f"http://127.0.0.1:{port}", model_precision=precision,
                model_sha256=MODELS[precision])
@@ -121,7 +125,7 @@ def start_engine(work, args, dotnet, precision, env):
             else:
                 raise TimeoutError("Engine did not become ready")
             env.update(ARCHITECT_CONFIG=str(work / "config.json"), ARCHITECT_FRAMES=str(work))
-            yield
+            yield port, service
         finally:
             service.terminate()
             try:
