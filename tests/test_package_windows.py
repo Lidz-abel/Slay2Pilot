@@ -26,7 +26,7 @@ class ReleaseTests(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         self.builds = self.root / "artifacts"
         self.cache = self.root / "cache"
-        self.release = self.builds / "release"
+        self.release = self.builds / "release" / pack.TAG
         self.public = self.release / "public"
         self.owner = self.release / "private"
         for app, folder in (("Slay2Pilot", "host"), ("Slay2Pilot.Engine", "engine")):

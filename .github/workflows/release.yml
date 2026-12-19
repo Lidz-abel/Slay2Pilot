@@ -1,7 +1,7 @@
 name: Publish checked Windows preview
 on:
   push:
-    tags: ['v1.0.0-rc.1']
+    tags: ['v1.0.0-rc.1', 'v1.0.0-rc.2']
 permissions:
   contents: read
 
@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease \
-            --title "Slay2Pilot 1.0 RC1 · Windows x64" --notes-file "release/$GITHUB_REF_NAME/NOTES.md"
+            --title "Slay2Pilot $GITHUB_REF_NAME · Windows x64" --notes-file "release/$GITHUB_REF_NAME/NOTES.md"
 
   cpu-smoke:
     needs: publish

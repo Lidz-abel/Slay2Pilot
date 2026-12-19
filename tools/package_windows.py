@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = "v1.0.0-rc.1"
+TAG = "v1.0.0-rc.2"
 DOWNLOAD = f"https://github.com/Lidz-abel/Slay2Pilot/releases/download/{TAG}/"
 APP_ZIP = f"Slay2Pilot-{TAG}-win-x64.zip"
 MOD_ZIP = f"Slay2Pilot-{TAG}-mod.zip"
@@ -214,8 +214,8 @@ def package(root: Path, nuget: Path):
             require(not re.search(rb"/(?:user|home|Users)/[^/]+/|[A-Za-z]:\\Users\\|BEGIN [A-Z ]*PRIVATE KEY",
                                   source.read_bytes()), f"Developer data in {name}")
 
-    release = inputs / "release"
-    release.mkdir(exist_ok=True)
+    release = inputs / "release" / TAG
+    release.mkdir(parents=True, exist_ok=True)
     require(release.resolve() == release.absolute(), "Release folder cannot be a link")
     with TemporaryDirectory(dir=release, prefix=".stage-") as tmp:
         public, owner = Path(tmp) / "public", Path(tmp) / "private"
