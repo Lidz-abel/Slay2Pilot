@@ -1,7 +1,7 @@
 \section{A policy shared across decisions}\label{sec:method}
 \begin{figure*}[t]
   \centering\includegraphics[width=\textwidth]{figures/system.pdf}
-  \caption{The selected checkpoint connects the two game builds. Training and selection end before deployment. During play, the overlay can display a ranking without dispatching any action. Only Step or Autoplay can advance the lower loop through the action check.}
+  \caption{The selected checkpoint connects the two game builds. Training and selection end before deployment. During play, the overlay can display a ranking without dispatching any action. Dispatch requires explicit permission for one action or for autoplay.}
   \Description{A top row connects native simulation to PPO training, selection on 512 development seeds and a frozen checkpoint. The adapted checkpoint supplies a local CPU engine. The lower row passes public state and legal actions through inference, an overlay and an execution check.}
   \label{fig:system}
 \end{figure*}

@@ -47,7 +47,7 @@ def box(x,y,w,header,desc,accent,background):
     label(x+8,y+14,header,9.3,navy,True);label(x+8,y+27,desc,8.1,slate)
 for x,w,h,d in [(2,123,'Native simulation','Full runs and fights'),(142,120,'PPO learner','Update policy and critic'),(279,100,'Selection','512 shared seeds'),(396,112,'Frozen policy','v9799 EMA')]:
     box(x,18,w,h,d,teal,'e4f3f0')
-for x,w,h,d in [(2,123,'Game modification','State and legal actions'),(142,120,'Local CPU engine','Rank the current choices'),(279,100,'Overlay','Show advice'),(396,112,'Action check','Step or autoplay')]:
+for x,w,h,d in [(2,123,'Game modification','State and legal actions'),(142,120,'Local CPU engine','Rank the current choices'),(279,100,'Overlay','Show advice'),(396,112,'Action check','One action or autoplay')]:
     box(x,94,w,h,d,rust,'f9efe9')
 for y in [35,111]:
     for x in [125,262,379]:rule([(x+1,y),(x+15,y)],slate,True)
