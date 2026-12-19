@@ -4,7 +4,7 @@
   "environment": "Linux x64, Godot .NET 4.5.1 in headless mode, .NET 9",
   "game": "v0.115.0 / 5b7e59a8",
   "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
-  "mod_sha256": "847c5ff2c1b42737aef53b4e52c459041aaf17d9d50b669947e4095c42291648",
+  "mod_sha256": "19439dde85e2634bced0163bdcc12a0823a4e9433293de0ae45cd42fd1c384cf",
   "runs": [
     {
       "mode": "callback only",
@@ -36,7 +36,7 @@
     "Localization and animation waits are substituted. The fixture intercepts RunManager.WinRun before saving or changing scenes.",
     "Windows Steam startup, the original rendered scene, live observation encoding and a full graphical playthrough remain unverified by this test."
   ],
-  "engine_sha256": "e74d247e47f7e7d03b9bfb1f64cbaff3f913513f021ba3b808fbf51110612950",
+  "engine_sha256": "0879b36360c6c75605e97b1b6cc48785fd39fc351b88ba25355446d5ee2da18a",
   "counts_per_run": {
     "room_callbacks": [
       "THE_ARCHITECT.dialogue.0",
