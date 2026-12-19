@@ -1,0 +1,115 @@
+{
+  "scope": "Local Windows mod integration checks on Linux x64 using .NET 9 and Godot 4.5.1 under Xvfb.",
+  "provenance": {
+    "game": "v0.115.0",
+    "game_build": "5b7e59a8",
+    "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+    "mod_revision": "c0b61fd",
+    "mod_sha256": "847c5ff2c1b42737aef53b4e52c459041aaf17d9d50b669947e4095c42291648",
+    "encoder_revision": "e7b9e721301563f6058285f637e0052b7708c17e",
+    "observation_format": 29,
+    "model": "Ironclad v9799 EMA",
+    "checkpoint_sha256": "328976d62343fa4defb523791283fe5056fdffd569499238ec42616cd8f4df59"
+  },
+  "scenario_checks": [
+    {
+      "area": "Protocol and permission gates",
+      "passed": 66,
+      "failed": 0,
+      "method": "Game-free .NET checks compiled from the production sources in mod/tests. Includes probability ordering, stale responses, single dispatch, pause, retry and local data lifecycle."
+    },
+    {
+      "area": "Merchant, potion and embedded event routing",
+      "passed": 51,
+      "failed": 0,
+      "method": "Compiled DLL and synthetic Godot scenes with native v115 controls. Covers purchased slots, Back then Proceed, optional card selection and Skip, required singleton selection, and a combat backdrop before combat begins."
+    },
+    {
+      "area": "Opening event and tutorial",
+      "passed": 22,
+      "failed": 0,
+      "method": "Compiled DLL and native v115 event and tutorial controls. Covers Neow Proceed, stale choices, a single explicit step, visual eligibility and tutorial confirmation."
+    },
+    {
+      "area": "Post-combat reward continuation",
+      "passed": 19,
+      "failed": 0,
+      "method": "The production LiveRewards source was linked into a synthetic scene with a test overlay stack and potion inventory. Covers native Proceed release, disabled controls, pending rewards, Skip and automatic dispatch."
+    },
+    {
+      "area": "End-of-run accounting",
+      "passed": 20,
+      "failed": 0,
+      "method": "Compiled DLL and native v115 objects with isolated Harmony callbacks and temporary storage. Covers victory, defeat, abandonment, duplicates, partial runs, kill categories, gold and health."
+    },
+    {
+      "area": "Service reconnection",
+      "passed": 4,
+      "failed": 0,
+      "method": "Compiled controller and temporary loopback health endpoint. Checked file creation and renewal, pause on HTTP 503, and advice-only recovery on the same port."
+    },
+    {
+      "area": "Panel layout and interaction",
+      "passed": 12,
+      "failed": 0,
+      "method": "Compiled panel with sample text and values. Covers drag, bounds, collapse, persistence and the last report. Also listed in mod-ui.json."
+    }
+  ],
+  "private_frame_replay": {
+    "harness": "tests/mod_replay",
+    "method": "Each service response was parsed by the compiled release DLL. Both precisions used the same development observations.",
+    "sequence_sha256": "abd3751bddd5bae6f1002d89f3f9ae377812fd4f9c6c53b24475e2ca99730454",
+    "frames": 618,
+    "by_kind": {
+      "Combat": 459,
+      "Map": 48,
+      "Rewards": 40,
+      "Shop": 19,
+      "Event": 18,
+      "CardSelect": 14,
+      "RestSite": 11,
+      "CardReward": 9
+    },
+    "results": [
+      {
+        "precision": "fp32",
+        "accepted_frames": 618,
+        "model_sha256": "5c43f997031dd2057efb6b8c0dc5502006e312106869f93d7f1407446c65a610"
+      },
+      {
+        "precision": "int8",
+        "accepted_frames": 618,
+        "model_sha256": "79d6109d536ce9420e093f72513cde51c792662a5b2d2f832b272427d0431b04"
+      }
+    ]
+  },
+  "native_recap_replay": {
+    "method": "Replay one previously recorded A10 development trajectory in the headless engine. The compiled mod observed deaths and the run end via Harmony. Creature death events were counted independently.",
+    "action_trace_sha256": "64ca74376ac8fdb60bea69519c076ef6bd09c67cdc0942c768f3e91b8f18c33d",
+    "headless_engine_sha256": "6b2c17c19e236bfef140e885e78df253d9c836f1f553168452be78a4c1b23bc0",
+    "final_choices": [
+      "THE_ARCHITECT.dialogue.0",
+      "PROCEED"
+    ],
+    "result": {
+      "decisions": 582,
+      "deaths": 24,
+      "Victory": true,
+      "Floor": 49,
+      "MonsterKills": 9,
+      "EliteKills": 11,
+      "BossKills": 4,
+      "Gold": 10,
+      "GoldGained": 1354,
+      "Hp": 51,
+      "MaxHp": 107,
+      "afterCleanupHp": 0
+    }
+  },
+  "limitations": [
+    "All scene tests used synthetic controls or data. No Windows Steam launch or full graphical playthrough was exercised.",
+    "The Architect sequence was replayed in the headless engine. Automatic clicking of both controls in the Windows client still requires confirmation.",
+    "Private frames, the native replay trace and game assets are excluded. The public replay harness accepts equivalent user-supplied observations.",
+    "The 618-frame corpus is shared with the engine and interop reports. The successful 582-decision trace was selected for regression testing. Neither sample estimates win rate."
+  ]
+}
