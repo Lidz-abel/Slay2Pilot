@@ -1,0 +1,10 @@
+{
+  "id": "StsLabMod",
+  "name": "Slay2Pilot",
+  "author": "Lidz",
+  "description": "单人铁甲战士助手 · 本地决策、概率与推荐标记、单步与自动操作。可选一次性 A10 练习，练习局不保存。",
+  "version": "1.0.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true
+}

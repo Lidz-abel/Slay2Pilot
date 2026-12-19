@@ -1,0 +1,23 @@
+Slay2Pilot • local Ironclad client
+
+The desktop integration, live UI adapter, dispatch gate, report and packaging
+were developed for this project with AI-assisted coding.
+
+AlphaDefect-Public, Qiyue Chen, MIT
+https://github.com/hmty-CHEN/AlphaDefect-Public
+Revision e7b9e721301563f6058285f637e0052b7708c17e, game-v0.115.0.
+The client links its public observation encoder, Decision, Vocab, GameCompat,
+and AgentCardSelector. The visible game adapters follow its RunSession
+candidate ordering and context calculations. The client leaves game rules
+and hidden state intact. See LICENSE-AlphaDefect.txt and NOTICE-AlphaDefect.txt.
+The game-derived vocabulary and catalogs are outside the MIT grant.
+
+STS2MCP, Yikun Ji (Kunologist), MIT
+https://github.com/Gennadiyev/STS2MCP
+Revision 55e064850a68f3b4cde7e5fd525bf9b2dec4e885.
+The action-queue and visible rest-site callback approaches were adapted
+from these examples. See LICENSE-STS2MCP.txt.
+
+Slay the Spire 2 is owned by Mega Crit. Slay2Pilot is an independent fan
+project. The client requires your compatible game installation. It ships
+no original game assemblies, textures, audio, or game archive.

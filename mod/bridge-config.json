@@ -1,0 +1,16 @@
+{
+  "aliases_sha256": "9d76e3b2eacbeb2dba032553c3f53b4532ea8b2aa2f2cb6e273cdd874a3dce78",
+  "checkpoint_sha256": "328976d62343fa4defb523791283fe5056fdffd569499238ec42616cd8f4df59",
+  "checkpoint_version": "9799",
+  "endpoint": "http://127.0.0.1:18772",
+  "game_assembly_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "model_precision": "fp32",
+  "model_sha256": "",
+  "no_downside_relics_sha256": "66a465343a09b5e48675816631a83e31320fa0193d992ffa9f198aead4339935",
+  "primary_tier": "fast",
+  "search_scope": "none",
+  "search_workers": "0",
+  "threads": "1",
+  "vocab_sha256": "8be1a9926206798344896d5830ff55dc54200ca1d67a7c9794dd6119a5890903",
+  "weights": "ema"
+}

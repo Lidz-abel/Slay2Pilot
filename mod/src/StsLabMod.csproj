@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>StsLabMod</AssemblyName>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DebugType>none</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=/Slay2Pilot/mod/,$(AlphaRoot)=/AlphaDefect/game-v0.115.0/</PathMap>
+    <Version>1.0.0</Version>
+    <AlphaRoot Condition="'$(AlphaRoot)' == ''">../../private/AlphaDefect-Public/game-v0.115.0</AlphaRoot>
+    <Sts2GameDir Condition="'$(Sts2GameDir)' == ''">../../private/game/v0.115.0</Sts2GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2GameDir)/sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2GameDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2GameDir)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <!-- Link the pinned public encoder, never the headless bootstrap or rule patches. -->
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/Engine/Observation*.cs" Link="Upstream/%(Filename)%(Extension)" />
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/Engine/Obs/**/*.cs" Link="Upstream/Obs/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/Engine/Decision.cs" Link="Upstream/Decision.cs" />
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/Engine/Vocab.cs" Link="Upstream/Vocab.cs" />
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/Engine/Compat/GameCompat.cs" Link="Upstream/GameCompat.cs" />
+    <Compile Include="$(AlphaRoot)/engine/Sts2Headless/AgentCardSelector.cs" Link="Upstream/AgentCardSelector.cs" />
+  </ItemGroup>
+</Project>
