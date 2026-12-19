@@ -3,6 +3,7 @@
 This developer check exercises a native service. It does not launch Steam.
 """
 import base64
+from contextlib import contextmanager
 import hashlib
 import json
 from http.client import HTTPConnection
@@ -44,7 +45,9 @@ def observation(n, m):
             + struct.pack("<I", len(labels)) + labels)
 
 
-def run(engine, model, asset):
+@contextmanager
+def service(engine, model, asset):
+    """Yield a state-bound scorer for the lifetime of a verified native process."""
     precision = asset["precision"]
     assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
     with socket.socket() as sock:
@@ -71,9 +74,10 @@ def run(engine, model, asset):
         check_engine_marker(health["engine_instance"], True)
         req = {k: health[k] for k in ("game_version", "protocol", "tier", "vocab_sha256",
                                        "game_assembly_sha256", "aliases_sha256")}
-        for n, m in [(1, 1), (3, 2), (17, 5)]:
-            data = observation(n, m)
-            req.update(request_id=m, frame_base64=base64.b64encode(data).decode(),
+
+        def recommend(request_id, data):
+            m = struct.unpack_from("<i", data, 12)[0]
+            req.update(request_id=request_id, frame_base64=base64.b64encode(data).decode(),
                        state_id=hashlib.sha256(data).hexdigest())
             c.request("POST", "/recommend", json.dumps(req), {"Content-Type": "application/json"})
             reply = c.getresponse()
@@ -82,7 +86,15 @@ def run(engine, model, asset):
             assert result["engine_instance"] == health["engine_instance"]
             p = result["policy_probabilities"]
             assert len(p) == m and all(0 <= x <= 1 for x in p) and abs(sum(p) - 1) < 1e-5
-            assert p[result["action"]] == max(p) and result["state_id"] == req["state_id"]
+            assert result["request_id"] == request_id and result["state_id"] == req["state_id"]
+            assert result["model_sha256"] == asset["sha256"] and result["model_precision"] == precision
+            assert result["tier"] == "fast" and result["search_enabled"] is False
+            indices = sorted(range(m), key=p.__getitem__, reverse=True)[:3]
+            assert type(result["action"]) is int and result["action"] == result["policy_action"] == indices[0]
+            assert result["alternatives"] == [{"action": i, "policy_probability": p[i]} for i in indices]
+            return p
+
+        yield recommend
     finally:
         c.close()
         proc.terminate()
@@ -92,7 +104,13 @@ def run(engine, model, asset):
             proc.kill()
             proc.wait()
     check_engine_marker(health["engine_instance"], False)
-    print(f"{precision} passed: health, engine lifetime, identity and 1, 2 and 5 legal actions")
+
+
+def run(engine, model, asset):
+    with service(engine, model, asset) as recommend:
+        for n, m in [(1, 1), (3, 2), (17, 5)]:
+            recommend(m, observation(n, m))
+    print(f"{asset['precision']} passed: health, engine lifetime, identity and 1, 2 and 5 legal actions")
 
 
 if __name__ == "__main__":

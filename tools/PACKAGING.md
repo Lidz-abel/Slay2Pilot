@@ -23,3 +23,21 @@ The script reads NuGet licenses from the engine restore cache. Use `--nuget PATH
 Both editions target Windows x64 with Steam and the compatible game. Self-contained publishing includes .NET. The launcher still needs WebView2 Runtime, and [ONNX Runtime for Windows](https://onnxruntime.ai/docs/install/) needs the [Microsoft Visual C++ v14 Redistributable for x64](https://aka.ms/vc14/vc_redist.x64.exe). Neither ZIP includes these installers. Keep the [offline setup instructions](../docs/guide.md#download-once-infer-offline) with the release and leave individual Visual C++ DLLs out of the package.
 
 The RC is marked as a preview. Before labelling a build stable, verify installation, a recommendation, manual takeover and backup restoration in the game on Windows.
+
+## Verify candidate order and scores
+
+The Windows job downloads both exports and the app before checking the service. It sends 11 synthetic action lists in both directions. Each row travels with its own features when its index changes. The test checks all 154 returned probabilities per model, the top choice, the first three alternatives, the request identity and the process marker. These generated tensors exercise the protocol. They provide no evidence about gameplay or win rates.
+
+To reproduce the comparison, put the downloaded manifest and models in `assets-test` and extract the app to `Windows app`. The first command uses only the Python standard library.
+
+```sh
+python tests/release_replay.py assets-test "Windows app/runtime/Slay2Pilot.Engine.exe" --synthetic --reference tests/synthetic-scores.json --output windows-replay.json
+```
+
+To independently regenerate the reference from the same tensors, install the dependencies in `inference/requirements.txt` and run the next command. The Python reference reads the feature arrays directly, independently of the native wire decoder. The scores include digests for both models and the ordered sequence of inputs.
+
+```sh
+python tests/release_replay.py assets-test --synthetic --write-reference local-reference.json
+```
+
+For a private [browser comparison](policy_demo/README.md), replace `--synthetic` in both commands with `--cases path/to/cases.js` and use the corresponding local reference. Keep supplied input files and case-specific scores private.

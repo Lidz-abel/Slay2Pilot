@@ -59,3 +59,12 @@ jobs:
           }
           Expand-Archive "assets-test/Slay2Pilot-$env:GITHUB_REF_NAME-win-x64.zip" "Windows app"
           python tests/release_smoke.py assets-test "Windows app/runtime/Slay2Pilot.Engine.exe"
+          if ($LASTEXITCODE) { throw "Synthetic smoke check failed" }
+          python tests/release_replay.py assets-test "Windows app/runtime/Slay2Pilot.Engine.exe" --synthetic --reference tests/synthetic-scores.json --output windows-replay.json
+          if ($LASTEXITCODE) { throw "CPU scores differ from the reference" }
+          Get-Content windows-replay.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-cpu-scores
+          path: windows-replay.json
+          if-no-files-found: error
