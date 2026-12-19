@@ -23,6 +23,10 @@ The actor and critic share a representation during training. The critic has addi
 
 ## Reading the results
 
+[![Ironclad win rates on two independent panels of 2,048 matched simulator seeds. Direct play won 1,256 runs and selective search won 1,377.](../assets/figures/held-out.png)](figures/held-out.pdf)
+
+[Download the results table as a vector PDF](figures/held-out.pdf) · [Win counts and Wilson intervals](../evaluation/data/confirmation.csv) · [Paired outcomes and intervals](../evaluation/data/paired.csv)
+
 Table 2 of the full paper and Table 1 of the short edition use two independent panels of 2,048 held-out seeds. Comparisons are paired within each panel. The training simulator uses v0.114.0. The newer deployment build uses v0.115.0, with separate validation data. The selected policy is the v9799 EMA, trained for 740,092,633 decisions. The starting point for the final continuation was the v7475 checkpoint. These identifiers and exact model digests are recorded in the [configuration](../configs/final.json) and [model manifest](../evaluation/models.json).
 
 At decision 518, direct play ranked Dingy Dagger first. After 16 simulations, search chose Havoc, the third-ranked move in Figure 1. This example is excluded from the held-out panels. It cannot tell us which move would have led to a better outcome on that seed. The [transfer audit](../evaluation/transfer-audit.json) covers a separate 128-pair development panel. The [verification matrix](../docs/verification.md) identifies the remaining in-game checks.
@@ -42,6 +46,7 @@ To regenerate the figures, install Python 3.10+, PyCairo, Liberation Sans and Po
 python3 case.py
 python3 draw.py
 python3 charts.py
+python3 results_table.py
 ~~~
 
 Figure 8 uses the [development replay](../evaluation/browser-replay.json). The two curves in each panel connect ranks. Each endpoint shows a probability from the Python ONNX reference, computed over the entire legal list. The eight scenes used in the offline presentation were selected to include these two changes. Only the full 618-frame replay measures agreement between exports.
@@ -57,4 +62,4 @@ python3 ../evaluation/verify.py
 python3 check.py --figures-zip ../artifacts/Slay2Pilot-figures.zip
 ~~~
 
-The first command checks the underlying counts and intervals. The second reads both PDFs and compares the printed rows with the two paired panels. It also checks the three probabilities printed in Figure 1. Omit the ZIP option for verification alone. The optional archive contains all eight public illustrations as vector PDFs and 400 dpi PNGs, in reading order.
+The first command checks the underlying counts and intervals. The second reads both PDFs and compares the printed rows with the two paired panels. It also checks the three probabilities printed in Figure 1 and all four rows of the stand-alone results table. Omit the ZIP option for verification alone. The optional archive contains the eight public figures in reading order and the stand-alone results table. Each has a vector PDF and a 400 dpi PNG.

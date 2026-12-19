@@ -61,17 +61,44 @@ def check(path):
     print(f"{path.name} passed the Figure 1 and held-out table checks")
 
 
+def check_companion():
+    """Check each displayed row against the corresponding matched outcomes."""
+    path = HERE / "figures" / "held-out.pdf"
+    text = subprocess.check_output(["pdftotext", "-layout", path, "-"], encoding="utf-8")
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    if "2,048 unseen seeds" not in text or re.search(r"\bv[0-9]", text):
+        raise ValueError("Unexpected seed count or version identifier in the results table")
+    for panel, labels in (("checkpoint", ("Earlier policy (raw)", "Selected EMA")),
+                          ("search", ("Direct policy", "Selective search"))):
+        pair, = [r for r in records("paired.csv") if r["panel"] == panel]
+        for name, key in zip(labels, ("baseline_only", "candidate_only")):
+            wins = int(pair["both_win"]) + int(pair[key])
+            rate = wins / int(pair["pairs"])
+            gain = "Reference"
+            if key == "candidate_only":
+                delta, lo, hi = [100 * float(pair[k]) for k in ("difference", "lower_95", "upper_95")]
+                gain = f"{delta:+.2f} [{lo:+.2f}, {hi:+.2f}]"
+            if lines.count(f"{name} {wins:,} {rate:.2%} {gain}") != 1:
+                raise ValueError(f"Incorrect result for {name} in {path.name}")
+    search, = [r for r in records("paired.csv") if r["panel"] == "search"]
+    net = int(search["candidate_only"]) - int(search["baseline_only"])
+    if f"{net:+,} net wins" not in text:
+        raise ValueError("Incorrect change in wins in the companion table")
+    print(f"{path.name} passed the stand-alone table checks")
+
+
 def export_figures(target):
     # An explicit list keeps player captures and the signed report out of the archive.
     target.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(target, "w", compression=ZIP_DEFLATED) as archive:
-        for index, name in enumerate(FIGURES, start=1):
+        items = [(name, f"Figure-{i:02d}-{name}") for i, name in enumerate(FIGURES, 1)]
+        items.append(("held-out", "Table-held-out"))
+        for name, stem in items:
             source = HERE / "figures" / f"{name}.pdf"
-            stem = f"Figure-{index:02d}-{name}"
             png = subprocess.check_output(["pdftocairo", "-png", "-singlefile", "-r", "400", source, "-"])
             archive.write(source, stem + ".pdf")
             archive.writestr(stem + ".png", png)
-    print(f"Wrote {len(FIGURES)} PDF and PNG pairs to {target}")
+    print(f"Wrote {len(FIGURES)} figures and the results table as PDF and PNG pairs to {target}")
 
 
 if __name__ == "__main__":
@@ -81,5 +108,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for paper in args.papers:
         check(paper)
+    check_companion()
     if args.figures_zip:
         export_figures(args.figures_zip)
