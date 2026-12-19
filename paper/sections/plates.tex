@@ -29,7 +29,7 @@
 \newcommand{\PilotSystem}{%
 \begin{figure*}[t]
   \centering\includegraphics[width=\textwidth]{figures/system.pdf}
-  \caption{Learning and using the policy. \textbf{A}~Actors collect trajectories in parallel. The learner separates combat and other decisions for credit assignment. Only the critic sees privileged inputs. The clipping sketch illustrates a positive advantage. \textbf{B}~The exported actor scores the opening choices in their original order. The interface sorts a copy for display. The two execution modes check the state again before dispatch. The probabilities come from the observed opening. The execution branches describe available controls.}
+  \caption{Learning and using the policy. \textbf{A}~Actors collect trajectories in parallel. The learner separates combat and other decisions for credit assignment. Only the critic sees privileged inputs. The clipping sketch illustrates a positive advantage. \textbf{B}~The ranking from the earlier Windows trial illustrates the local decision loop. The actor scores choices in screen order. The display sorts a copy, preserving each index. Advice ends at display. Step and autoplay recheck the state before dispatch so that an intervening player action invalidates the old choice.}
   \Description{On the left a shared Transformer feeds a combat or noncombat policy head and a critic. PPO updates the model. Selection transfers only inference weights to the CPU. On the right legal relics enter in order one, two, three and appear ranked one, three, two. Advice ends at display. An authorized action goes through a fresh state check and waits for the next state.}
   \label{fig:system}
 \end{figure*}}
@@ -68,7 +68,7 @@
 \toprule
 Panel & Policy & Wins / runs & Win rate & 95\% interval & Paired change (points)\\
 \midrule
-Training (GPU) & Initial raw policy & 686 / 2,048 & 33.50\% & 31.48--35.57\% & Reference\\
+Checkpoint (GPU) & Earlier policy (raw) & 686 / 2,048 & 33.50\% & 31.48--35.57\% & Reference\\
 & Selected EMA & 1,271 / 2,048 & 62.06\% & 59.94--64.14\% & $+28.56$ $[25.98,31.15]$\\
 \midrule
 Search (CPU) & Direct policy & 1,256 / 2,048 & 61.33\% & 59.20--63.41\% & Reference\\
