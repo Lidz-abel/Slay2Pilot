@@ -1,0 +1,61 @@
+name: Publish checked Windows preview
+on:
+  push:
+    tags: ['v1.0.0-rc.1']
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'Lidz-abel/Slay2Pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reassemble only the files pinned by the source tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/dist-$GITHUB_REF_NAME"
+          mkdir out
+          cp "release/$GITHUB_REF_NAME/SHA256SUMS" out/
+          while read -r digest name; do
+            [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]
+            git ls-tree --name-only FETCH_HEAD | grep -F "$name.part" | LC_ALL=C sort |
+              while read -r part; do git show "FETCH_HEAD:$part"; done > "out/$name"
+          done < out/SHA256SUMS
+          cd out
+          sha256sum --strict --check SHA256SUMS
+          for zip in *.zip; do unzip -tq "$zip"; done
+      - name: Publish the release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease \
+            --title "Slay2Pilot 1.0 RC1 · Windows x64" --notes-file "release/$GITHUB_REF_NAME/NOTES.md"
+
+  cpu-smoke:
+    needs: publish
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test public downloads on Windows without Steam
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release download $env:GITHUB_REF_NAME --dir assets-test
+          if ($LASTEXITCODE) { throw "Download failed" }
+          foreach ($line in Get-Content "release/$env:GITHUB_REF_NAME/SHA256SUMS") {
+            $hash, $file = $line -split '  '
+            if ((Get-FileHash "assets-test/$file").Hash -ne $hash) { throw "Bad checksum for $file" }
+          }
+          Expand-Archive "assets-test/Slay2Pilot-$env:GITHUB_REF_NAME-win-x64.zip" "Windows app"
+          python tests/release_smoke.py assets-test "Windows app/runtime/Slay2Pilot.Engine.exe"
