@@ -48,7 +48,9 @@ internal sealed class LauncherWindow : Window
     private sealed record Command(string Action, string? Precision);
     private CancellationTokenSource? operation;
     private readonly SteamLifetime steam = new();
-    private bool closed, handshakeSeen;
+    private bool closed, handshakeSeen, scanning;
+    private ModelStatus[] modelStatus = [];
+    private int scanVersion;
     private int percent;
     private string? lastPayload;
     private string gameDir = "", precision = "fp32", phase = "idle", message = "";
@@ -65,7 +67,7 @@ internal sealed class LauncherWindow : Window
         Background = new SolidColorBrush(Color.FromRgb(17, 23, 29));
         Content = view;
         Loaded += async (_, _) => await InitializeAsync();
-        refresh.Tick += (_, _) => Tick();
+        refresh.Tick += async (_, _) => await TickAsync();
         Closing += (_, args) =>
         {
             if (operation != null)
@@ -101,8 +103,7 @@ internal sealed class LauncherWindow : Window
                 try { saved = JsonSerializer.Deserialize<Preferences>(File.ReadAllBytes(prefs), Storage.Json); }
                 catch (JsonException) { }
             }
-            precision = models.Models.FirstOrDefault(m => m.Precision == saved?.Precision)?.Precision
-                ?? models.Models.FirstOrDefault(models.Present)?.Precision ?? models.Models[0].Precision;
+            var firstScan = RefreshModelsAsync();
             gameDir = await Task.Run(() => GameInstallation.Find(saved?.GameDir));
             if (closed) return;
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Storage.Home, "WebView"));
@@ -130,6 +131,10 @@ internal sealed class LauncherWindow : Window
                 }
                 catch (Exception error) { Fail(error); }
             };
+            await firstScan;
+            if (closed) return;
+            precision = modelStatus.FirstOrDefault(m => m.Precision == saved?.Precision)?.Precision
+                ?? modelStatus.FirstOrDefault(m => m.Installed)?.Precision ?? modelStatus[0].Precision;
             web.Navigate(Site + "/index.html");
             refresh.Start();
         }
@@ -148,7 +153,15 @@ internal sealed class LauncherWindow : Window
         && u.GetLeftPart(UriPartial.Authority).Equals(Site, StringComparison.OrdinalIgnoreCase)
         && u.AbsolutePath == "/index.html";
 
-    private void Tick()
+    private async Task RefreshModelsAsync()
+    {
+        // An import or repair may finish while the periodic file scan is in flight.
+        int version = ++scanVersion;
+        var next = await Task.Run(() => models.Models.Select(models.Inspect).ToArray());
+        if (version == scanVersion) modelStatus = next;
+    }
+
+    private async Task TickAsync()
     {
         if (closed || operation != null) return;
         try
@@ -164,8 +177,8 @@ internal sealed class LauncherWindow : Window
                 }
                 else
                 {
-                    var life = steam.Poll(running, Environment.TickCount64);
                     bool connected = running && engine.ModConnected;
+                    var life = steam.Poll(running, Environment.TickCount64, connected);
                     if (life is SteamLifetime.Stage.Exited or SteamLifetime.Stage.LaunchTimeout)
                     {
                         engine.Stop();
@@ -179,10 +192,20 @@ internal sealed class LauncherWindow : Window
                         if (handshakeSeen) engine.InvalidateHandshake();
                         message = "正在等待游戏重启，若已退出，服务将在 45 秒内自动停止。";
                     }
+                    else if (steam.HandshakeDelayed)
+                        message = "未连接到助手。请在游戏的模组设置中启用 Slay2Pilot，并按提示重启游戏。";
                     else if (connected != handshakeSeen)
                         message = connected ? "游戏已连接，助手正在运行。" : "助手连接中断，正在等待重新连接。";
+                    else if (life == SteamLifetime.Stage.Playing && !connected)
+                        message = "推理服务已就绪，等待游戏连接。";
                     handshakeSeen = connected;
                 }
+            }
+            if (!scanning)
+            {
+                scanning = true;
+                try { await RefreshModelsAsync(); }
+                finally { scanning = false; }
             }
             Send();
         }
@@ -199,10 +222,8 @@ internal sealed class LauncherWindow : Window
             type = "state", phase, message, gameDir, gameFound = GameInstallation.Present(gameDir),
             gameRunning = GameInstallation.Running(), modInstalled = mod.Installed,
             serviceReady = engine.Ready, modConnected = engine.Ready && handshakeSeen,
-            precision, models = models.Models.Select(m => new
-            {
-                m.Precision, installed = models.Present(m), m.SizeBytes, m.Downloadable
-            }),
+            handshakeDelayed = phase == "running" && engine.Ready && steam.HandshakeDelayed,
+            precision, models = modelStatus,
             progress = percent, endpoint = engine.Endpoint,
             recap = runs.FirstOrDefault(), history = runs, canRestore = mod.CanRestore
         };
@@ -298,6 +319,7 @@ internal sealed class LauncherWindow : Window
                         Update("downloading", "正在下载并校验模型…");
                         await models.DownloadAsync(requested, Progress, ct);
                     }
+                    await RefreshModelsAsync();
                     precision = requested.Precision;
                     Save();
                     Update("idle", "模型已通过 SHA-256 校验。");
@@ -354,6 +376,7 @@ internal sealed class LauncherWindow : Window
             Update("downloading", "正在准备本地模型…");
             file = await models.DownloadAsync(model, Progress, ct);
         }
+        await RefreshModelsAsync();
         Update("starting", "正在启动本地 CPU 推理服务…");
         await engine.StartAsync(model, file, port, ct);
         try

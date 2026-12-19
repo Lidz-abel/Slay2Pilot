@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -43,9 +44,16 @@ internal sealed record ModelAsset(string Precision, string File, long SizeBytes,
         && u.Scheme == "https" && u.UserInfo == "" && u.Host != "";
 }
 
+internal sealed record ModelStatus(string Precision, bool Installed, bool Invalid, long SizeBytes, bool Downloadable);
+
 internal sealed class ModelStore
 {
     private sealed record Catalog(ModelAsset[] Models);
+    private readonly record struct Stamp(long Length, DateTime Created, DateTime Modified)
+    {
+        public static Stamp Read(FileInfo f) => new(f.Length, f.CreationTimeUtc, f.LastWriteTimeUtc);
+    }
+    private readonly ConcurrentDictionary<string, (Stamp Stamp, string Digest)> statusCache = new();
     private readonly string bundle;
     private readonly string cache;
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(10) };
@@ -75,32 +83,62 @@ internal sealed class ModelStore
     public ModelAsset Get(string precision) => Models.FirstOrDefault(m => m.Precision == precision)
         ?? throw new InvalidOperationException("当前版本不包含此精度的模型。");
 
-    // Background status only checks presence. Launch always checks the complete SHA-256.
-    public bool Present(ModelAsset m)
+    // Only background UI status can reuse a digest. Launch always re-reads the file.
+    public ModelStatus Inspect(ModelAsset m)
     {
-        try { return Candidates(m).Any(f => File.Exists(f) && new FileInfo(f).Length == m.SizeBytes); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; }
-    }
-    private IEnumerable<string> Candidates(ModelAsset m)
-    {
-        yield return Path.Combine(cache, m.File);
-        yield return Path.Combine(bundle, m.File);
+        var (path, invalid) = Resolve(m, useCache: true);
+        return new ModelStatus(m.Precision, path != null, invalid, m.SizeBytes, m.Downloadable);
     }
 
-    public string? Verified(ModelAsset m)
+    public string? Verified(ModelAsset m) => Resolve(m, useCache: false).Path;
+
+    private (string? Path, bool Invalid) Resolve(ModelAsset m, bool useCache)
     {
-        foreach (var file in Candidates(m))
+        bool invalid = false;
+        foreach (var folder in new[] { cache, bundle })
         {
-            if (!File.Exists(file) || new FileInfo(file).Length != m.SizeBytes) continue;
-            Storage.Plain(file);
-            if (Storage.Digest(file) == m.Sha256) return file;
+            var file = Path.Combine(folder, m.File);
+            try
+            {
+                var info = new FileInfo(file);
+                if (!info.Exists)
+                {
+                    statusCache.TryRemove(file, out _);
+                    continue;
+                }
+                invalid = true;
+                Storage.Plain(folder);
+                Storage.Plain(file);
+                var stamp = Stamp.Read(info);
+                if (stamp.Length != m.SizeBytes)
+                {
+                    statusCache.TryRemove(file, out _);
+                    continue;
+                }
+                if (!useCache || !statusCache.TryGetValue(file, out var previous) || previous.Stamp != stamp)
+                {
+                    // Allow atomic replacement by import while a background scan is reading.
+                    using var stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                    string digest = Convert.ToHexStringLower(SHA256.HashData(stream));
+                    info.Refresh();
+                    if (!info.Exists || Stamp.Read(info) != stamp) continue;
+                    previous = (stamp, digest);
+                    statusCache[file] = previous;
+                }
+                if (previous.Digest == m.Sha256) return (file, false);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                statusCache.TryRemove(file, out _);
+                invalid = true; // A broken cache must not suppress a working bundled copy.
+            }
         }
-        return null;
+        return (null, invalid);
     }
 
     public async Task<string> ImportAsync(ModelAsset m, string path, Action<int> progress, CancellationToken ct)
     {
-        await using var source = File.OpenRead(path);
+        await using var source = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         if (source.Length != m.SizeBytes) throw new InvalidDataException("模型大小与所选版本不一致。");
         return await SaveAsync(m, source, progress, ct);
     }
@@ -146,6 +184,7 @@ internal sealed class ModelStore
             if (total != m.SizeBytes || Convert.ToHexStringLower(digest.GetHashAndReset()) != m.Sha256)
                 throw new InvalidDataException("模型完整性校验失败。已有模型已保留。");
             File.Move(stage, path, overwrite: true);
+            statusCache.TryRemove(path, out _);
             return path;
         }
         finally { File.Delete(stage); }

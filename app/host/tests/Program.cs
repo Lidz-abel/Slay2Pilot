@@ -28,6 +28,26 @@ try
     Check(lifetime.Poll(false, 12000) == SteamLifetime.Stage.Restarting, "allow game restart");
     Check(lifetime.Poll(true, 23000) == SteamLifetime.Stage.Playing, "game relaunched");
     Check(lifetime.Poll(false, 68000) == SteamLifetime.Stage.Exited, "eventual exit");
+    lifetime.Start(false, 0);
+    lifetime.Poll(false, 60_000);
+    Check(!lifetime.HandshakeDelayed, "Steam startup does not count as gameplay");
+    lifetime.Poll(true, 61_000);
+    lifetime.Poll(true, 90_999);
+    Check(!lifetime.HandshakeDelayed, "handshake grace period");
+    lifetime.Poll(true, 91_000);
+    Check(lifetime.HandshakeDelayed, "show activation advice after 30 seconds");
+    lifetime.Poll(true, 92_000, connected: true);
+    Check(!lifetime.HandshakeDelayed, "clear activation advice on handshake");
+    lifetime.Poll(true, 99_000);
+    lifetime.Poll(true, 129_000);
+    Check(lifetime.HandshakeDelayed, "show advice after a stale handshake");
+    lifetime.Poll(false, 131_000);
+    Check(!lifetime.HandshakeDelayed, "hide activation advice during restart");
+    lifetime.Poll(true, 135_000);
+    Check(!lifetime.HandshakeDelayed, "fresh timer for restarted game");
+    lifetime.Start(true, 200_000);
+    lifetime.Poll(true, 230_000);
+    Check(lifetime.HandshakeDelayed, "reconnect uses a new timer");
     var home = Directory.CreateDirectory(Path.Combine(root, "local user profile")).FullName;
     var bundle = Directory.CreateDirectory(Path.Combine(root, "models")).FullName;
     string modelFile = Path.Combine(bundle, "fp32.onnx");
@@ -43,10 +63,25 @@ try
     Catalog(fp, int8);
     var store = new ModelStore(root, home);
     Check(store.Verified(fp) == modelFile && store.Verified(int8) == null, "bundle selection");
+    Check(store.Inspect(fp) is { Installed: true, Invalid: false } &&
+        store.Inspect(int8) is { Installed: false, Invalid: false }, "model readiness and missing state");
     int percent = 0;
     var imported = await store.ImportAsync(int8, modelFile, x => percent = x, default);
     Check(percent == 100 && store.Verified(int8) == imported, "import and checksum");
     File.WriteAllText(modelFile, "model B");
+    File.SetLastWriteTimeUtc(modelFile, DateTime.UtcNow.AddSeconds(-10));
+    Check(store.Inspect(fp) is { Installed: false, Invalid: true }, "same-size model corruption");
+    File.WriteAllText(modelFile, "model A");
+    File.SetLastWriteTimeUtc(modelFile, DateTime.UtcNow.AddMinutes(-1));
+    Check(store.Inspect(fp) is { Installed: true, Invalid: false }, "same-size repair");
+    // Even if a replacement preserves length and timestamps, launch must never trust the UI cache.
+    var savedTime = File.GetLastWriteTimeUtc(modelFile);
+    File.WriteAllText(modelFile, "model B");
+    File.SetLastWriteTimeUtc(modelFile, savedTime);
+    Check(store.Verified(fp) == null && store.Inspect(fp).Invalid, "uncached launch verification");
+    File.WriteAllText(Path.Combine(bundle, int8.File), "bad");
+    Check(store.Inspect(int8) is { Installed: true, Invalid: false }, "valid cache beats broken bundle");
+    File.Delete(Path.Combine(bundle, int8.File));
     try
     {
         await store.ImportAsync(int8, modelFile, _ => { }, default);
@@ -193,7 +228,8 @@ try
         {
             foreach (var name in CatalogFiles.Hashes.Keys) File.Delete(Path.Combine(cache, name));
             int progress = 0;
-            await mod.EnsureCatalogAsync(p => progress = p, default);
+            var clean = new ModManager(Path.Combine(root, "clean-game"), root, home);
+            await clean.EnsureCatalogAsync(p => progress = p, default);
             mod.ValidateSource();
             Check(progress == 100, "online catalog retrieval");
             await mod.EnsureCatalogAsync(Offline, default);
@@ -201,6 +237,11 @@ try
         Check(!mod.Installed && !mod.CanRestore, "legacy state");
         mod.Install(fp, "http://127.0.0.1:18772");
         Check(mod.Installed && mod.CanRestore && mod.ReconnectPort(fp) == 18772, "upgrade");
+        File.WriteAllText(tampered, "invalid");
+        File.Delete(Path.Combine(cache, "vocab.txt"));
+        await mod.EnsureCatalogAsync(Offline, default);
+        Check(Storage.Digest(tampered) == GameInstallation.Aliases &&
+            Storage.Digest(Path.Combine(cache, "vocab.txt")) == GameInstallation.Vocab, "offline catalog repair");
         Check(mod.ReconnectPort(int8) == null, "different live model");
         mod.Install(int8, "http://127.0.0.1:28888");
         Check(mod.ReconnectPort(int8) == 28888 && mod.ReconnectPort(fp) == null, "settings update");

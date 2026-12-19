@@ -38,12 +38,41 @@ internal static class CatalogFiles
     public static string Require(string source, string cache, string name) => Resolve(source, cache, name)
         ?? throw new InvalidDataException($"找不到经过验证的 {name}。请重新启动助手或按使用指南离线导入。");
 
-    public static async Task EnsureAsync(string source, string cache, Action<int> progress, CancellationToken ct)
+    private static async Task SaveAsync(string cache, string name, byte[] data, CancellationToken ct)
+    {
+        string path = Path.Combine(cache, name);
+        string stage = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllBytesAsync(stage, data, ct);
+            ct.ThrowIfCancellationRequested();
+            File.Move(stage, path, true);
+        }
+        finally { File.Delete(stage); }
+    }
+
+    public static async Task EnsureAsync(string source, string cache, Action<int> progress, CancellationToken ct,
+        Func<string?> installedCatalog)
     {
         var missing = Hashes.Keys.Where(name => Resolve(source, cache, name) == null).ToArray();
         if (missing.Length == 0) return;
         Directory.CreateDirectory(cache);
         Storage.Plain(cache);
+        if (installedCatalog() is string installed)
+        {
+            // The game's copy is read-only. Only pinned bytes can enter the local cache.
+            foreach (string name in missing)
+            {
+                string file = Path.Combine(installed, name);
+                if (!File.Exists(file) || new FileInfo(file).Length > 128 * 1024) continue;
+                Storage.Plain(file);
+                var data = await File.ReadAllBytesAsync(file, ct);
+                if (Convert.ToHexStringLower(SHA256.HashData(data)) != Hashes[name]) continue;
+                await SaveAsync(cache, name, data, ct);
+            }
+            missing = missing.Where(name => Resolve(source, cache, name) == null).ToArray();
+            if (missing.Length == 0) return;
+        }
         progress(0);
         for (int i = 0; i < missing.Length; ++i)
         {
@@ -59,14 +88,7 @@ internal static class CatalogFiles
             }
             if (Convert.ToHexStringLower(SHA256.HashData(data)) != Hashes[name])
                 throw new InvalidDataException($"词表校验失败：{name}。请检查安装版本。");
-            string path = Path.Combine(cache, name);
-            string stage = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                await File.WriteAllBytesAsync(stage, data, ct);
-                File.Move(stage, path, true);
-            }
-            finally { File.Delete(stage); }
+            await SaveAsync(cache, name, data, ct);
             progress(100 * (i + 1) / missing.Length);
         }
     }

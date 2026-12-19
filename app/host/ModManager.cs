@@ -80,7 +80,15 @@ internal sealed class ModManager(string game, string bundle, string? home = null
     public async Task EnsureCatalogAsync(Action<int> progress, CancellationToken token)
     {
         ValidateIdentity();
-        await CatalogFiles.EnsureAsync(source, catalog, progress, token);
+        await CatalogFiles.EnsureAsync(source, catalog, progress, token, InstalledCatalog);
+
+        string? InstalledCatalog()
+        {
+            if (!Directory.Exists(active)) return null;
+            Storage.Plain(mods);
+            RequireOwned(active, allowTrial: true);
+            return active;
+        }
     }
 
     public void ValidateSource()
