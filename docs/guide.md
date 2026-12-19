@@ -1,6 +1,6 @@
 # Setup and recovery
 
-Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.3) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
 
 ## First launch
 

@@ -4,14 +4,15 @@ The test matrix separates a decision made in a simulator from a button pressed i
 
 | Check | Evidence | Boundary |
 | --- | --- | --- |
-| Release download | [Windows Server 2022 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50466641885) downloaded release files, checked SHA-256, extracted the launcher and ran both native CPU policies with 1, 2 and 5 candidates | Synthetic observations, no Steam |
-| Windows desktop | [WebView2 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50466744616) ran the public Slay2Pilot.exe, switched models, downloaded both files through the GUI, verified cached bytes, detected a one-byte mutation without a size change, repaired the INT8 cache through the UI, tested settings, empty history, navigation and exit | Disposable Windows Server 2022 account with no Steam game. The [screenshot](../assets/screenshots/windows.png) shows the actual launcher before game selection |
+| Release download | [Windows Server 2022 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469842884) downloaded release files, checked SHA-256, extracted the launcher and ran both native CPU policies with 1, 2 and 5 candidates. The process marker was present while running and absent after exit | Synthetic observations, no Steam |
+| Windows desktop | [WebView2 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037) ran the public Slay2Pilot.exe, switched models, downloaded both files through the GUI, verified cached bytes, detected a one-byte mutation without a size change, repaired the INT8 cache through the UI, tested navigation and settings, reopened saved example reports and ignored a malformed and a partially written row. On restart the app discovered a temporary secondary Steam library with a Chinese path and refused an incompatible build before installing anything | Disposable Windows Server 2022 account with sample history and an empty executable marker. No Steam game ran. The [screenshot](../assets/screenshots/windows.png) shows the actual launcher before game selection |
 | Browser layout | [Chromium script](../tests/frontend.py) and [preview](../assets/screenshots/launcher.png) cover five screens at five window/scale combinations and checked controls, loading, errors and history with injected host messages | Browser preview with fixture state |
 | Installation | [Host tests](../app/host/tests/Program.cs) cover path discovery, catalog and model verification, backup/restore, migration, stale handshakes and restart timing | Temporary files, local services and a private compatibility fixture |
 | Policy transfer | [Replay](../evaluation/parity.json) and [paired runs](../evaluation/paired.json) compare both exported models | 618 frames from eight decision types, plus 128 fresh paired development seeds |
-| Native service | [Linux replay](../evaluation/engine-linux.json) matched Python ONNX Runtime on all 618 top actions per graph and rejected seven malformed or incompatible requests per graph | Service memory and timing exclude the game, UI and Python reference process |
+| Native service | [RC3 Linux replay](../evaluation/engine-rc3-linux.json) matched Python ONNX Runtime on all 618 top actions per graph and rejected seven malformed or incompatible requests per graph | Service memory and timing exclude the game, UI and Python reference process |
 | Compiled Mod | [Bridge replay](../evaluation/interop.json) accepted 618 replies per precision with matching IDs | Same corpus as the service test |
-| Game controls | [194 assertions](../evaluation/mod-scenarios.json) across seven groups include reward continuation, shops, potion picks and skips, events, dragging, reporting and reconnect | .NET and Godot fixtures on Linux. Each assertion is a check, not a separate game |
+| Game controls | [225 assertions](../evaluation/mod-scenarios.json) across eight groups include reward continuation, shops, potion picks and skips, events, dragging, reporting, [manual takeover](../evaluation/takeover.json) and reconnect | .NET and Godot fixtures on Linux. Each assertion is a check, not a separate game |
+| Engine restart | [Two process replacements](../evaluation/engine-restart.json) cancelled FP32 autoplay and an INT8 step between polls. Both reconnected in advice mode on the same port | Two seven-check cases in a [Linux Godot fixture](../tests/architect#same-port-engine-replacement) with a synthetic choice and real CPU engines |
 | Final transition | [One 582-decision regression trace](../evaluation/mod-scenarios.json) reached the Architect dialogue and Proceed. The recorded report captured 51/107 HP before cleanup, 9 normal kills, 11 elites, 4 bosses and 10 gold left from 1,354 gained | Selected successful headless trace. The trace contains decisions only |
 | Architect callbacks | [Callback test](../tests/architect) and [results](../evaluation/architect.json) cover the dialogue choice and final Proceed with the released Mod. Both CPU models triggered each choice once and reached one victory request | A constructed Godot scene with the original game callbacks, two recorded observations and substituted animation timing. The test stops before scene changes and saving. Live Windows timing and final settlement remain open |
 
@@ -33,7 +34,7 @@ python tests/frontend.py
 python tests/review_session.py
 ```
 
-The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The [installation lifecycle test](../app/host/README.md) uses a temporary Steam library and both locally built ZIPs. All 56 checks passed against the RC2 payloads with the three matching game assemblies and a legacy Mod fixture. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
+The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The [installation lifecycle test](../app/host/README.md) uses a temporary Steam library and both locally built ZIPs. All 56 checks passed against the RC3 payloads with the three matching game assemblies and a legacy Mod fixture. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
 
 ## Live Windows acceptance
 
@@ -55,8 +56,9 @@ Open [review_session.html](../tools/review_session.html) locally in Edge or
 Chrome. You can review a local MP4 or WebM, attach one matching run from
 `%LOCALAPPDATA%\Slay2Pilot\history.jsonl`, or record observations without
 either file. A run summary alone cannot establish that a click succeeded.
-Mark each observed step as passed, manual intervention or failed. Leave
-unseen steps unobserved. Separate the dialogue choice from the subsequent
+Record each of the 20 checks separately as passed, manual intervention or failed.
+Leave unseen steps unobserved. A purchase does not cover an empty shop visit,
+and picking a card provides no evidence for the optional skip. Separate the dialogue choice from the subsequent
 Proceed button.
 
 Export the English Markdown report before closing the page. It includes

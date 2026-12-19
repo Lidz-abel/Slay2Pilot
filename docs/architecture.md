@@ -29,7 +29,7 @@ The [engine](../engine/Program.cs) listens on a loopback port. A reply includes 
 
 The [launcher](../app/host) detects the Steam library and checks the build and three assemblies. It verifies the model and catalog hashes, starts the bundled .NET engine and checks its health. Installation stages the Mod outside the game's loader directory before moving it into place. Recognized previous versions go to mods-backups.
 
-WebView2 serves the [local interface](../app/frontend). The desktop host performs file access and process management. A ready engine and an active game connection have distinct status indicators. Successful health checks refresh a local handshake every five seconds. The launcher expires stale connections after 20 seconds and tolerates a 45-second Steam restart. Reconnecting leaves automatic play paused.
+WebView2 serves the [local interface](../app/frontend). The desktop host performs file access and process management. A ready engine and an active game connection have distinct status indicators. Successful health checks refresh a local handshake every five seconds. The launcher expires stale connections after 20 seconds and tolerates a 45-second Steam restart. Each engine process has its own session identifier and named mutex. The Mod checks the session on a reply and before dispatch, so restarting a service on the same port also revokes any pending permission. Reconnecting leaves automatic play paused.
 
 The Mod writes aggregate results at the end of a run, before game cleanup can reset HP. The launcher displays the most recent 100 summaries. Inference traffic stays on 127.0.0.1. Missing public model files and upstream catalogs are fetched over HTTPS during setup. No inference server, account, API key or SSH connection is required.
 

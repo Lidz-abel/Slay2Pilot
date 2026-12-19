@@ -1,4 +1,4 @@
-[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) · [完整论文](paper/report.pdf) · [配图与精简版](paper/README.md) · [训练与评测](evaluation/README.md)
+[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.3) · [完整论文](paper/report.pdf) · [配图与精简版](paper/README.md) · [训练与评测](evaluation/README.md)
 
 ![Slay2Pilot 尖塔与盾徽](assets/branding/banner.png)
 
@@ -6,15 +6,15 @@
 
 遇到难选的奖励时，先看看模型的前三个选择。想自己打下一场，就让建议留在屏幕上。想交给助手，可以只授权一步，也可以打开自动，随时按 **Esc** 接管。
 
-> **Windows x64 预览版 RC2**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[已在 Windows 测试机验证启动器、两种模型下载和损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50466744616)。完整游戏对局仍待验收。请先完成或保存当前游戏。
+> **Windows x64 预览版 RC3**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[已在 Windows 测试机验证启动器、两种模型下载和损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037)。完整游戏对局仍待验收。请先完成或保存当前游戏。
 
 ## 三步启程
 
-1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/Slay2Pilot-v1.0.0-rc.2-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
+1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/Slay2Pilot-v1.0.0-rc.3-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
 2. 双击 **Slay2Pilot.exe**。选 FP32 或 INT8，点击「下载并启动」。若已装好模型，按钮显示「启动游戏」。如果没找到游戏，选中包含 SlayTheSpire2.exe 的目录。
 3. 按游戏提示启用 Mod，必要时重启游戏。保持启动器运行，进入单人铁甲战士对局。看到「助手已连接」后，在游戏里看推荐或授权操作。
 
-启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.2/SHA256SUMS)。
+启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.3/SHA256SUMS)。
 
 ![发行包在 Windows Server 2022 上运行的实际启动器，尚未指定游戏目录](assets/screenshots/windows.png)
 
@@ -22,8 +22,8 @@
 
 | 下载 | 体积 | 适合谁 |
 | --- | ---: | --- |
-| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 默认推荐，保留完整精度 |
-| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 下载体积小 45.4%，本机实测内存更低 |
+| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 默认推荐，保留完整精度 |
+| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 下载体积小 45.4%，本机实测内存更低 |
 
 两者都来自自训的 v9799 EMA。INT8 压缩查找表，其余部分保留浮点计算。两者在 618 个开发画面里有 616 次首选一致。速度随硬件而变。
 
@@ -37,14 +37,14 @@
 | --- | --- |
 | 看推荐 | 金色三角指示可定位的选择，青色标注目标。百分比表示模型此刻选择该动作的概率，不代表通关率。纯界面推进没有概率。 |
 | 单步执行 | 按当前推荐执行一次。也可翻看候选并执行所选项。 |
-| 自动与暂停 | 每局默认只给建议。主动开启自动后，按暂停、Esc 或手动操作即可接管。恢复连接后需重新授权自动。 |
+| 自动与暂停 | 每局默认只给建议。开启自动后，点暂停、关闭自动、刷新或手动操作（含 Esc）都会接管一次。服务重启后需要重新授权。 |
 | F8 与标题栏 | F8 只切换显示，隐藏时自动操作可能继续。拖动标题栏移动，双击复位。 |
 | 下一局练习 A10 | 主菜单没有可继续对局时，可选一次标准铁甲战士练习。练习不保存进度，也不解锁进阶。 |
 | 战报 | 局末查看击杀、金币、用时、生命与操作统计。启动器保留最近 100 局的查看入口。中途接入时累计值可能不完整。 |
 
 ![Godot 中使用样例数据渲染的建议和结算面板](assets/screenshots/panel.png)
 
-可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/review-session.html)可以给本地录屏标记时间点、关联一局战报并导出英文记录。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
+可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/review-session.html)可分别标注 20 个场景的结果和时间点，关联一局战报并导出英文记录。没遇到的场景保留为“未观察”。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
 
 ## 常见问题
 

@@ -94,6 +94,10 @@ python evaluation/verify_transfer.py
 python evaluation/verify_transfer.py --upstream "$UPSTREAM" --models artifacts/model --workers 4
 ```
 
+### Repeating the native replay
+
+The original [paper benchmark](engine-linux.json) and the [RC3 rerun](engine-rc3-linux.json) use the same 618 frames. The latter follows a change to process lifetime checks. For each model the two runtimes again agreed on all 618 first choices, and each rejected-case suite passed. RC3 engine medians were 6.09 ms for FP32 and 7.65 ms for INT8. Peak resident sizes were 283.90 MiB and 235.73 MiB. These single-run measurements depend on system load. The model bytes were unchanged. The [Mod replay](interop.json) records the observation sequence digest and the new Mod digest.
+
 ### HTTP timing in the paper
 
 [The latency sample](data/loopback.csv) contains the reason and elapsed
