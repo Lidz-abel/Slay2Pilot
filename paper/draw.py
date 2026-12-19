@@ -1,60 +1,601 @@
-"""Vector annotations for one observed decision and the system overview."""
+"""Render the two original method illustrations as resolution-independent PDF.
+
+Use Python 3.10+, PyCairo and Liberation Sans/Serif. The canvas units are
+half-points at a 506 pt paper width. Colors encode components, not magnitudes,
+except for the three explicitly labeled action probabilities.
+"""
 from pathlib import Path
-import cairo, math
-ROOT = Path(__file__).resolve().parent / 'figures'
-navy, slate, teal, rust = '173044', '455e6c', '006b68', 'ae3827'
-def canvas(name,w,h):
-    global c,s
-    s=cairo.PDFSurface(str(ROOT/name),w,h)
-    s.restrict_to_version(cairo.PDF_VERSION_1_5)
-    c=cairo.Context(s)
-def color(col):
-    c.set_source_rgb(*(int(col[i:i+2],16)/255 for i in (0,2,4)))
-def rect(x,y,w,h,col):
-    c.rectangle(x,y,w,h);color(col);c.fill()
-def label(x,y,t,size=9,col=navy,bold=False,anchor=0):
-    c.select_font_face('Liberation Sans',cairo.FONT_SLANT_NORMAL,
-                        cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
-    c.set_font_size(size);color(col); w=c.text_extents(t).x_advance
-    c.move_to(x-anchor*w,y);c.show_text(t)
-def rule(coords,col=slate,arrow=False,width=1):
-    c.set_line_width(width); color(col); c.move_to(*coords[0])
-    for p in coords[1:]: c.line_to(*p)
-    c.stroke()
+import math
+import cairo
+
+OUT = Path(__file__).resolve().parent / "figures"
+OUT.mkdir(exist_ok=True)
+NAVY, INK, SLATE, RULE = '182E46', '253F57', '476078', 'B4C7D2'
+TEAL, COOL, GREEN = '087F82', '087477', '136F66'
+GOLD, OCHRE, ORANGE = 'EEBC68', '985614', 'D98A37'
+VIO, LILAC, BLUE = '6956A5', 'B5A7DC', '4778A1'
+WHITE = 'FFFFFF'
+TAU = 2 * math.pi
+
+
+def rgb(h):
+    return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
+
+
+def mix(a,b,t):
+    return ''.join(f'{round(255*(x*(1-t)+y*t)):02x}' for x,y in zip(rgb(a),rgb(b)))
+
+
+def color(h):
+    ctx.set_source_rgb(*rgb(h))
+
+
+def start(name,h,width=506):
+    global ctx, pdf
+    pdf = cairo.PDFSurface(str(OUT / (name + '.pdf')), width, h/2)
+    pdf.restrict_to_version(cairo.PDF_VERSION_1_5)
+    pdf.set_metadata(cairo.PDF_METADATA_TITLE, 'Slay2Pilot • '+name)
+    pdf.set_metadata(cairo.PDF_METADATA_CREATOR, 'Slay2Pilot figure scripts')
+    pdf.set_metadata(cairo.PDF_METADATA_CREATE_DATE, '2026-12-19T00:00:00Z')
+    ctx = cairo.Context(pdf)
+    ctx.scale(.5,.5)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    color(WHITE)
+    ctx.paint()
+
+
+def txt(x,y,s,sz=16,col=NAVY,b=False,a=.5,serif=False,italic=False):
+    ctx.select_font_face('Liberation Serif' if serif else 'Liberation Sans',
+                         cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL,
+                         cairo.FONT_WEIGHT_BOLD if b else cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(sz)
+    w=ctx.text_extents(s).x_advance
+    color(col)
+    ctx.move_to(x-w*a,y)
+    ctx.show_text(s)
+    return w
+
+
+def finish(fill,edge=None,w=1.1):
+    if fill:
+        color(fill)
+        ctx.fill_preserve()
+    if edge:
+        color(edge)
+        ctx.set_line_width(w)
+        ctx.stroke()
+    ctx.new_path()
+
+
+def rect(x,y,w,h,fc,ec=None,sw=1.1,r=0):
+    ctx.new_path()
+    if r:
+        for xx,yy,a in [(x+w-r,y+r,-.25),(x+w-r,y+h-r,0),(x+r,y+h-r,.25),(x+r,y+r,.5)]:
+            ctx.arc(xx,yy,r,a*TAU,(a+.25)*TAU)
+        ctx.close_path()
+    else: ctx.rectangle(x,y,w,h)
+    finish(fc,ec,sw)
+
+
+def circ(x,y,r,fill,edge=None,w=1):
+    ctx.new_path()
+    ctx.arc(x,y,r,0,TAU)
+    finish(fill,edge,w)
+
+
+def poly(p,fc,ec=None,w=1):
+    ctx.new_path()
+    ctx.move_to(*p[0])
+    for pt in p[1:]: ctx.line_to(*pt)
+    ctx.close_path()
+    finish(fc,ec,w)
+
+
+def head(x,y,angle,col=SLATE,size=7):
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(angle)
+    poly([(0,0),(-size,-size*.5),(-size*.82,0),(-size,size*.5)],col)
+    ctx.restore()
+
+
+def line(p,col=SLATE,w=1.5,arrow=False,dash=None,tip=7):
+    ctx.new_path()
+    ctx.move_to(*p[0])
+    for pt in p[1:]: ctx.line_to(*pt)
+    if dash: ctx.set_dash(dash)
+    finish(None,col,w)
+    ctx.set_dash([])
     if arrow:
-        (x1,y1),(x,y)=coords[-2:]
-        a=math.atan2(y-y1,x-x1)
-        c.move_to(x,y)
-        for d in [-.45,.45]:c.line_to(x-5*math.cos(a+d),y-5*math.sin(a+d))
-        c.close_path();c.fill()
-canvas('opening.pdf',220,148)
-label(1,10,'A10 PRACTICE     /     ADVICE ONLY',8,teal,True)
-label(1,28,'Which opening relic?',15,navy,True)
-label(1,42,'Option and policy probability',9,slate)
-for i,(option,name,pct,length) in enumerate([('1','Fishing Rod','62.6%',62.6),('3','Silken Tress','37.4%',37.4),('2','Scroll Boxes','<0.1%',0)]):
-    y=59+24*i; col=teal if i==0 else slate
-    label(1,y,option,9,col,True);label(15,y,name,10,col,i==0);label(218,y,pct,10,col,True,1)
-    rect(15,y+4,203,4,'e2eaeb')
-    if length: rect(15,y+4,203*length/100,4,col)
-rule([(0,124),(219,124)],'c1d2d6')
-label(1,138,'Direct policy',9,navy,True);label(218,138,'Autoplay off',9,slate,False,1)
-s.finish()
-canvas('system.pdf',510,148)
-for y,title in [(11,'TRAIN AND SELECT   /   v0.114.0'),(87,'OBSERVE AND ACT   /   v0.115.0')]:
-    label(2,y,title,8,teal if y==11 else rust,True)
-def box(x,y,w,header,desc,accent,background):
-    rect(x,y,w,35,background); rect(x,y,2.3,35,accent)
-    label(x+8,y+14,header,9.3,navy,True);label(x+8,y+27,desc,8.1,slate)
-for x,w,h,d in [(2,123,'Native simulation','Full runs and fights'),(142,120,'PPO learner','Update policy and critic'),(279,100,'Selection','512 shared seeds'),(396,112,'Frozen policy','v9799 EMA')]:
-    box(x,18,w,h,d,teal,'e4f3f0')
-for x,w,h,d in [(2,123,'Game modification','State and legal actions'),(142,120,'Local CPU engine','Rank the current choices'),(279,100,'Overlay','Show advice'),(396,112,'Action check','One action or autoplay')]:
-    box(x,94,w,h,d,rust,'f9efe9')
-for y in [35,111]:
-    for x in [125,262,379]:rule([(x+1,y),(x+15,y)],slate,True)
-rule([(450,53),(450,68),(202,68),(202,92)],teal,True)
-rect(274,61,111,13,'ffffff')
-label(330,71,'Adapt and export to ONNX',8.2,teal,True,.5)
-rule([(451,129),(451,142),(62,142),(62,130)],rust,True)
-rect(160,135,199,13,'ffffff')
-label(259,145,'After dispatch, wait for the next state',8.3,rust,True,.5)
-s.finish()
+        (a,b),(x,y)=p[-2:]
+        head(x,y,math.atan2(y-b,x-a),col,tip)
+
+
+def curve(p,col,w=1.4,arrow=False):
+    ctx.new_path()
+    ctx.move_to(*p[0])
+    for i in range(1,len(p),3):
+        ctx.curve_to(*p[i],*p[i+1],*p[i+2])
+    finish(None,col,w)
+    if arrow:
+        (x,y),(a,b)=p[-1],p[-2]
+        head(x,y,math.atan2(y-b,x-a),col,7)
+
+
+def arrow(x,y,x1,y1,col=SLATE,w=1.6,tip=7):
+    line([(x,y),(x1,y1)],col,w,True,tip=tip)
+
+
+def local(x,y,k=1,ang=0):
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(k,k)
+    ctx.rotate(math.radians(ang))
+
+
+def spire(x,y,k=1):
+    """A route climbing through foothills. All shapes are original."""
+    local(x,y,k)
+    circ(0,-4,72,'FFF5DF')
+    circ(16,-14,48,'FCE0A6')
+    circ(15,-16,36,'F7C978')
+    for j in range(3):
+        for x0,dx in [(-99,13),(-74,22),(65,20),(85,14)]:
+            yy=-27+j*5
+            line([(x0+(j%2)*6,yy),(x0+dx+j*2,yy)],'F1D7A5',1.6)
+    poly([(-113,31),(-95,12),(-78,-22),(-64,5),(-50,-12),(-26,16),
+          (-12,-10),(21,21),(50,-20),(60,-6),(74,-33),(84,-6),(107,26),(113,37)],'D8E7E6')
+    poly([(-112,43),(-86,12),(-75,26),(-49,-5),(-37,20),(-17,-6),(19,6),
+          (43,18),(65,-6),(82,16),(98,9),(113,35),(84,43)],'9ABFC3')
+    poly([(-79,48),(-43,14),(-25,9),(-20,-7),(24,-15),(32,12),(59,39),(85,49)],'497F8B')
+    # Spires, spandrels and narrow sunlit faces.
+    for xx,base,h,w in [(-29,23,48,7),(-13,2,56,8),(22,6,47,10),
+                        (35,21,40,7),(8,-1,75,12),(-4,8,47,9),(17,22,45,9)]:
+        top=base-h
+        poly([(xx-w*.55,base),(xx-w*.38,top+16),(xx,top),(xx+w*.32,top+16),(xx+w*.6,base)],NAVY)
+        poly([(xx,top),(xx+w*.35,top+16),(xx+w*.62,base),(xx+w*.12,base)],'437185')
+        line([(xx,top),(xx+w*.32,top+16),(xx+w*.45,base-1)],'F2C679',.85)
+        for j in range(2):
+            line([(xx-1,top+21+j*9),(xx-1,top+24+j*9)],'FCE4AA',1)
+    for xx,yy in [(-66,-45),(-54,-53),(62,-42)]:
+        curve([(xx-5,yy-2),(xx-2,yy-2),(xx,yy),(xx,yy+1),(xx+1,yy),(xx+2,yy-1),(xx+5,yy-1)],SLATE,1.4)
+    poly([(-96,49),(-57,28),(-44,32),(-24,14),(15,8),(38,22),(56,32),(95,47),
+          (65,51),(30,54),(-15,61),(-55,56)],INK)
+    poly([(-28,51),(-16,16),(11,9),(8,36),(38,53),(5,57)],'2A5264')
+    poly([(14,8),(31,18),(42,40),(24,28)],'6597A0')
+    for xx,yy,z in [(-85,38,.8),(-72,42,1.15),(-54,43,.7),(69,42,1.05),(78,43,.7),(90,45,.86)]:
+        for j in range(3):
+            poly([(xx,yy-z*(19-j*5)),(xx-5*z,yy-z*(10-j*6)),(xx+5*z,yy-z*(10-j*6))],NAVY)
+    path=[(-30,57),(-23,44),(34,49),(32,33),(31,21),(-26,22),(-23,11),
+          (-21,3),(18,3),(17,-9),(16,-14),(10,-16),(6,-18)]
+    curve(path,'FFE1A2',4.3)
+    curve(path,ORANGE,1.65)
+    for xx,yy in [(-28,55),(32,33),(-23,11),(17,-9)]:
+        circ(xx,yy,4.4,WHITE,OCHRE,1.4)
+        circ(xx,yy,2.1,ORANGE)
+    ctx.restore()
+
+
+def card(x,y,k,angle,col,kind):
+    local(x,y,k,angle)
+    rect(-24,-35,48,70,'FFFFFF',col,1.8,5)
+    rect(-20,-31,40,52,mix(col,WHITE,.86),col,1,3)
+    circ(0,-5,14,mix(col,WHITE,.74))
+    if kind==0:
+        poly([(-11,-14),(0,-18),(11,-14),(9,1),(0,10),(-9,1)],col)
+        poly([(0,-15),(8,-12),(6,0),(0,6)],WHITE)
+    elif kind==1:
+        poly([(-9,1),(9,-18),(13,-19),(13,-14),(-5,5)],col)
+        line([(-11,-2),(-2,7)],col,3)
+        line([(-12,9),(-6,3)],col,3)
+        circ(-13,10,2.5,col)
+    else:
+        poly([(-5,-17),(5,-17),(4,-8),(11,1),(10,6),(6,9),(-6,9),(-10,6),(-11,1),(-4,-8)],WHITE,col,1.5)
+        poly([(-8,0),(7,-2),(9,4),(5,7),(-5,7),(-8,4)],col)
+        line([(-6,-17),(6,-17)],col,3)
+    line([(-13,27),(13,27)],col,1.7)
+    circ(-18,-28,4.4,col,WHITE,1.2)
+    ctx.restore()
+
+
+def hand(x,y,k):
+    local(x,y,k)
+    for delta,angle,col,kind in [(-32,-15,VIO,0),(32,15,TEAL,2),(0,0,ORANGE,1)]:
+        card(delta,abs(delta)*.24,1,angle,col,kind)
+    ctx.restore()
+
+
+def sheet(x,y,w,h,dx,dy,col,n=6,m=5):
+    """An oblique view of a feature matrix with a fine bottom bevel."""
+    def pt(i,j):
+        return x+w*i/n+dx*j/m, y+dy*i/n+h*j/m
+    p=pt(0,m),pt(n,m)
+    poly([*p,(p[1][0],p[1][1]+3),(p[0][0],p[0][1]+3)],mix(col,NAVY,.28),col,.7)
+    poly([pt(0,0),pt(n,0),pt(n,m),pt(0,m)],mix(col,WHITE,.78),col,1.1)
+    for j in range(m):
+        for i in range(n):
+            t=.20+.63*((3*i+5*j+2*i*j+1)%11)/10
+            poly([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],mix(col,WHITE,t),WHITE,.72)
+    poly([pt(0,0),pt(n,0),pt(n,m),pt(0,m)],None,mix(col,NAVY,.15),1)
+
+
+def plates(x,y,k):
+    local(x,y,k)
+    for i,col in enumerate([VIO,BLUE,TEAL]):
+        sheet(-33,16-i*24,86,30,-25,13,col,7,4)
+    ctx.restore()
+
+
+def control(x,y,kind,col,k=1):
+    local(x,y,k)
+    if kind=='eye':
+        curve([(-15,0),(-7,-13),(7,-13),(15,0),(7,13),(-7,13),(-15,0)],col,2.1)
+        circ(0,0,5.7,col)
+        circ(2,-2,1.7,WHITE)
+    elif kind=='step':
+        poly([(-10,-11),(6,0),(-10,11)],col)
+        line([(9,-10),(9,10)],col,3.5)
+    elif kind=='auto':
+        for i in (0,1):
+            ctx.new_path()
+            ctx.arc(0,0,11,i*math.pi+.28,(i+1)*math.pi-.3)
+            finish(None,col,2.5)
+            th=(i+1)*math.pi-.3
+            head(11*math.cos(th),11*math.sin(th),th+math.pi/2,col,6.8)
+    elif kind=='pause':
+        for z in (-6,6):line([(z,-10),(z,10)],col,4.5)
+    elif kind=='check':
+        line([(-9,0),(-3,6),(10,-8)],col,3.1)
+    ctx.restore()
+
+
+def overview():
+    start('overview',224)
+    spire(117,84,.96)
+    plates(352,80,1.05)
+    for j in [0,1,2]:
+        circ(300+15*j,45-9*j,2.7,TEAL)
+        circ(384+14*j,135-8*j,2.7,VIO)
+    arrow(208,85,264,85,INK,2,10)
+    arrow(434,85,481,85,INK,2,10)
+    # Game input is independent of the offline simulation path.
+    hand(536,85,.76)
+    arrow(591,85,614,85,SLATE,1.65,8)
+    for j,(w,col) in enumerate([(54,TEAL),(29,BLUE),(13,VIO)]):
+        yy=56+29*j
+        rect(627,yy-6,96,12,'E8EFF2',None,r=2)
+        rect(627,yy-6,w,12,col,None,r=2)
+    poly([(607,47),(618,56),(607,65)],GOLD,OCHRE,1.2)
+    # The three authorization modes share one ranking.
+    line([(736,85),(763,85)],INK,1.8)
+    line([(763,36),(763,134)],INK,1.55)
+    for j,(kind,name,col) in enumerate([('eye','Advice',TEAL),('step','One step',OCHRE),('auto','Autoplay',VIO)]):
+        yy=36+j*49
+        arrow(763,yy,798,yy,INK,1.6,8)
+        circ(822,yy,20,mix(col,WHITE,.91),mix(col,WHITE,.4),1.1)
+        control(822,yy,kind,col,.92)
+        txt(854,yy+6,name,20,NAVY,True,0)
+    circ(763,85,3.1,INK)
+    for i,(xx,top,bottom,cc) in enumerate([
+        (116,'Simulate runs','48 environments',TEAL),(352,'Learn a policy','PPO and EMA selection',TEAL),
+        (604,'Rank legal moves','Public state and actions',VIO),(886,'Player control','Press Esc to pause',VIO)]):
+        line([(xx-84,165),(xx+84,165)],mix(cc,WHITE,.52),1.25)
+        txt(xx,188,top,20,NAVY,True)
+        txt(xx,211,bottom,16,SLATE)
+    pdf.finish()
+
+
+
+def section(x1,x2,letter,title,col):
+    circ(x1+14,16,13,col)
+    txt(x1+14,22,letter,16,WHITE,True)
+    length=txt(x1+37,23,title,22,NAVY,True,0)
+    line([(x1+47+length,16),(x2,16)],mix(col,WHITE,.46),1.5)
+
+
+def tokens(x,y,n,col,w=9,h=12):
+    for i in range(n):
+        rect(x+i*(w+2),y,w,h,mix(col,WHITE,[.1,.36,.55,.22,.65,.45][i%6]),mix(col,NAVY,.1),.65,1)
+
+
+def projection(x,y,k=.72):
+    local(x,y,k)
+    for i,col in enumerate((TEAL,BLUE,VIO)):
+        sheet(-32,8-i*18,88,27,-22,11,col,7,4)
+    ctx.restore()
+
+
+def ledger(x,y,col):
+    local(x,y)
+    for i in [2,1,0]:
+        rect(5*i,-4*i,95,48,mix(col,WHITE,.92-i*.16),col,1.1,3)
+    for j in range(3):
+        circ(10,10+j*14,3.7,[TEAL,ORANGE,VIO][j])
+        tokens(20,6+j*14,7,(TEAL,VIO,BLUE)[j],8,8)
+    ctx.restore()
+
+
+def icon(x,y,which,k):
+    import case
+    local(x-20*k,y-20*k,k)
+    case.c=ctx
+    (case.rod,case.scrolls,case.tress)[which-1]()
+    ctx.restore()
+
+
+def tag(x,y,text,col,r=10):
+    circ(x,y,r,col)
+    txt(x,y+5,text,14.5,WHITE,True)
+
+
+def fan(x,y):
+    # A packed list of heterogeneous public tokens. Padding is omitted.
+    for j,(col,n) in enumerate(((TEAL,5),(ORANGE,4),(VIO,3),(BLUE,5))):
+        tokens(x,y+13*j,n,col,8,9)
+
+
+def learners():
+    section(3,560,'A','TRAIN',TEAL)
+    # Three rollout processes and their sampled trajectories.
+    spire(63,82,.46)
+    hand(113,97,.39)
+    txt(80,137,'3 actors × 16 envs',16,NAVY,True)
+    txt(80,156,'Full runs and fights',14.8,SLATE)
+    arrow(148,88,190,88)
+    ledger(194,62,TEAL)
+    txt(245,137,'Rollout target',16,NAVY,True)
+    txt(245,156,'131,072 decisions',14.8,SLATE)
+    arrow(317,88,344,88)
+    # Credit assignment is represented as two tracks on the same time axis.
+    for j,name in enumerate(('Combat','Other')):
+        yy=70+34*j
+        txt(351,yy+5,name,15,SLATE,False,0)
+        line([(418,yy),(549,yy)],RULE,1.3)
+        for i in range(7):
+            active=i in [1,2,3,5] if j==0 else i in [0,4,6]
+            circ(422+20*i,yy,5 if active else 3.2,(TEAL if j==0 else VIO) if active else WHITE,
+                 (TEAL if j==0 else VIO) if active else RULE,1)
+    for a,b in [(422,502),(502,542)]:
+        curve([(a,99),(a+6,83),(b-6,83),(b,98)],VIO,1.35,True)
+    for a,b in [(442,462),(462,482)]:
+        curve([(a,64),(a+2,52),(b-2,52),(b,64)],TEAL,1.35,True)
+    txt(451,137,'Separate GAE traces',16,NAVY,True)
+    txt(451,156,'Discount 1.00  ·  Decay 0.95',14.8,SLATE)
+    rect(4,181,556,346,'F0F8F7','8BBEBB',1.25,10)
+    txt(20,207,'PPO learner',21,COOL,True,0)
+    txt(543,206,'2 epochs   ·   4,096 per minibatch',15,SLATE,False,1)
+    line([(19,218),(544,218)],'B0D4D1',1.15)
+    line([(172,88),(172,229),(53,229),(53,251)],TEAL,1.5,True)
+    circ(172,88,3,TEAL)
+    line([(451,163),(451,174),(551,174),(551,226),(494,226),(494,241)],VIO,1.5,True)
+    # Encoder with two output branches.
+    fan(27,259)
+    arrow(82,283,107,283)
+    projection(157,285,.76)
+    txt(55,335,'Entities',15.4,INK,True)
+    txt(155,335,'Transformer',15.4,INK,True)
+    txt(155,354,'6 layers',14.9,SLATE)
+    txt(155,372,'4 heads',14.9,SLATE)
+    txt(155,390,'Width 256',14.9,SLATE)
+    line([(200,283),(220,283),(220,395),(245,395)],INK,1.5,True)
+    arrow(220,283,245,283,INK)
+    circ(220,283,3.15,INK)
+    # Action scoring.
+    rect(247,235,164,104,WHITE,'78AFB3',1.2,6)
+    txt(329,254,'Actor',17,COOL,True)
+    for i,(color_,label) in enumerate(((TEAL,'Combat'),(BLUE,'Other'))):
+        xx=257+76*i
+        rect(xx,263,68,25,mix(color_,WHITE,.88),mix(color_,WHITE,.46),.9,3)
+        txt(xx+34,281,label,14.8,INK,True)
+    txt(329,307,'Candidate scores',14.8,INK)
+    txt(329,326,'1,024 → 512 → 1',14.8,SLATE)
+    arrow(412,283,434,283)
+    # Positive-advantage clipping is a schematic of the PPO surrogate.
+    txt(490,258,'Clipped PPO',15.5,COOL,True)
+    line([(451,270),(451,310),(531,310)],SLATE,1.1)
+    line([(493,270),(493,310)],ORANGE,1.2,False,[3,3])
+    line([(455,306),(493,276),(529,276)],TEAL,2.9)
+    txt(492,331,'Clip 0.20',14.8,SLATE)
+    # Training-only information is visually and computationally separated.
+    ctx.set_dash([5,3])
+    rect(17,367,87,66,'FBF9FF',VIO,1.2,5)
+    ctx.set_dash([])
+    tokens(32,379,5,VIO,9,12)
+    txt(58,409,'Privileged',14.8,VIO,True)
+    txt(58,425,'features',14.8,VIO)
+    line([(104,405),(110,405),(110,420),(245,420)],VIO,1.5,True,[5,3])
+    rect(247,355,164,86,'FBF9FF','AD9BCD',1.2,6)
+    txt(329,375,'Critic',17,VIO,True)
+    txt(329,398,'Scalar value',15,INK)
+    txt(329,423,'128 return bins',15,INK)
+    arrow(412,395,434,395,VIO)
+    txt(489,372,'Value loss',15.5,VIO,True)
+    for j,h in enumerate([3,6,10,17,27,25,15,11,8,5,3]):
+        rect(452+j*7,408-h,5.4,h,mix(VIO,WHITE,.12+abs(5-j)*.09))
+    txt(490,430,'MSE + 0.1 CE',14.8,SLATE)
+    line([(532,293),(544,293),(544,455),(466,455),(466,468)],TEAL,1.4,True)
+    line([(532,395),(544,395)],VIO,1.45)
+    circ(544,395,2.9,INK)
+    rect(26,470,506,44,WHITE,'A8C9C8',1.1,5)
+    txt(40,488,'Update weights',16,NAVY,True,0)
+    txt(40,506,'Muon + Adam',15,SLATE,False,0)
+    line([(181,478),(181,506)],RULE,1)
+    txt(358,488,'Policy, value and auxiliary losses',15.5,INK,True)
+    txt(358,506,'Entropy bonus   ·   Gradient norm cap 1',14.8,SLATE)
+    # Optimizer updates for a new rollout.
+    line([(26,492),(13,492),(13,243),(39,243)],TEAL,1.4,False,[4,3])
+    curve([(39,243),(48,243),(45,236),(53,236),(61,236),(58,243),(66,243)],TEAL,1.4)
+    line([(66,243),(150,243),(150,258)],TEAL,1.4,True,[4,3])
+    arrow(95,515,95,550,TEAL)
+    # EMA, checkpoint selection, and the actor-only export.
+    for i,(x,head_,body,col) in enumerate([(95,'EMA','Decay 0.999',TEAL),(273,'Select policy','512 shared seeds',TEAL),
+                                          (461,'Export actor','FP32 or INT8',VIO)]):
+        if i==0:
+            for j in range(4):
+                rect(x-37+12*j,571-6*j,40,25,mix(TEAL,WHITE,.8-j*.17),TEAL,1.05,2)
+                line([(x-30+12*j,578-6*j),(x-6+12*j,578-6*j)],WHITE,1.4)
+        elif i==1:
+            for j in range(5):
+                colj=TEAL if j==3 else '9ABABB'
+                h=[16,23,19,33,27][j]
+                rect(x-50+21*j,596-h,14,h,colj)
+            control(x+20,553,'check',TEAL,.67)
+        else:
+            for j in range(2):
+                sx=x-32+29*j
+                rect(sx,563-j*9,36,38,'F1EDFA',VIO,1.2,3)
+                tokens(sx+5,570-j*9,3,VIO,7,8)
+                tokens(sx+5,582-j*9,3,VIO,7,8)
+        txt(x,620,head_,17,col,True)
+        txt(x,641,body,15,SLATE)
+    arrow(154,578,209,578,TEAL,1.7,8)
+    arrow(344,578,413,578,TEAL,1.7,8)
+    # A tagged transfer, never an online gradient path.
+    line([(509,578),(575,578),(575,244),(608,244)],VIO,2,True,tip=9)
+    local(580,408,1,-90)
+    rect(-54,-17,108,21,WHITE)
+    txt(0,0,'ONNX weights',15,VIO,True)
+    ctx.restore()
+
+
+def deployment():
+    section(597,1009,'B','OBSERVE AND ACT',VIO)
+    # Preserve the native slot numbers through sorting.
+    txt(678,60,'Public state',16.5,INK,True)
+    circ(644,94,16,'FBEBE6')
+    local(644,94,.79)
+    curve([(-13,-3),(-13,-15),(-3,-14),(0,-7),(5,-15),(15,-13),(14,-3),
+           (13,4),(4,10),(0,14),(-4,10),(-12,4),(-13,-3)],'B05347',2)
+    ctx.restore()
+    txt(668,100,'64 / 80 HP',16.3,NAVY,True,0)
+    for j in range(3):
+        circ(641+3*j,130-2*j,10,'FBE4AA',OCHRE,1.1)
+    txt(646,130,'$',13.4,OCHRE,True)
+    txt(668,133,'99 gold',16.3,NAVY,True,0)
+    line([(764,51),(764,152)],'CBDAE1',1.05)
+    txt(871,60,'Ordered legal actions',16.5,INK,True)
+    for j,col in enumerate([TEAL,OCHRE,VIO]):
+        xx=805+j*65
+        circ(xx,99,26,mix(col,WHITE,.9))
+        icon(xx,99,j+1,1.48)
+        tag(xx,142,str(j+1),col)
+    for xx in [675,871]:
+        arrow(xx,158,xx,180,SLATE,1.4)
+    rect(607,183,361,121,'F5F2FB','B4A6D3',1.2,8)
+    txt(624,205,'Local CPU policy',18,VIO,True,0)
+    txt(952,204,'Public inputs only',14.7,SLATE,False,1)
+    projection(669,249,.63)
+    arrow(715,248,747,248)
+    for j,col in enumerate([TEAL,ORANGE,VIO]):
+        tokens(758,229+j*15,6,col,8,10)
+    arrow(826,248,850,248)
+    for j,(col,v) in enumerate([(TEAL,.626),(ORANGE,0),(VIO,.374)]):
+        yy=230+j*15
+        rect(861,yy,82,9,'E1DFED',None,r=1.8)
+        if v:rect(861,yy,82*v,9,col,None,r=1.8)
+    for x,label in [(669,'Encode'),(787,'Score'),(902,'Softmax')]:
+        txt(x,292,label,15.3,INK,True)
+    arrow(788,305,788,324)
+    txt(610,343,'Ranked advice',17.6,COOL,True,0)
+    txt(967,343,'Keep original indices',14.7,SLATE,False,1)
+    for j,(n,name,v,t,col) in enumerate([(1,'Fishing Rod',.626,'62.6%',TEAL),
+                                       (3,'Silken Tress',.374,'37.4%',VIO),
+                                       (2,'Scroll Boxes',0,'<0.1%',OCHRE)]):
+        yy=366+28*j
+        if j==0: poly([(608,yy-7),(620,yy),(608,yy+7)],GOLD,OCHRE,1)
+        tag(636,yy,str(n),col,9.6)
+        txt(656,yy+5,name,15.5,INK,j==0,0)
+        rect(761,yy-4.5,134,9,'E6EDF1',None,r=2)
+        if v: rect(761,yy-4.5,134*v,9,col,None,r=2)
+        txt(965,yy+5,t,16.2,col,True,1)
+    line([(607,445),(969,445)],RULE,1.15)
+    txt(609,470,'Player permission',17.5,INK,True,0)
+    for x,kind,l,col in [(647,'eye','Advice',TEAL),(789,'step','Step',OCHRE),(911,'auto','Autoplay',VIO)]:
+        control(x-22,498,kind,col,.78)
+        txt(x-2,503,l,15.5,INK,True,0)
+    arrow(655,512,655,539,TEAL)
+    txt(655,557,'Display only',15.1,COOL,True)
+    line([(786,513),(786,523),(910,523),(910,513)],INK,1.45)
+    arrow(850,523,850,535,INK)
+    rect(737,536,226,34,'FCF4E5','D9A952',1.2,5)
+    txt(850,558,'State and choice match?',15.7,INK,True)
+    arrow(850,571,850,598,TEAL)
+    txt(860,589,'Yes',14.7,TEAL,True,0)
+    line([(737,553),(720,553),(720,615),(699,615)],SLATE,1.5,True)
+    txt(709,588,'No',14.7,SLATE,True,1)
+    control(614,615,'pause',OCHRE,.64)
+    txt(630,621,'Pause',15.8,OCHRE,True,0)
+    rect(754,600,192,31,'E4F3F0',TEAL,1.1,5)
+    txt(850,621,'Dispatch once',16.3,COOL,True)
+    line([(947,615),(996,615),(996,40),(764,40),(764,50)],VIO,1.6,True)
+    local(1001,383,1,-90)
+    rect(-109,-17,218,24,WHITE)
+    txt(0,0,'Refresh state and choices',15.2,VIO,True)
+    ctx.restore()
+
+
+def system():
+    start('system',660)
+    learners()
+    deployment()
+    pdf.finish()
+
+
+
+def scoring():
+    """Expanded example of the combat logit for a single card–target pair."""
+    start('scoring',374,244)
+    colors=(TEAL,ORANGE,BLUE,VIO)
+    # Four distinct 256-wide vectors contribute to one candidate.
+    for i,(x,name,col) in enumerate(zip([62,183,304,425],
+                                        ['Card','Target','Action','Context'],colors)):
+        if i==0: card(x,29,.64,-10,TEAL,1)
+        if i==1:
+            circ(x,29,20,'FEF5DC',OCHRE,1.3)
+            for r in [13,6]:circ(x,29,r,WHITE if r==13 else ORANGE,OCHRE,1.4)
+            for j in range(4):
+                xx,yy=math.cos(j*TAU/4),math.sin(j*TAU/4)
+                line([(x+16*xx,29+16*yy),(x+25*xx,29+25*yy)],OCHRE,2)
+        if i==2:
+            local(x,29,1,-.0)
+            poly([(-15,-22),(-15,19),(-5,10),(2,22),(10,18),(3,5),(17,4)],'C8DDEB',INK,1.8)
+            for j in range(3):
+                a=-1.25+.46*j
+                line([(-5+13*math.cos(a),-7+13*math.sin(a)),(-5+20*math.cos(a),-7+20*math.sin(a))],BLUE,2.6)
+            ctx.restore()
+        if i==3: projection(x,29,.53)
+        txt(x,74,name,17.7,INK,True)
+        tokens(x-48,86,9,col,9,10)
+        line([(x,100),(x,112)],SLATE,1.2,True,tip=6)
+        rect(i*118+8,115,118,12,mix(col,WHITE,.35),WHITE,1)
+    txt(244,150,'Concatenate   ·   4 × 256 features',16.5,NAVY,True)
+    line([(244,156),(244,167),(107,167),(107,181)],SLATE,1.6,True)
+    line([(244,167),(362,167),(362,181)],SLATE,1.6,True)
+    circ(244,167,3.4,NAVY)
+    rect(10,184,194,63,'EAF6F4','78B6B2',1.2,6)
+    txt(107,208,'Combat score',18,COOL,True)
+    txt(107,232,'1,024 → 512 → 1',16,SLATE)
+    rect(246,184,232,63,'F2EFFA','B4A6D3',1.2,6)
+    txt(362,208,'Outcome forecasts',18,VIO,True)
+    txt(362,232,'1,024 → 128 → 5',16,SLATE)
+    line([(362,248),(362,281)],VIO,1.65,True)
+    line([(353,260),(371,260)],OCHRE,2.3)
+    line([(353,265),(371,265)],OCHRE,2.3)
+    txt(344,269,'Stop gradient',15.4,OCHRE,True,1)
+    rect(246,284,232,43,'F2EFFA','B4A6D3',1.2,6)
+    txt(362,311,'Correction   ·   5 → 32 → 1',16.2,VIO,True)
+    arrow(107,248,107,288,TEAL,1.8)
+    arrow(245,305,126,305,VIO,1.8)
+    circ(107,305,15,WHITE,INK,1.8)
+    line([(99,305),(115,305)],INK,1.9)
+    line([(107,297),(107,313)],INK,1.9)
+    line([(107,322),(107,353),(131,353)],INK,1.65,True)
+    txt(141,359,'Logit for this card and target',17.9,INK,True,0)
+    pdf.finish()
+
+
+if __name__=='__main__':
+    overview()
+    system()
+    scoring()
