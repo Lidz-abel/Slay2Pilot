@@ -40,6 +40,9 @@ For each graph, the .NET service and Python runtime agreed on all 618 top action
 \paragraph{Engine to Mod.}
 The compiled Mod accepted all 618 responses for each precision in the interoperability check. The response must match the model identity, request and state. A separate set of 12 tests ran the compiled panel in Godot under a Linux virtual display. They covered dragging, viewport bounds, preserving the current recommendation while collapsing the panel, and distinguishing an optional skip. The tests used sample values and did not require a live game.
 
+\paragraph{Windows release check.}
+On a clean Windows Server 2022 runner, we launched the published RC1 executable, switched precision in its WebView2 interface and downloaded both models. The cached files matched the published digests. A second job tested the packaged CPU engine with one, two and five legal options per synthetic frame. Neither job started Steam or dispatched moves in the game.
+
 \subsection{What changes over a full run?}
 A replay fixes the next observation even after a disagreement. In a game, changing one choice can instead produce hundreds of different subsequent decisions. We therefore ran both exports on 128 matched v0.115.0 A10 development seeds with greedy selection and a 4,096-action cap. Both arms finished all runs, with 81,376 FP32 actions and 82,888 INT8 actions.
 
