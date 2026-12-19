@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = "v1.0.0-rc.2"
+TAG = "v1.0.0-rc.3"
 DOWNLOAD = f"https://github.com/Lidz-abel/Slay2Pilot/releases/download/{TAG}/"
 APP_ZIP = f"Slay2Pilot-{TAG}-win-x64.zip"
 MOD_ZIP = f"Slay2Pilot-{TAG}-mod.zip"
