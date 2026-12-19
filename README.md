@@ -11,9 +11,11 @@
 The same reinforcement learning policy ranks legal choices in combat, shops, events and the map. It runs on your CPU and keeps run reports on your PC. Advice is the default. Autoplay is opt-in.
 
 > **Windows preview · v1.0.0-rc.3**<br>
-> Requires Steam, a licensed copy of **v0.115.0 (5b7e59a8)**, Windows x64 and Microsoft Edge WebView2 Runtime. Single-player Ironclad only. The interface is in Chinese. [Windows launcher, model downloads and cache repair tested](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037). A full live game remains unverified.
+> Requires Windows x64, Steam and a licensed copy of **v0.115.0 (5b7e59a8)**. Single-player Ironclad only. The interface is in Chinese. [Windows launcher, model downloads and cache repair tested](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037). A full live game remains unverified.
 
 ## Start a run
+
+Many PCs already have both prerequisites. The launcher uses [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), and both models use the [Microsoft Visual C++ v14 Redistributable for x64](https://aka.ms/vc14/vc_redist.x64.exe). See [setup and recovery](docs/guide.md) if either is missing.
 
 1. **[Download the Windows app](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/Slay2Pilot-v1.0.0-rc.3-win-x64.zip)** (111 MiB). Extract the entire ZIP into a new folder. Close the game and sign in to Steam. The Mod is included.
 2. Open **Slay2Pilot.exe**, select FP32 or INT8, then click **下载并启动** (download and start) or **启动游戏** (start game). If asked, select the folder containing SlayTheSpire2.exe.

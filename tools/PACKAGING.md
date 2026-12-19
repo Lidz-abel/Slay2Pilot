@@ -18,4 +18,8 @@ The script reads NuGet licenses from the engine restore cache. Use `--nuget PATH
 
 **The public release set is `artifacts/release/v1.0.0-rc.3/public/`.** It contains the launcher ZIP, standalone mod component ZIP, model manifest, both ONNX files and checksums. The launcher fetches the selected model from the GitHub release tagged `v1.0.0-rc.3`. The asset names and tag must match the generated URLs. The script performs no uploads.
 
-**Keep `artifacts/release/v1.0.0-rc.3/private/` local.** Its owner ZIP embeds the models and the three game-derived catalog files. Both editions require Windows x64, WebView2 Runtime, Steam and the compatible game. The RC is marked as a preview. Before labelling a build stable, verify installation, a recommendation, manual takeover and backup restoration in the game on Windows.
+**Keep `artifacts/release/v1.0.0-rc.3/private/` local.** Its owner ZIP embeds the models and the three game-derived catalog files.
+
+Both editions target Windows x64 with Steam and the compatible game. Self-contained publishing includes .NET. The launcher still needs WebView2 Runtime, and [ONNX Runtime for Windows](https://onnxruntime.ai/docs/install/) needs the [Microsoft Visual C++ v14 Redistributable for x64](https://aka.ms/vc14/vc_redist.x64.exe). Neither ZIP includes these installers. Keep the [offline setup instructions](../docs/guide.md#download-once-infer-offline) with the release and leave individual Visual C++ DLLs out of the package.
+
+The RC is marked as a preview. Before labelling a build stable, verify installation, a recommendation, manual takeover and backup restoration in the game on Windows.

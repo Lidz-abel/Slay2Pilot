@@ -6,9 +6,11 @@
 
 遇到难选的奖励时，先看看模型的前三个选择。想自己打下一场，就让建议留在屏幕上。想交给助手，可以只授权一步，也可以打开自动，随时按 **Esc** 接管。
 
-> **Windows x64 预览版 RC3**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[已在 Windows 测试机验证启动器、两种模型下载和损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037)。完整游戏对局仍待验收。请先完成或保存当前游戏。
+> **Windows x64 预览版 RC3**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。[已在 Windows 测试机验证启动器、两种模型下载和损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037)。完整游戏对局仍待验收。请先完成或保存当前游戏。
 
 ## 三步启程
+
+启动器界面需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，两种模型的本地推理都需要 [Microsoft Visual C++ v14 运行库（x64）](https://aka.ms/vc14/vc_redist.x64.exe)。许多电脑已装好这两项，能正常启动和推理就无需重装。
 
 1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/Slay2Pilot-v1.0.0-rc.3-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
 2. 双击 **Slay2Pilot.exe**。选 FP32 或 INT8，点击「下载并启动」。若已装好模型，按钮显示「启动游戏」。如果没找到游戏，选中包含 SlayTheSpire2.exe 的目录。
@@ -28,7 +30,7 @@
 两者都来自自训的 v9799 EMA。INT8 压缩查找表，其余部分保留浮点计算。两者在 618 个开发画面里有 616 次首选一致。速度随硬件而变。
 
 - **手动安装**　打开「模型」，在对应一行选「导入」并指定下载的 ONNX 文件。也可用原文件名放进解压目录下的 models 文件夹。
-- **离线准备**　从[固定版本的词表链接](mod/README.md#build-from-source)取得 vocab.txt、aliases.txt 和 no_downside_relics.txt，保留原始字节，放在解压目录的 mod\StsLabMod 下。游戏仍由 Steam 启动。
+- **离线准备**　先备好上述运行库（WebView2 选「Evergreen Standalone Installer」的 x64 版）和一个模型。从[固定版本的词表链接](mod/README.md#build-from-source)取得 vocab.txt、aliases.txt 和 no_downside_relics.txt，保留原始字节，放在解压目录的 mod\StsLabMod 下。游戏仍由 Steam 启动。
 - **切换精度**　保存并退出游戏，等待服务停止或点击「停止服务」，重新选择模型后启动。
 
 ## 游戏内怎么用
@@ -52,6 +54,7 @@
 
 - **提示版本不符**　核对游戏目录的 release_info.json。版本、构建号和程序集均需匹配。校验失败时会停止安装。请勿覆盖 Steam 的游戏文件。
 - **找不到 WebView2**　安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 后重新打开启动器。
+- **无法加载 onnxruntime.dll，或提示缺少 MSVCP140、VCRUNTIME140 系列 DLL**　确认已完整解压，目录中有 `runtime/onnxruntime.dll`。关闭启动器，双击微软的 [vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe)，选择「安装」或「修复」。如系统提示重启，重启后再试。请勿单独下载或替换 DLL。
 - **下载失败**　改用上面的手动导入方式。若显示「校验失败」，在模型页选择「重新下载」或导入原始文件。词表缓存缺失时，启动器会先从已安装并识别的 Mod 恢复匹配文件。启动器「设置 → 打开目录」可查看本地缓存。
 - **服务就绪但助手没有连接**　游戏运行 30 秒后仍未连接时，启动器会提示检查 Mod 开关。先尝试重连，仍未连接时保存并退出游戏，再用启动器打开。首次启用 Mod 触发游戏重启时，服务会等待最多约 45 秒。
 - **助手停在某个选择**　先暂停，手动完成这一屏再恢复自动。记录游戏版本、精度、楼层和当时的动作。分享截图前遮挡账号与私人信息。
