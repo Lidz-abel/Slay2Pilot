@@ -1,13 +1,74 @@
+<p align="center">
+  <img src="assets/branding/banner.png" width="100%" alt="Slay2Pilot — Real-time advice. Autoplay on demand.">
+</p>
+
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.1">Downloads</a> · <a href="paper/report.pdf">Paper</a> · <a href="evaluation/README.md">Results</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/dashboard.html">Offline dashboard</a></p>
+
 # Slay2Pilot
 
-**Real-Time Decision Support and On-Demand Autoplay in Slay the Spire 2**
+**An Ironclad copilot for Slay the Spire 2.** Compare the opening rewards, let the policy play one card, or hand over the next few floors. Press **Esc** when you want the controls back.
 
-Slay2Pilot is an Ironclad assistant that recommends a legal move, shows the
-policy's alternatives and lets the player choose when to hand over control.
-The project combines a reinforcement learning policy, a game mod and a Windows
-launcher.
+The same reinforcement learning policy ranks legal choices in combat, shops, events and the map. It runs on your CPU and keeps run reports on your PC. Advice is the default. Autoplay is opt-in.
 
-This repository is being prepared for the local CPU edition. The intended
-model formats are FP32 and INT8. The game requires a separate installation.
+> **Windows preview · v1.0.0-rc.1**<br>
+> Requires Steam, a licensed copy of **v0.115.0 (5b7e59a8)**, Windows x64 and Microsoft Edge WebView2 Runtime. Single-player Ironclad only. The interface is in Chinese. Live end-to-end Windows acceptance is pending.
 
-Slay2Pilot is an independent project and is unaffiliated with Mega Crit.
+## Start a run
+
+1. **[Download the Windows app](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/Slay2Pilot-v1.0.0-rc.1-win-x64.zip)** (111 MiB). Extract the entire ZIP into a new folder. Close the game and sign in to Steam. The Mod is included.
+2. Open **Slay2Pilot.exe**, select FP32 or INT8, then click **下载并启动** (download and start) or **启动游戏** (start game). If asked, select the folder containing SlayTheSpire2.exe.
+3. Enable the Mod when prompted, restart the game if requested and leave the launcher open. Start a solo Ironclad run. Check for **助手已连接** before trying one step.
+
+The app ships with its .NET runtime. The first launch downloads missing model and catalog files. Once the files are present, inference works offline with no Python installation, CUDA, terminal or remote service. This is an unsigned preview. [Check the SHA-256 digests](release/v1.0.0-rc.1/SHA256SUMS) and [read the setup and recovery guide](docs/guide.md).
+
+![The Chinese launcher rendered in Chromium with a test host state](assets/screenshots/launcher.png)
+
+## Stay in control
+
+| Control | What it does |
+| --- | --- |
+| **Advice** | Compare the top three options. A gold pointer marks the recommended control where available. A second marker identifies the target. |
+| **单步执行** · Step | Execute one recommendation. You can also browse the full list and choose another move. |
+| **自动** · Autoplay | Continue while the game state matches. Pause with Esc or manual input. F8 only toggles panel visibility. |
+| **战报** · Report | Review kills, gold, HP, time, automatic actions and interventions. Partial runs are flagged. |
+
+A displayed percentage is the policy's probability of that action among the current choices. For example, **62.6%** in the [opening-relic case](paper/report.pdf) describes the preference for Fishing Rod. It does not estimate the chance of winning.
+
+<p align="center"><img src="assets/screenshots/panel.png" width="760" alt="Advice and run report panels rendered in Godot with sample values"><br><em>Compiled Godot panels with test data. The launcher above uses a test host state.</em></p>
+
+## Pick one model
+
+Both downloads come from **v9799 EMA**, trained from random initialization. Select a file in **模型 → 导入** for manual installation.
+
+| Download | Size | When to choose it |
+| --- | ---: | --- |
+| [FP32](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | Default. Keeps full precision. |
+| [INT8](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/slay2pilot-v9799-int8.onnx) | 38.0 MiB | Quantized lookup tables with FP32 computation. A 45.4% smaller download. |
+
+The two exports chose the same move on **616 of 618** development frames. On Linux, the native service peaked at 295 MiB with FP32 and 234 MiB with INT8 during replay. INT8 did not consistently run faster. [Export and validation](inference/README.md) · [Manifest](release/v1.0.0-rc.1/manifest.json) · [Mod component](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/Slay2Pilot-v1.0.0-rc.1-mod.zip)
+
+## What won more runs?
+
+On **2,048 held-out Ironclad A10 seeds** in the v0.114.0 simulator, adding search only at Act 3 bosses changed 233 outcomes. It gained 177 wins and lost 56, for a net **121 additional wins**. The paired improvement was **+5.91 percentage points** (95% interval +3.69 to +8.10).
+
+| Experiment | Wins | Win rate | Wilson 95% interval |
+| --- | ---: | ---: | ---: |
+| v0.114.0 · CPU direct policy | 1,256 / 2,048 | 61.33% | 59.20–63.41% |
+| v0.114.0 · selective boss search | 1,377 / 2,048 | 67.24% | 65.17–69.24% |
+| v0.115.0 · FP32 development | 78 / 128 | 60.94% | 52.28–68.95% |
+| v0.115.0 · INT8 development | 82 / 128 | 64.06% | 55.45–71.85% |
+
+The Windows launcher uses the direct policy. The last two rows use a separate set of fresh, paired simulator seeds to test the exports. The four-win difference is inconclusive. None of these rows measures Windows gameplay or improvement in human play.
+
+[![Training and evaluation dashboard](evaluation/figures/dashboard.png)](evaluation/README.md)
+
+## Explore the project
+
+| Question | Start here |
+| --- | --- |
+| How does a choice reach the game? | [Architecture](docs/architecture.md) · [Launcher](app/host) · [Engine](engine) · [Mod](mod) |
+| How was the model trained and selected? | [Configuration](configs/final.json) · [Training, loss and entropy curves](evaluation/README.md) · [Paper](paper/report.pdf) |
+| Which checks have passed? | [Evidence and limitations](docs/verification.md) · [Replay harness](tests/mod_replay) |
+| How do I build the app? | [Packaging instructions](tools/PACKAGING.md) · [Model tools](inference) |
+
+Slay2Pilot is an independent fan project, unaffiliated with Mega Crit. It builds on [AlphaDefect-Public](https://github.com/hmty-CHEN/AlphaDefect-Public) and the wider Slay the Spire 2 simulation community. See [credits and distribution boundaries](NOTICE.md) and [license](LICENSE).
