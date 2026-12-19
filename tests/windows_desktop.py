@@ -87,6 +87,31 @@ def test(app):
                 assert not list(model.parent.glob("*.part"))
                 if page.locator("aside").is_visible():
                     page.locator("#dismiss").click()
+            phase = "same-length damage and INT8 recovery"
+            # The cache was absent before this job. Only edit the copy downloaded
+            # by this disposable hosted account. Keep the published file untouched.
+            assert precision == "int8" and model.parent == settings.parent / "models"
+            before = model.stat()
+            with model.open("r+b") as stream:
+                offset = before.st_size // 2
+                stream.seek(offset)
+                changed = stream.read(1)[0] ^ 1
+                stream.seek(offset)
+                stream.write(bytes([changed]))
+            os.utime(model, (before.st_atime, before.st_mtime + 2))
+            assert model.stat().st_size == before.st_size
+            expect(page.locator("#model-state")).to_contain_text("INT8 校验失败")
+            bad = page.locator("#model-list .invalid")
+            expect(bad).to_have_count(1)
+            repair = bad.locator("[data-action=download][data-model=int8]")
+            expect(repair).to_have_text("重新下载")
+            repair.click()
+            expect(page.locator("#model-state")).to_have_text("INT8 已就绪", timeout=120000)
+            expect(bad).to_have_count(0)
+            assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
+            assert not list(model.parent.glob("*.part"))
+            if page.locator("aside").is_visible():
+                page.locator("#dismiss").click()
             phase = "reports and settings"
             page.locator("nav [data-page=history]").click()
             expect(page.locator("#empty")).to_be_visible()
@@ -101,7 +126,7 @@ def test(app):
             page.locator(".picker [data-model=fp32]").click()
             expect(page.locator("#model-state")).to_contain_text("FP32")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "fp32"
-            print("Verified WebView2, app state, two verified model downloads, persisted switches, model list, history and settings.")
+            print("Verified WebView2, app state, two verified model downloads, same-size corruption and repair, persisted switches, model list, history and settings.")
             phase = "native close"
             page.evaluate("setTimeout(() => window.chrome.webview.postMessage({action:'close'}), 100)")
             assert worker.wait(timeout=20) == 0

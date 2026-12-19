@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $tag = "v1.0.0-rc.1"
+          $tag = "v1.0.0-rc.2"
           $file = "Slay2Pilot-$tag-win-x64.zip"
           gh release download $tag --pattern $file
           if ($LASTEXITCODE) { throw "Release download failed" }
