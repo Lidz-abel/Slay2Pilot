@@ -35,9 +35,21 @@ def main():
                if not request.url.startswith(("file:", "blob:")) else None)
         tab.goto(PAGE)
         find = tab.locator
-        statuses = find(".status")
-        assert statuses.count() == 11 and find("#save").is_disabled()
-        assert find("#preview").text_content().count("| Unobserved |") == 11
+        def mark(scene, value, reason=None):
+            tab.get_by_label(scene + "结果", exact=True).select_option(value)
+            if reason:
+                tab.get_by_label(scene + "原因", exact=True).select_option(reason)
+
+        def unobserved():
+            return find("#preview").text_content().count("| Unobserved |")
+
+        count = find(".status").count()
+        assert count == 20 and find("#save").is_disabled()
+        assert unobserved() == count
+        for build in ["v1.0.0-rc.1", "v1.0.0-rc.2", "v1.0.0-rc.3", "Other build"]:
+            find("#build").select_option(build)
+            expect(find("#preview")).to_contain_text("Launcher (operator selection) — " + build)
+        assert find("#save").is_disabled()
         find("#history").set_input_files(history('{"time":"private-details","kind":"capture_error"}'))
         assert find("#runs").is_hidden() and find("#save").is_disabled()
         alternate = dict(SAMPLE, ModelPrecision="int8", Partial=True, Practice=False, AutoActions=0,
@@ -55,17 +67,31 @@ def main():
         assert find("#partial").is_hidden()
         find("#videoFile").set_input_files(recording.path())
         expect(find("#videoTools")).to_be_visible()
+        find("#build").select_option("v1.0.0-rc.3")
+        mark("开局推荐", "pass")
+        mark("开局选择", "pass")
+        mark("开局推进", "assisted", "timeout")
+        mark("开启自动", "pass")
+        mark("暂停接管", "fail", "pause")
+        mark("空手离店", "pass")
+        mark("药水选牌", "pass")
+        mark("结算战报", "pass")
+        mark("历史战报", "fail", "report")
+        mark("离线切换", "pass")
+        mark("恢复备份", "pass")
         find("#video").evaluate("v => v.currentTime=1.1")
-        find("#build").select_option("v1.0.0-rc.2")
-        statuses.nth(7).select_option("pass")
-        statuses.nth(8).select_option("assisted")
-        find(".reason").nth(8).select_option("timeout")
-        assert "00:00:01" in find(".seek").nth(7).inner_text()
+        mark("购买后离店", "assisted", "duplicate")
+        mark("建筑师对话", "pass")
+        mark("结局推进", "assisted", "timeout")
+        dialogue = tab.locator("article").filter(
+            has=tab.get_by_role("heading", name="建筑师对话", exact=True))
+        timestamp = dialogue.get_by_role("button", name="00:00:01")
+        expect(timestamp).to_be_visible()
         find("#back").click()
-        find(".seek").nth(7).click()
+        timestamp.click()
         assert find("#video").evaluate("v => v.currentTime") == 1
-        statuses.nth(4).select_option("fail")
-        assert find("#preview").text_content().count("| Unobserved |") == 8
+        mark("战后前进", "fail")
+        assert unobserved() == count - 15
         tab.once("dialog", lambda dialog: dialog.dismiss())
         find("#runs").select_option("0")
         assert find("#runs").input_value() == "1"
@@ -75,14 +101,32 @@ def main():
         with tab.expect_download() as download:
             find("#save").click()
         report = download.value.path().read_text()
-        assert all(marker in report for marker in ["| Architect dialogue choice | Passed | 00:00:01 |",
-                   "| Final Proceed after the Architect | Manual intervention | 00:00:01 | No state change |",
-                   "| Post-combat rewards and continuation | Failed |", "Health — 51 / 107", "Model — FP32"])
-        assert "Launcher (operator selection) — v1.0.0-rc.2" in report
+        for marker in [
+            "| Opening rankings, probabilities and marker | Passed |",
+            "| Opening reward selection | Passed |",
+            "| Proceed after the opening reward | Manual intervention |",
+            "| Explicitly enabled autoplay | Passed |",
+            "| Pause with Esc and take control | Failed | 00:00:00 | Pause failed |",
+            "| Resume only after explicit authorization | Unobserved | — | — |",
+            "| Post-combat rewards and continuation | Failed |",
+            "| Leave the shop without buying | Passed | 00:00:00 | — |",
+            "| Leave after purchase without reopening the shop | Manual intervention | 00:00:01 | Repeated action |",
+            "| Select a card after using a potion | Passed |",
+            "| Skip an optional potion card choice | Unobserved | — | — |",
+            "| Architect dialogue choice | Passed | 00:00:01 |",
+            "| Final Proceed after the Architect | Manual intervention | 00:00:01 | No state change |",
+            "| End report matches the game | Passed |",
+            "| Run history after reopening the launcher | Failed | 00:00:00 | Report mismatch |",
+            "| Switch to the other cached model offline | Passed |",
+            "| Restore a previous Mod installation | Passed |",
+            "| Remove the Mod and verify its backup | Unobserved | — | — |",
+            "Health — 51 / 107", "Model — FP32", "Launcher (operator selection) — v1.0.0-rc.3"
+        ]:
+            assert marker in report, marker
         assert not any(marker in report for marker in ["private", "CompletedUtc", "2026-", "INT8", str(recording.path())])
         tab.once("dialog", lambda dialog: dialog.accept())
         find("#runs").select_option("0")
-        assert find("#preview").text_content().count("| Unobserved |") == 11
+        assert unobserved() == count
         assert "Health — 51 / 107" in find("#preview").text_content()
         assert find("#build").input_value() == ""
         for width in [1440, 1024, 960, 720, 375]:
@@ -90,7 +134,7 @@ def main():
             assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         assert not errors and not requests, (errors, requests)
         browser.close()
-        print("Reviewed 11 scenarios at five widths. Video markers, privacy filtering, switching runs and export passed.")
+        print(f"Reviewed {count} scenarios at five widths. Video markers, privacy filtering, switching runs and export passed.")
 
 
 if __name__ == "__main__":

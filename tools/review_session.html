@@ -98,10 +98,11 @@ input[type=checkbox]{accent-color:var(--gold)}
 <section>
   <div class="num">02　/　OBSERVATIONS</div>
   <h2>逐项标注</h2>
-  <p>按实际画面选择结果。改变结果时暂停并记下当前播放位置。没遇到的场景保留「未观察」。</p>
+  <p>每项独立记录。选择结果会暂停录屏并标记时间。没遇到的场景保留「未观察」，例如只买过东西就不标注空手离店。</p>
   <label>启动器版本　<select id="build">
     <option value="">未核对</option><option value="v1.0.0-rc.1">RC1</option>
-    <option value="v1.0.0-rc.2">RC2</option><option value="Other build">其他版本</option>
+    <option value="v1.0.0-rc.2">RC2</option><option value="v1.0.0-rc.3">RC3</option>
+    <option value="Other build">其他版本</option>
   </select></label>
   <div id="items"></div>
 </section>
@@ -117,16 +118,25 @@ const $ = id => document.getElementById(id);
 const player = $('video');
 const scenes = [
  ['启动与连接','能看到游戏内助手，默认只给建议。','Startup and advice-only connection'],
- ['开局奖励','推荐指向正确选项，选完能继续。','Opening reward and Proceed'],
+ ['开局推荐','核对选项排序、策略概率和金色标记的位置。','Opening rankings, probabilities and marker'],
+ ['开局选择','授权单步后选中推荐的开局奖励。','Opening reward selection'],
+ ['开局推进','选完奖励后能点击「继续」进入下一屏。','Proceed after the opening reward'],
  ['战斗单步','按一次只执行一个动作，卡牌和目标正确。','One legal move on the intended target'],
- ['自动与接管','手动开启自动，按 Esc 后暂停，等待再次授权。','Explicit autoplay, pause and manual takeover'],
+ ['开启自动','主动开启自动后，助手连续执行推荐动作。','Explicitly enabled autoplay'],
+ ['暂停接管','按 Esc 后停止自动操作，玩家可以手动操作。','Pause with Esc and take control'],
+ ['恢复自动','玩家操作后仍保持暂停，只有再次授权才恢复。','Resume only after explicit authorization'],
  ['战后前进','领取或跳过奖励后进入下一屏。','Post-combat rewards and continuation'],
- ['商店退出','购买后能离开，前进时不重新打开商品。','Leave after purchase without reopening the shop'],
- ['药水选牌','能选中合法卡牌或在允许时跳过。','Potion selection or optional skip'],
+ ['空手离店','未购买商品时能离开商店并前进。','Leave the shop without buying'],
+ ['购买后离店','购买后能离开，前进时不重新打开商品。','Leave after purchase without reopening the shop'],
+ ['药水选牌','使用药水后选中指定的合法卡牌。','Select a card after using a potion'],
+ ['药水跳过','仅在允许跳过且执行了跳过时检查是否继续。','Skip an optional potion card choice'],
  ['建筑师对话','抵达后能选择「威胁」。','Architect dialogue choice'],
  ['结局推进','完成对话后能点击「继续」进入结算。','Final Proceed after the Architect'],
- ['结算与历史','核对击杀、金币、用时、生命，重开启动器仍能看到。','End report and saved history'],
- ['切换与恢复','退出游戏后切换模型，检查离线启动和备份恢复。','Offline model switch and Mod recovery']
+ ['结算战报','与游戏核对击杀数、金币、用时和剩余生命。','End report matches the game'],
+ ['历史战报','重新打开启动器后仍能看到同一局的战报。','Run history after reopening the launcher'],
+ ['离线切换','退出游戏并停止服务后，切换到另一个已缓存模型并离线启动推理。','Switch to the other cached model offline'],
+ ['恢复备份','在游戏关闭且服务停止时，恢复原有的 Mod 备份。','Restore a previous Mod installation'],
+ ['移除助手','在游戏关闭且服务停止时，移除助手并核对备份。','Remove the Mod and verify its backup']
 ];
 const outcomes = {unseen:['未观察','Unobserved'],pass:['通过','Passed'],assisted:['人工推进','Manual intervention'],fail:['失败','Failed']};
 const reasons = {unspecified:['未分类','Unclassified'],capture:['读取失败','Capture failed'],target:['目标不符','Wrong target'],timeout:['操作后未推进','No state change'],duplicate:['重复执行','Repeated action'],pause:['无法暂停','Pause failed'],service:['未连接','Disconnected'],report:['记录不符','Report mismatch'],other:['其他','Other']};
