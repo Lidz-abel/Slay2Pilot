@@ -1,0 +1,19 @@
+{
+  "passed": 12,
+  "mod_sha256": "1db7ffb37a88e17325c8f9703752e5ebdba8e5cc5232e32b009f43b2fd24407a",
+  "checks": [
+    "Panels fit side by side",
+    "Action and report panels fit in a 600p viewport",
+    "Last report opens independently of a running game",
+    "Title has a dedicated drag surface",
+    "Press on title begins dragging",
+    "Drag moves once in viewport units",
+    "Dragging does not consume a choice",
+    "Panel position survives reload",
+    "Dragging cannot strand the panel outside the viewport",
+    "Collapse keeps advice intact",
+    "Reopening clamps expanded panel",
+    "Optional selection has a distinct Skip label"
+  ],
+  "scope": "Godot 4.5.1 under Linux Xvfb. Real compiled panel. Sample text and values, not live gameplay."
+}
