@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slay2Pilot · 实机复盘</title>
+<style>
+:root{color-scheme:dark;--ink:#08171b;--panel:#10252a;--gold:#f7ca7f;--white:#f8efda;--text:#d4dfdc;--muted:#a7bdb9;--line:#365054;--green:#96dfb7;--red:#ff9b8b;font:15px/1.6 "Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;color:var(--text);background:var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:1560px;padding:0 clamp(16px,4vw,66px) 36px}
+header,footer,.spread,.line,.buttons,.facts{display:flex;align-items:center;gap:12px}
+header,footer,.spread{justify-content:space-between}
+header{padding:22px 0 18px;border-bottom:1px solid #96785188;margin-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:"Noto Serif CJK SC",SimSun,serif;color:var(--white)}
+h1{font:bold 29px Georgia,serif;letter-spacing:-.06em}
+h1 span,.num{color:var(--gold)}
+h1 small{font:500 16px "Microsoft YaHei UI",sans-serif;letter-spacing:.15em;vertical-align:middle;margin-left:16px}
+h2{font-size:23px;letter-spacing:.06em}
+p,.small{font-size:.92rem;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(340px,1.08fr) minmax(450px,1fr);gap:clamp(20px,3.8vw,58px);align-items:start}
+aside{position:sticky;top:16px}
+.num{font:600 13px/1.6 Georgia,serif;letter-spacing:.22em}
+.frame{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#193539,#071114);border:1px solid #b8925966;aspect-ratio:16/9;margin:16px 0;border-radius:5px;overflow:hidden}
+video{width:100%;height:100%;max-height:55vh;background:#03090b;object-fit:contain}
+#empty{text-align:center;padding:20px}
+#empty svg{width:64px;height:64px;display:block;margin:0 auto 16px;stroke:var(--gold);fill:none;stroke-width:1.15}
+button,select,input::file-selector-button{font:inherit;color:var(--white);background:#142b2f;border:1px solid #607474;border-radius:4px;padding:.42em .78em;cursor:pointer;min-width:0}
+input::file-selector-button{margin-right:.8em}
+button:enabled:hover,select:hover,input::file-selector-button:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.46;cursor:default}
+#save{background:#8f3026;border-color:#d7a464;color:#fff5dc;font-weight:bold;padding:.62em 1.15em}
+#save:enabled:hover{background:#ab4434}
+#empty button{background:#192f30;color:var(--gold);border-color:#a07c4b;margin-bottom:.6em}
+.actions{flex-wrap:wrap;margin-bottom:20px}
+.line{gap:8px;flex-wrap:wrap}
+.history{border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.history p,section>p{margin:.5em 0}
+#runs{width:100%;margin:10px 0 0}
+#msg,#video-msg{margin:.65em 0;overflow-wrap:anywhere;color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-bottom:12px;border:1px solid var(--line)}
+.facts div{padding:.58em .74em;background:#0e2227}
+.facts b{display:block;color:var(--white);font-size:1.14rem;font-weight:500;font-variant-numeric:tabular-nums}
+.facts span{display:block;font-size:.86rem;color:var(--muted)}
+code{color:#ecd6a7;font: .92em Consolas,monospace}
+#items{margin-top:18px}
+article{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:9px 16px;align-items:center}
+article h3{font-size:1.05em}
+article p{font-size:.87rem}
+article select{font-size:.94em}
+article[data-status=pass] select.status{color:var(--green);border-color:#70b48a99}
+article[data-status=assisted] select.status{color:var(--gold);border-color:#be8d42}
+article[data-status=fail] select.status{color:var(--red);border-color:#b45f55}
+.details{grid-column:1/-1;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.details button,.details select{font-size:.87rem;padding:.33em .62em}
+.details .seek{color:var(--gold);font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #96785188;padding-top:20px;margin-top:20px;flex-wrap:wrap}
+#summary{color:var(--gold);font-size:1rem}
+details{margin:1rem 0}
+summary{cursor:pointer;color:var(--gold)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.65 Consolas,monospace;background:#0d2227;padding:16px}
+label{font-size:.95rem}
+input[type=checkbox]{accent-color:var(--gold)}
+@media(max-width:980px){main{grid-template-columns:1fr}aside{position:static}header{flex-wrap:wrap}video{max-height:60vh}.frame{max-height:60vh}footer{align-items:start}.facts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){article{grid-template-columns:1fr}article select{justify-self:start}.buttons{flex-wrap:wrap}h1 small{font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>Slay<span>2</span>Pilot<small>实机复盘</small></h1><div class="small">本机处理　◆　不上传文件　◆　关闭页面后清空</div></header>
+<main>
+<aside>
+  <div class="num">01　/　RECORDING</div>
+  <h2>回看一局游戏</h2>
+  <div class="frame">
+    <div id="empty">
+      <svg aria-hidden="true" viewBox="0 0 60 60"><path d="M30 3 52 13 49 42 30 57 11 42 8 13Z M30 8 47 16 45 39 30 51 15 39 13 16Z M25 20 39 29 25 38Z"/></svg>
+      <button id="pickVideo">选择本地录屏</button><p>支持浏览器可播放的 MP4 或 WebM，也可直接记录观察结果。</p>
+    </div>
+    <video id="video" controls preload="metadata" playsinline hidden></video>
+  </div>
+  <input hidden type="file" id="videoFile" accept="video/mp4,video/webm,.mp4,.webm">
+  <div class="spread actions" id="videoTools" hidden><div class="line"><button id="back">−5 秒</button><button id="forward">+5 秒</button><button id="speed">1×</button></div><button id="replace">更换录屏</button></div>
+  <p id="video-msg" role="status" hidden></p>
+  <div class="history">
+    <div class="spread"><h2>关联战报</h2><button id="pickHistory">读取战报</button></div>
+    <p>可选。启动器「设置 → 打开目录」中选择 <code>history.jsonl</code>。请按结束时间核对对局。</p>
+    <input hidden type="file" id="history" accept=".jsonl,.json">
+    <select hidden id="runs" aria-label="选择战报"></select>
+    <p id="msg" role="status"></p>
+    <div class="facts" id="stats" hidden></div>
+    <p id="partial" hidden>本局中途接入，累计数据可能偏低。</p>
+    <p id="limits" hidden>战报中的接管计数仅覆盖自动操作期间检测到的输入。它无法单独证明每个界面如何通过。</p>
+  </div>
+</aside>
+<section>
+  <div class="num">02　/　OBSERVATIONS</div>
+  <h2>逐项标注</h2>
+  <p>每项独立记录。选择结果会暂停录屏并标记时间。没遇到的场景保留「未观察」，例如只买过东西就不标注空手离店。</p>
+  <label>启动器版本　<select id="build">
+    <option value="">未核对</option><option value="v1.0.0-rc.1">RC1</option>
+    <option value="v1.0.0-rc.2">RC2</option><option value="v1.0.0-rc.3">RC3</option>
+    <option value="Other build">其他版本</option>
+  </select></label>
+  <div id="items"></div>
+</section>
+</main>
+<footer>
+ <div><p id="summary" aria-live="polite"></p><p>只导出英文观察记录、相对时间和所选战报的统计。录屏和原始日志留在本机。</p></div>
+ <div class="buttons"><button id="clear">清空标注</button><button id="save" disabled>导出英文记录</button></div>
+</footer>
+<details><summary>预览导出内容</summary><pre id="preview"></pre></details>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const player = $('video');
+const scenes = [
+ ['启动与连接','能看到游戏内助手，默认只给建议。','Startup and advice-only connection'],
+ ['开局推荐','核对选项排序、策略概率和金色标记的位置。','Opening rankings, probabilities and marker'],
+ ['开局选择','授权单步后选中推荐的开局奖励。','Opening reward selection'],
+ ['开局推进','选完奖励后能点击「继续」进入下一屏。','Proceed after the opening reward'],
+ ['战斗单步','按一次只执行一个动作，卡牌和目标正确。','One legal move on the intended target'],
+ ['开启自动','主动开启自动后，助手连续执行推荐动作。','Explicitly enabled autoplay'],
+ ['暂停接管','按 Esc 后停止自动操作，玩家可以手动操作。','Pause with Esc and take control'],
+ ['恢复自动','玩家操作后仍保持暂停，只有再次授权才恢复。','Resume only after explicit authorization'],
+ ['战后前进','领取或跳过奖励后进入下一屏。','Post-combat rewards and continuation'],
+ ['空手离店','未购买商品时能离开商店并前进。','Leave the shop without buying'],
+ ['购买后离店','购买后能离开，前进时不重新打开商品。','Leave after purchase without reopening the shop'],
+ ['药水选牌','使用药水后选中指定的合法卡牌。','Select a card after using a potion'],
+ ['药水跳过','仅在允许跳过且执行了跳过时检查是否继续。','Skip an optional potion card choice'],
+ ['建筑师对话','抵达后能选择「威胁」。','Architect dialogue choice'],
+ ['结局推进','完成对话后能点击「继续」进入结算。','Final Proceed after the Architect'],
+ ['结算战报','与游戏核对击杀数、金币、用时和剩余生命。','End report matches the game'],
+ ['历史战报','重新打开启动器后仍能看到同一局的战报。','Run history after reopening the launcher'],
+ ['离线切换','退出游戏并停止服务后，切换到另一个已缓存模型并离线启动推理。','Switch to the other cached model offline'],
+ ['恢复备份','在游戏关闭且服务停止时，恢复原有的 Mod 备份。','Restore a previous Mod installation'],
+ ['移除助手','在游戏关闭且服务停止时，移除助手并核对备份。','Remove the Mod and verify its backup']
+];
+const outcomes = {unseen:['未观察','Unobserved'],pass:['通过','Passed'],assisted:['人工推进','Manual intervention'],fail:['失败','Failed']};
+const reasons = {unspecified:['未分类','Unclassified'],capture:['读取失败','Capture failed'],target:['目标不符','Wrong target'],timeout:['操作后未推进','No state change'],duplicate:['重复执行','Repeated action'],pause:['无法暂停','Pause failed'],service:['未连接','Disconnected'],report:['记录不符','Report mismatch'],other:['其他','Other']};
+let records = [], selected = null, objectUrl = '', ready = false, videoVersion = 0, historyVersion = 0;
+const rows = [];
+function el(tag, text, cls) {
+  const n=document.createElement(tag);
+  if (text !== undefined) n.textContent=text;
+  if (cls) n.className=cls;
+  return n;
+}
+function button(text, handler, cls) {
+  const b=el('button',text,cls);
+  b.onclick=handler;
+  return b;
+}
+function options(source, label, cls) {
+  const s=el('select',undefined,cls);
+  s.setAttribute('aria-label',label);
+  for (const [id, pair] of Object.entries(source)) s.add(new Option(pair[0],id));
+  return s;
+}
+function clock(value) {
+  const t=Math.floor(value);
+  return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function marked() { return rows.some(r=>r.status.value!=='unseen'); }
+function discard() {
+  return !marked() || confirm('更换已关联的对局或录屏会清空当前标注。要继续吗？');
+}
+function reset() {
+  for (const r of rows) {
+    r.status.value='unseen'; r.reason.value='unspecified'; r.at=null;
+  }
+  render();
+}
+function stamp(row) {
+  if (!ready) return;
+  player.pause();
+  row.at=Math.floor(player.currentTime);
+}
+for (const [title,description,en] of scenes) {
+  const node=el('article'), info=el('div'), detail=el('div',undefined,'details');
+  const status=options(outcomes,title+'结果','status'), reason=options(reasons,title+'原因','reason');
+  const row={node,detail,en,status,reason,at:null};
+  row.seek=button('',()=>{if(ready && row.at!==null) player.currentTime=row.at;},'seek');
+  row.set=button('标记当前时间',()=>{stamp(row);render();});
+  row.remove=button('清除时间',()=>{row.at=null;render();});
+  info.append(el('h3',title),el('p',description));
+  detail.append(reason,row.seek,row.set,row.remove);
+  node.append(info,status,detail);
+  $('items').append(node);
+  rows.push(row);
+  status.onchange=()=>{
+    if (status.value==='unseen') row.at=null; else stamp(row);
+    if (['unseen','pass'].includes(status.value)) reason.value='unspecified';
+    render();
+  };
+  reason.onchange=render;
+}
+function render() {
+  const counts={unseen:0,pass:0,assisted:0,fail:0};
+  const report=['# Slay2Pilot · Windows session review','',
+    'Launcher (operator selection) — '+($('build').value||'Unverified'),'',
+    'Operator observations for one session. No independent verification of the game build or the recording.',
+    'A manual intervention is recorded separately from a pass. Unobserved steps remain open.',''];
+  if (selected) {
+    report.push('## Selected local run summary','',
+      'The operator linked this history entry. Counts alone cannot verify specific interactions.',
+      selected.Partial ? 'Partial recording. Cumulative counters can be incomplete.' : 'No partial-run flag in the selected entry.','');
+    for(const [,name,value] of fields(selected)) report.push('- '+name+' — '+value);
+    report.push('');
+  } else report.push('No run summary linked.','');
+  report.push('## Operator observations','','| Check | Outcome | Video position | Issue |','| --- | --- | --- | --- |');
+  for(const r of rows) {
+    const state=r.status.value, issue=['fail','assisted'].includes(state);
+    counts[state]++;
+    r.node.dataset.status=state;
+    r.detail.hidden=state==='unseen'||(!ready&&!issue);
+    r.reason.hidden=!issue;
+    r.seek.hidden=r.remove.hidden=!ready||r.at===null;
+    r.seek.textContent=r.at===null?'':clock(r.at);
+    r.set.hidden=!ready;
+    report.push('| '+[r.en,outcomes[state][1],r.at===null?'—':clock(r.at),issue?reasons[r.reason.value][1]:'—'].join(' | ')+' |');
+  }
+  const keys=['pass','assisted','fail','unseen'];
+  $('summary').textContent=keys.map(k=>outcomes[k][0]+' '+counts[k]).join('　');
+  report.push('',keys.map(k=>outcomes[k][1]+' '+counts[k]).join(' · '),'');
+  $('preview').textContent=report.join('\n');
+  $('save').disabled=!marked()&&!selected;
+  $('clear').disabled=!marked();
+}
+$('build').onchange=render;
+function videoMessage(text) { $('video-msg').textContent=text; $('video-msg').hidden=!text; }
+function forgetVideo() {
+  ready=false;
+  player.hidden=$('videoTools').hidden=true; $('empty').hidden=false;
+  player.removeAttribute('src'); player.load();
+  if(objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl='';
+  render();
+}
+$('pickVideo').onclick=$('replace').onclick=()=>$('videoFile').click();
+$('videoFile').onchange=()=>{
+  const file=$('videoFile').files[0]; $('videoFile').value='';
+  if (!file || (objectUrl&&!discard())) return;
+  const id=++videoVersion;
+  if (objectUrl) { $('build').value=''; forgetVideo(); reset(); unlink(); }
+  objectUrl=URL.createObjectURL(file);
+  videoMessage('正在读取本地录屏…');
+  player.onloadedmetadata=()=>{
+    if (id!==videoVersion) return;
+    ready=true; player.hidden=$('videoTools').hidden=false; $('empty').hidden=true;
+    videoMessage('画面仅在本机播放。请确认对应同一局。'); render();
+  };
+  player.onerror=()=>{
+    if(id!==videoVersion) return;
+    ++videoVersion; forgetVideo();
+    videoMessage('录屏无法播放，请换用浏览器支持的视频格式。原文件未修改。');
+  };
+  player.src=objectUrl;
+};
+$('back').onclick=()=>{player.currentTime=Math.max(0,player.currentTime-5);};
+$('forward').onclick=()=>{player.currentTime=Math.min(player.duration,player.currentTime+5);};
+$('speed').onclick=()=>{
+  player.playbackRate=player.playbackRate===1?1.5:player.playbackRate===1.5?2:1;
+  $('speed').textContent=player.playbackRate+'×';
+};
+// Only the fields below can cross the local review boundary. Never export a
+// timestamp, endpoint, source filename, arbitrary log text or session ID.
+const flags=['Victory','Abandoned','Practice','Partial'];
+const counters=['Ascension','Floor','Seconds','Hp','MaxHp','Gold','GoldGained','MonsterKills','EliteKills','BossKills','Decisions','AutoActions','Interventions'];
+function parse(line) {
+  let raw;
+  try { raw=JSON.parse(line); } catch { return null; }
+  if(!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
+  const entry={};
+  for(const k of [...flags,...counters,'MeanInferenceMs','ModelPrecision','CompletedUtc'])
+    entry[k]=raw[k]??raw[k[0].toLowerCase()+k.slice(1)];
+  if (!flags.every(k=>typeof entry[k]==='boolean') ||
+      !counters.every(k=>Number.isSafeInteger(entry[k])&&entry[k]>=0) ||
+      !['fp32','int8'].includes(entry.ModelPrecision) || entry.Ascension>10 ||
+      entry.MaxHp<1 || entry.Hp>entry.MaxHp || entry.Victory&&entry.Abandoned ||
+      !Number.isFinite(entry.MeanInferenceMs) || entry.MeanInferenceMs<0 ||
+      typeof entry.CompletedUtc!=='string' || !Number.isFinite(Date.parse(entry.CompletedUtc))) return null;
+  return entry;
+}
+function fields(s) {
+  return [
+    ['模型','Model',s.ModelPrecision.toUpperCase()],
+    ['进阶','Ascension','A'+s.Ascension],['对局','Mode',s.Practice?'Practice':'Standard'],
+    ['结局','Outcome',s.Victory?'Victory':s.Abandoned?'Abandoned':'Defeat'],
+    ['楼层','Floor',s.Floor],['用时','Duration',clock(s.Seconds)],
+    ['击杀精英','Elite kills',s.EliteKills],['击杀小怪','Monster kills',s.MonsterKills],['击杀首领','Boss kills',s.BossKills],
+    ['剩余金币','Gold remaining',s.Gold],['累计获得金币','Gold gained',s.GoldGained],['生命','Health',s.Hp+' / '+s.MaxHp],
+    ['模型建议','Accepted model replies',s.Decisions],['自动操作','Automatic dispatches',s.AutoActions],
+    ['自动期间接管','Input interventions',s.Interventions],
+    ['平均推理耗时','Mean inference time',s.Decisions?s.MeanInferenceMs.toFixed(2)+' ms':'—']
+  ];
+}
+function unlink() {
+  selected=null; $('runs').value=''; $('stats').replaceChildren();
+  $('partial').hidden=$('limits').hidden=$('stats').hidden=true;
+  render();
+}
+$('pickHistory').onclick=()=>$('history').click();
+$('history').onchange=async()=>{
+  const file=$('history').files[0]; $('history').value='';
+  if(!file)return;
+  const generation=++historyVersion;
+  try {
+    if (file.size>16*1024*1024) throw new Error();
+    const text=await file.text();
+    if (generation!==historyVersion)return;
+    const entries=text.split(/\r?\n/).filter(line=>line.trim()).map(parse);
+    const valid=entries.filter(Boolean).reverse();
+    if(!valid.length) throw new Error();
+    if(selected&&!discard())return;
+    if(selected){ $('build').value=''; reset(); }
+    unlink(); records=valid;
+    $('runs').replaceChildren(new Option('请选择同一局的战报（可不关联）',''));
+    records.forEach((s,i)=>{
+      const date=new Date(s.CompletedUtc).toLocaleString('zh-CN',{hour12:false});
+      $('runs').add(new Option(date+' · '+s.ModelPrecision.toUpperCase()+' · A'+s.Ascension+' · '+s.Floor+' 层',String(i)));
+    });
+    $('runs').hidden=false;
+    $('msg').textContent='可选 '+valid.length+' 局。忽略 '+(entries.length-valid.length)+' 条格式不符的记录。';
+  } catch {
+    if(generation===historyVersion) $('msg').textContent='未能读取有效战报。请选择小于 16 MiB 的 Slay2Pilot 战报文件。现有记录保持不变。';
+  }
+};
+$('runs').onchange=()=>{
+  const next=records[$('runs').value]||null;
+  if(selected&&!discard()){ $('runs').value=String(records.indexOf(selected)); return; }
+  if(selected){ $('build').value=''; reset(); }
+  unlink();
+  if(!next)return;
+  selected=next;
+  $('runs').value=String(records.indexOf(next));
+  $('limits').hidden=$('stats').hidden=false; $('partial').hidden=!next.Partial;
+  for(const [title,,value] of fields(next)) {
+    const cell=el('div');
+    cell.append(el('span',title),el('b',value));
+    $('stats').append(cell);
+  }
+  render();
+};
+$('clear').onclick=()=>{if(confirm('清空全部场景标注和时间点？战报仍保留。'))reset();};
+$('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([$('preview').textContent],{type:'text/markdown;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url; a.download='Slay2Pilot-session.md'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script>
+</body>
+</html>
