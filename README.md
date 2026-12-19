@@ -2,7 +2,7 @@
   <img src="assets/branding/banner.png" width="100%" alt="Slay2Pilot — Real-time advice. Autoplay on demand.">
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.3">Downloads</a> · <a href="paper/report.pdf">Paper</a> · <a href="paper/README.md">Figures</a> · <a href="evaluation/README.md">Results</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/dashboard.html">Offline dashboard</a></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.4">Downloads</a> · <a href="paper/report.pdf">Paper</a> · <a href="paper/README.md">Figures</a> · <a href="evaluation/README.md">Results</a> · <a href="https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/dashboard.html">Offline dashboard</a></p>
 
 # Slay2Pilot
 
@@ -10,18 +10,20 @@
 
 The same reinforcement learning policy ranks legal choices in combat, shops, events and the map. It runs on your CPU and keeps run reports on your PC. Advice is the default. Autoplay is opt-in.
 
-> **Windows preview · v1.0.0-rc.3**<br>
-> Requires Windows x64, Steam and a licensed copy of **v0.115.0 (5b7e59a8)**. Single-player Ironclad only. The interface is in Chinese. [Windows launcher, model downloads and cache repair tested](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50469936037). A full live game remains unverified.
+> **Windows preview · v1.0.0-rc.4**<br>
+> Requires Windows x64, Steam and a licensed copy of **v0.115.0 (5b7e59a8)**. Single-player Ironclad only. The interface is in Chinese. [Windows launcher, both CPU models and cache repair tested](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50475227080). A full live game remains unverified.
 
 ## Start a run
 
 Many PCs already have both prerequisites. The launcher uses [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), and both models use the [Microsoft Visual C++ v14 Redistributable for x64](https://aka.ms/vc14/vc_redist.x64.exe). See [setup and recovery](docs/guide.md) if either is missing.
 
-1. **[Download the Windows app](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/Slay2Pilot-v1.0.0-rc.3-win-x64.zip)** (111 MiB). Extract the entire ZIP into a new folder. Close the game and sign in to Steam. The Mod is included.
+1. **[Download the Windows app](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/Slay2Pilot-v1.0.0-rc.4-win-x64.zip)** (111 MiB). Extract the entire ZIP into a new folder. Close the game and sign in to Steam. The Mod is included.
 2. Open **Slay2Pilot.exe**, select FP32 or INT8, then click **下载并启动** (download and start) or **启动游戏** (start game). If asked, select the folder containing SlayTheSpire2.exe.
 3. Enable the Mod when prompted, restart the game if requested and leave the launcher open. Start a solo Ironclad run. Check for **助手已连接** before trying one step.
 
-The app ships with its .NET runtime. The first launch downloads missing model and catalog files. Once the files are present, inference works offline with no Python installation, CUDA, terminal or remote service. This is an unsigned preview. [Check the SHA-256 digests](release/v1.0.0-rc.3/SHA256SUMS) and [read the setup and recovery guide](docs/guide.md).
+To check your CPU setup before playing, open **模型** and click [**本机自检**](docs/guide.md#check-a-model-before-playing) on either installed model. The check works offline and leaves your model selection unchanged.
+
+The app ships with its .NET runtime. The first launch downloads missing model and catalog files. Once the files are present, inference works offline with no Python installation, CUDA, terminal or remote service. This is an unsigned preview. [Check the SHA-256 digests](release/v1.0.0-rc.4/SHA256SUMS) and [read the setup and recovery guide](docs/guide.md).
 
 ![The released launcher in WebView2 on Windows Server 2022 before game selection](assets/screenshots/windows.png)
 
@@ -44,10 +46,10 @@ Both downloads come from **v9799 EMA**, trained from random initialization. Sele
 
 | Download | Size | When to choose it |
 | --- | ---: | --- |
-| [FP32](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | Default. Keeps full precision. |
-| [INT8](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/slay2pilot-v9799-int8.onnx) | 38.0 MiB | Quantized lookup tables with FP32 computation. A 45.4% smaller download. |
+| [FP32](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | Default. Keeps full precision. |
+| [INT8](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/slay2pilot-v9799-int8.onnx) | 38.0 MiB | Quantized lookup tables with FP32 computation. A 45.4% smaller download. |
 
-The two exports chose the same move on **616 of 618** development frames. On the [latest Linux replay](evaluation/engine-rc3-linux.json), the native service peaked at 284 MiB with FP32 and 236 MiB with INT8. INT8 did not consistently run faster. [Export and validation](inference/README.md) · [Manifest](release/v1.0.0-rc.3/manifest.json) · [Mod component](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/Slay2Pilot-v1.0.0-rc.3-mod.zip)
+The two exports chose the same move on **616 of 618** development frames. On the [latest Linux replay](evaluation/engine-rc3-linux.json), the native service peaked at 284 MiB with FP32 and 236 MiB with INT8. INT8 did not consistently run faster. [Export and validation](inference/README.md) · [Manifest](release/v1.0.0-rc.4/manifest.json) · [Mod component](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/Slay2Pilot-v1.0.0-rc.4-mod.zip)
 
 ## What won more runs?
 
@@ -71,7 +73,7 @@ The Windows launcher uses the direct policy. The last two rows use a separate se
 | How does a choice reach the game? | [Architecture](docs/architecture.md) · [Launcher](app/host) · [Engine](engine) · [Mod](mod) |
 | How was the model trained and selected? | [Configuration](configs/final.json) · [Training, loss and entropy curves](evaluation/README.md) · [Paper](paper/report.pdf) |
 | Can I compare the two exports offline? | [Build a browser viewer from your own observations](tools/policy_demo/README.md) · [618-frame check](evaluation/browser-replay.json) |
-| How do I review a recording? | [Download the offline review tool](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.3/review-session.html) · [Instructions](docs/verification.md#review-a-session-offline) |
+| How do I review a recording? | [Download the offline review tool](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.4/review-session.html) · [Instructions](docs/verification.md#review-a-session-offline) |
 | Which checks have passed? | [Evidence and limitations](docs/verification.md) · [Replay harness](tests/mod_replay) |
 | How do I build the app? | [Packaging instructions](tools/PACKAGING.md) · [Model tools](inference) |
 

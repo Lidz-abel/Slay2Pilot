@@ -40,7 +40,7 @@ See [third-party notices](notices/THIRD_PARTY_NOTICES.txt) for encoder and integ
 
 ### Session changes and intervention counts
 
-Pair the RC3 Mod with its matching local engine. The engine creates a fresh
+Use the paired Mod and engine from the launcher archive. RC3 and RC4 ship identical binaries for these two components. The engine creates a fresh
 session ID and a named mutex for its lifetime. The Mod checks that the
 process is still present before using advice, even for a UI continuation.
 A different process on the same port must obtain a new permission from the

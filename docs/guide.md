@@ -1,6 +1,6 @@
 # Setup and recovery
 
-Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.3) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.4) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
 
 The ZIP includes .NET. Many PCs already have the two Microsoft runtimes below. If the launcher opens and local inference works, you can skip their installation.
 
@@ -12,6 +12,12 @@ The ZIP includes .NET. Many PCs already have the two Microsoft runtimes below. I
 Run Slay2Pilot.exe. The launcher scans Steam libraries. If necessary, use **设置 → 选择目录** to select the directory containing SlayTheSpire2.exe and release_info.json. Choose FP32 or INT8, then press the large red launch button. The app checks the game and files, starts the local CPU engine, verifies its identity, stages the Mod and requests a Steam launch. Confirm the game's Mod prompt. Leave the app running.
 
 The launcher distinguishes a ready inference engine from **助手已连接**, which means the Mod has completed a recent handshake. In a single-player Ironclad run, use **单步执行** to authorize one move. Autoplay starts only when you enable it. Pause before hiding the panel with F8. Drag the panel by its title bar or double-click to restore its position.
+
+## Check a model before playing
+
+With the local engine stopped, open **模型** and press **本机自检** on either installed model. The launcher verifies the file and starts a temporary CPU engine. It checks three synthetic inputs with 1, 3 and 5 candidate actions, then shuts the engine down. You can test FP32 while keeping INT8 selected, or vice versa. The check runs offline without Steam, a game directory or a change to run history.
+
+[View the INT8 result on Windows](../assets/screenshots/windows-model-check.png). A pass verifies local inference. Launching Steam and seeing **助手已连接** are separate checks. If the engine reports missing Windows libraries, **指南 → 06** opens Microsoft's runtime download page.
 
 ## Download once, infer offline
 
