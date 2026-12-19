@@ -66,15 +66,19 @@ def check_history(page, history, *, create):
     reports = page.locator("#runs option")
     if create:
         expect(page.locator("#empty")).to_be_visible()
-        first = dict(CompletedUtc="2026-01-01T10:00:00Z", Victory=False, Practice=False,
+        first = dict(CompletedUtc="2026-01-01T10:00:00Z", Victory=False, Abandoned=False, Practice=False,
                      Partial=True, Ascension=0, Floor=8, MaxHp=80, Hp=0, Seconds=87,
-                     ModelPrecision="int8", MonsterKills=6, Gold=99)
+                     ModelPrecision="int8", MonsterKills=6, EliteKills=0, BossKills=0, Gold=99,
+                     GoldGained=47, Decisions=0, AutoActions=0, Interventions=0, MeanInferenceMs=0)
         second = dict(first, CompletedUtc="2026-01-01T11:00:00Z", Victory=True,
                       Practice=True, Ascension=10, Floor=53, Partial=False, Hp=37,
-                      ModelPrecision="fp32", Seconds=3723, AutoActions=55, Interventions=2)
+                      ModelPrecision="fp32", Seconds=3723, Decisions=63, AutoActions=55,
+                      Interventions=2, MeanInferenceMs=3.25)
+        incomplete = dict(first)
+        del incomplete["Victory"]
         row = json.dumps(second)
         with history.open("x", encoding="utf-8") as output:
-            output.write("malformed\n" + json.dumps(first) + "\n" + row[:24])
+            output.write("malformed\n" + json.dumps(incomplete) + "\n" + json.dumps(first) + "\n" + row[:24])
         expect(reports).to_have_count(1)
         expect(page.locator("#report h3")).to_contain_text("A0 · 标准 · 战败 · INT8")
         with history.open("a", encoding="utf-8") as output:
@@ -83,7 +87,7 @@ def check_history(page, history, *, create):
     expect(page.locator("#report h3")).to_contain_text("A10 · 练习 · 通关 · FP32")
     expect(page.locator("#report .note")).to_have_count(0)
     expect(page.locator("#report dd")).to_have_text(
-        ["01:02:03", "37 / 80", "53", "0", "6", "0", "0", "99", "0", "55", "2", "—"])
+        ["01:02:03", "37 / 80", "53", "0", "6", "0", "47", "99", "63", "55", "2", "3.3 ms"])
     page.locator("#runs").select_option(index=1)
     expect(page.locator("#report .note")).to_contain_text("部分过程")
     expect(page.locator("#report")).to_contain_text("00:01:27")
@@ -184,7 +188,7 @@ def exercise(app, settings, history, game=None):
             expect.set_options(timeout=15000)
             page.set_default_timeout(15000)
             expect(page.locator("#launch")).to_be_enabled()
-            expect(page.locator(".build")).to_contain_text("RC4")
+            expect(page.locator(".build")).to_contain_text("RC5")
             expect(page.locator("#model-state")).to_contain_text("FP32")
             if game is not None:
                 phase = "detect secondary Steam library after restart"
