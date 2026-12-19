@@ -99,6 +99,10 @@ input[type=checkbox]{accent-color:var(--gold)}
   <div class="num">02　/　OBSERVATIONS</div>
   <h2>逐项标注</h2>
   <p>按实际画面选择结果。改变结果时暂停并记下当前播放位置。没遇到的场景保留「未观察」。</p>
+  <label>启动器版本　<select id="build">
+    <option value="">未核对</option><option value="v1.0.0-rc.1">RC1</option>
+    <option value="v1.0.0-rc.2">RC2</option><option value="Other build">其他版本</option>
+  </select></label>
   <div id="items"></div>
 </section>
 </main>
@@ -186,6 +190,7 @@ for (const [title,description,en] of scenes) {
 function render() {
   const counts={unseen:0,pass:0,assisted:0,fail:0};
   const report=['# Slay2Pilot · Windows session review','',
+    'Launcher (operator selection) — '+($('build').value||'Unverified'),'',
     'Operator observations for one session. No independent verification of the game build or the recording.',
     'A manual intervention is recorded separately from a pass. Unobserved steps remain open.',''];
   if (selected) {
@@ -214,6 +219,7 @@ function render() {
   $('save').disabled=!marked()&&!selected;
   $('clear').disabled=!marked();
 }
+$('build').onchange=render;
 function videoMessage(text) { $('video-msg').textContent=text; $('video-msg').hidden=!text; }
 function forgetVideo() {
   ready=false;
@@ -228,7 +234,7 @@ $('videoFile').onchange=()=>{
   const file=$('videoFile').files[0]; $('videoFile').value='';
   if (!file || (objectUrl&&!discard())) return;
   const id=++videoVersion;
-  if (objectUrl) { forgetVideo(); reset(); unlink(); }
+  if (objectUrl) { $('build').value=''; forgetVideo(); reset(); unlink(); }
   objectUrl=URL.createObjectURL(file);
   videoMessage('正在读取本地录屏…');
   player.onloadedmetadata=()=>{
@@ -299,7 +305,7 @@ $('history').onchange=async()=>{
     const valid=entries.filter(Boolean).reverse();
     if(!valid.length) throw new Error();
     if(selected&&!discard())return;
-    if(selected)reset();
+    if(selected){ $('build').value=''; reset(); }
     unlink(); records=valid;
     $('runs').replaceChildren(new Option('请选择同一局的战报（可不关联）',''));
     records.forEach((s,i)=>{
@@ -315,7 +321,7 @@ $('history').onchange=async()=>{
 $('runs').onchange=()=>{
   const next=records[$('runs').value]||null;
   if(selected&&!discard()){ $('runs').value=String(records.indexOf(selected)); return; }
-  if(selected)reset();
+  if(selected){ $('build').value=''; reset(); }
   unlink();
   if(!next)return;
   selected=next;

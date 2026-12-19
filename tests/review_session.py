@@ -56,6 +56,7 @@ def main():
         find("#videoFile").set_input_files(recording.path())
         expect(find("#videoTools")).to_be_visible()
         find("#video").evaluate("v => v.currentTime=1.1")
+        find("#build").select_option("v1.0.0-rc.2")
         statuses.nth(7).select_option("pass")
         statuses.nth(8).select_option("assisted")
         find(".reason").nth(8).select_option("timeout")
@@ -77,11 +78,13 @@ def main():
         assert all(marker in report for marker in ["| Architect dialogue choice | Passed | 00:00:01 |",
                    "| Final Proceed after the Architect | Manual intervention | 00:00:01 | No state change |",
                    "| Post-combat rewards and continuation | Failed |", "Health — 51 / 107", "Model — FP32"])
+        assert "Launcher (operator selection) — v1.0.0-rc.2" in report
         assert not any(marker in report for marker in ["private", "CompletedUtc", "2026-", "INT8", str(recording.path())])
         tab.once("dialog", lambda dialog: dialog.accept())
         find("#runs").select_option("0")
         assert find("#preview").text_content().count("| Unobserved |") == 11
         assert "Health — 51 / 107" in find("#preview").text_content()
+        assert find("#build").input_value() == ""
         for width in [1440, 1024, 960, 720, 375]:
             tab.set_viewport_size({"width": width, "height": 800})
             assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
