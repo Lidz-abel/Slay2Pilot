@@ -60,11 +60,14 @@ The client sends the ordered frame with a request identifier and a state digest.
 
 An earlier A10 practice capture shows why this distinction matters. After combat, a red \emph{Proceed} button was visible while the assistant still reported that it was waiting for reward settlement. Ten seconds after sending an action, the client paused to avoid sending it twice. This protected against a duplicate command but stranded the player on a screen with only one way forward.
 
-The player also reported a merchant reopening after the stock view had closed. We reproduced a lookup error when a purchased card left an empty slot. The adapter now skips missing stock, preserves item identities and tracks whether the player already visited the shop. The earlier suite of 51 checks included returning from the shop manually and advancing with Step. This isolated test cannot establish the cause of every stall.
+The player also reported a merchant reopening after the stock view had closed. We reproduced a lookup error when a purchased card left an empty slot. The adapter now skips missing stock, preserves item identities and tracks whether the player already visited the shop. The suite of 51 checks included returning from the shop manually and advancing with Step. This isolated test cannot establish the cause of every stall.
 
 \input{sections/checks}
 \paragraph{Two choices with one button each.}
-The last event illustrates a different failure mode. The dialogue and the subsequent continuation each have one legal choice. Counting available buttons cannot tell the states apart. In a separate test we kept each button available for four additional controller ticks after dispatch. Neither model sent a duplicate command. Each produced one advance and one request to finish the run. This fixture exercised the original option callbacks using recorded inputs. It replaced animation timing and intercepted the victory request before saving.
+The final dialogue and its continuation each offer one action. We left each control visible for four extra ticks after dispatch. With either CPU model, the original handlers advanced the dialogue once and requested victory once. The fixture used recorded observations and substituted animation timing. It stopped before saving.
+
+\paragraph{A restart between two polls.}
+We replaced the engine on the same port with the same weights between health checks. The controller revoked autoplay in one test and a pending step in another. Reconnection restored advice only.
 
 \paragraph{Reviewing a session.}
-The summary separates recommendations, automatic actions and interventions. It can establish that an action was sent without establishing what the player saw afterwards. For that question the operator can attach a local recording and mark the observed outcomes and timestamps of eleven interactions. The review tool leaves unseen scenarios open and exports an English record without including video, filenames or absolute dates.
+The review tool records outcomes and video timestamps for 20 interactions. It separates leaving a shop after a purchase from leaving empty-handed. A run summary alone cannot establish which occurred. Unseen steps remain open. The English export omits the recording, filenames and absolute dates.
