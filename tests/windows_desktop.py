@@ -25,6 +25,7 @@ def test(app):
         env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=(
             f"--remote-debugging-port={probe.getsockname()[1]} --remote-debugging-address=127.0.0.1"))
     opener = build_opener(ProxyHandler({}))
+    phase = "launcher startup"
     worker = subprocess.Popen([str(app)], cwd=app.parent, env=env)
     try:
         with sync_playwright() as pw:
@@ -40,17 +41,27 @@ def test(app):
                 time.sleep(0.5)
             else:
                 raise RuntimeError("WebView2 never reached the local launcher page")
+            phase = "WebView2 target connection"
             browser = pw.chromium.connect_over_cdp(endpoint, timeout=20000)
-            page = next(p for ctx in browser.contexts for p in ctx.pages if p.url == "https://slay2pilot.local/index.html")
+            phase = "WebView2 local navigation"
+            context = browser.contexts[0]
+            page = context.pages[0] if context.pages else context.wait_for_event("page")
+            page.wait_for_url("https://slay2pilot.local/index.html", timeout=20000)
+            phase = "initial host state"
+            expect.set_options(timeout=15000)
             page.set_default_timeout(15000)
             expect(page.locator("#launch")).to_be_enabled()
             expect(page.locator("#model-state")).to_contain_text("FP32")
-            page.evaluate("document.fonts.ready")
+            phase = "packaged art and fonts"
+            page.evaluate("document.fonts.ready.then(() => true)")
             assert page.locator(".brand img").evaluate("img => img.naturalWidth > 0")
+            phase = "capture release interface"
             page.screenshot(path="windows-launcher.png")
+            phase = "switch to INT8"
             page.locator(".picker [data-model=int8]").click()
             expect(page.locator("#model-state")).to_contain_text("INT8")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "int8"
+            phase = "navigation and settings"
             page.locator("nav [data-page=models]").click()
             expect(page.locator("#model-list .row")).to_have_count(2)
             page.locator("nav [data-page=history]").click()
@@ -65,8 +76,13 @@ def test(app):
             expect(page.locator("#model-state")).to_contain_text("FP32")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "fp32"
             print("Verified WebView2, app state, two persisted switches, model list, history and settings.")
+            phase = "native close"
             page.evaluate("window.chrome.webview.postMessage({action:'close'})")
             assert worker.wait(timeout=20) == 0
+    except Exception as error:
+        detail = " ".join(str(error).split())[:800]
+        print(f"::error title=Desktop check at {phase}::{type(error).__name__} {detail}", flush=True)
+        raise
     finally:
         if worker.poll() is None:
             worker.terminate()
