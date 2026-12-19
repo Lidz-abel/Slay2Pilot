@@ -129,6 +129,35 @@ def main():
         assert unobserved() == count
         assert "Health — 51 / 107" in find("#preview").text_content()
         assert find("#build").input_value() == ""
+        # The previous recording must no longer provide timestamps for the new run.
+        assert find("#videoTools").is_hidden()
+        assert find("#video").get_attribute("src") is None
+        mark("开启自动", "pass")
+        assert "| Explicitly enabled autoplay | Passed | — |" in find("#preview").text_content()
+        find("#videoFile").set_input_files(recording.path())
+        expect(find("#videoTools")).to_be_visible()
+        find("#speed").click()
+        find("#video").evaluate("v => v.currentTime=1.1")
+        mark("药水选牌", "pass")
+        before_failure = find("#preview").text_content()
+        assert "Passed | 00:00:01" in before_failure
+        find("#video").dispatch_event("error")
+        expect(find("#video-msg")).to_contain_text("已保留")
+        assert find("#preview").text_content() == before_failure
+        assert find("#videoTools").is_hidden() and find("#save").is_enabled()
+        tab.once("dialog", lambda dialog: dialog.dismiss())
+        find("#videoFile").set_input_files(recording.path())
+        assert find("#preview").text_content() == before_failure and find("#videoTools").is_hidden()
+        tab.once("dialog", lambda dialog: dialog.accept())
+        find("#videoFile").set_input_files(recording.path())
+        expect(find("#videoTools")).to_be_visible()
+        assert unobserved() == count and find("#runs").input_value() == ""
+        assert find("#speed").text_content() == "1×" and find("#save").is_disabled()
+        # Loading a new history file while a run is linked must also detach its clip.
+        find("#runs").select_option("1")
+        find("#history").set_input_files(history(json.dumps(alternate)))
+        expect(find("#runs option")).to_have_count(2)
+        assert find("#videoTools").is_hidden() and find("#video").get_attribute("src") is None
         for width in [1440, 1024, 960, 720, 375]:
             tab.set_viewport_size({"width": width, "height": 800})
             assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), width

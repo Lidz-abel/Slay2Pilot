@@ -142,6 +142,8 @@ const scenes = [
 const outcomes = {unseen:['未观察','Unobserved'],pass:['通过','Passed'],assisted:['人工推进','Manual intervention'],fail:['失败','Failed']};
 const reasons = {unspecified:['未分类','Unclassified'],capture:['读取失败','Capture failed'],target:['目标不符','Wrong target'],timeout:['操作后未推进','No state change'],duplicate:['重复执行','Repeated action'],pause:['无法暂停','Pause failed'],service:['未连接','Disconnected'],report:['记录不符','Report mismatch'],other:['其他','Other']};
 let records = [], selected = null, objectUrl = '', ready = false, videoVersion = 0, historyVersion = 0;
+// A decoder error can release the file while annotations still refer to its timeline.
+let hasTimeline = false;
 const rows = [];
 function el(tag, text, cls) {
   const n=document.createElement(tag);
@@ -166,7 +168,7 @@ function clock(value) {
 }
 function marked() { return rows.some(r=>r.status.value!=='unseen'); }
 function discard() {
-  return !marked() || confirm('更换已关联的对局或录屏会清空当前标注。要继续吗？');
+  return !marked() || confirm('更换对局或录屏会清空当前标注，解除录屏与战报的关联。要继续吗？');
 }
 function reset() {
   for (const r of rows) {
@@ -233,30 +235,47 @@ function render() {
 $('build').onchange=render;
 function videoMessage(text) { $('video-msg').textContent=text; $('video-msg').hidden=!text; }
 function forgetVideo() {
+  ++videoVersion;
   ready=false;
+  player.onloadedmetadata=player.onerror=null;
+  player.pause();
+  player.playbackRate=1; $('speed').textContent='1×';
   player.hidden=$('videoTools').hidden=true; $('empty').hidden=false;
   player.removeAttribute('src'); player.load();
   if(objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl='';
   render();
 }
+function clearSession() {
+  forgetVideo();
+  hasTimeline=false;
+  videoMessage('');
+  $('build').value='';
+  reset();
+  unlink();
+}
 $('pickVideo').onclick=$('replace').onclick=()=>$('videoFile').click();
 $('videoFile').onchange=()=>{
   const file=$('videoFile').files[0]; $('videoFile').value='';
-  if (!file || (objectUrl&&!discard())) return;
+  if (!file) return;
+  if (objectUrl || hasTimeline) {
+    if (!discard()) return;
+    clearSession();
+  }
   const id=++videoVersion;
-  if (objectUrl) { $('build').value=''; forgetVideo(); reset(); unlink(); }
   objectUrl=URL.createObjectURL(file);
   videoMessage('正在读取本地录屏…');
   player.onloadedmetadata=()=>{
     if (id!==videoVersion) return;
-    ready=true; player.hidden=$('videoTools').hidden=false; $('empty').hidden=true;
+    ready=hasTimeline=true; player.hidden=$('videoTools').hidden=false; $('empty').hidden=true;
     videoMessage('画面仅在本机播放。请确认对应同一局。'); render();
   };
   player.onerror=()=>{
     if(id!==videoVersion) return;
-    ++videoVersion; forgetVideo();
-    videoMessage('录屏无法播放，请换用浏览器支持的视频格式。原文件未修改。');
+    forgetVideo();
+    videoMessage(hasTimeline && marked()
+      ? '播放中断。已保留这段录屏的标注，换片前请先导出。'
+      : '录屏无法播放，请换用浏览器支持的视频格式。原文件未修改。');
   };
   player.src=objectUrl;
 };
@@ -316,8 +335,8 @@ $('history').onchange=async()=>{
     const valid=entries.filter(Boolean).reverse();
     if(!valid.length) throw new Error();
     if(selected&&!discard())return;
-    if(selected){ $('build').value=''; reset(); }
-    unlink(); records=valid;
+    if(selected) clearSession();
+    records=valid;
     $('runs').replaceChildren(new Option('请选择同一局的战报（可不关联）',''));
     records.forEach((s,i)=>{
       const date=new Date(s.CompletedUtc).toLocaleString('zh-CN',{hour12:false});
@@ -331,9 +350,9 @@ $('history').onchange=async()=>{
 };
 $('runs').onchange=()=>{
   const next=records[$('runs').value]||null;
+  if(next===selected)return;
   if(selected&&!discard()){ $('runs').value=String(records.indexOf(selected)); return; }
-  if(selected){ $('build').value=''; reset(); }
-  unlink();
+  if(selected) clearSession();
   if(!next)return;
   selected=next;
   $('runs').value=String(records.indexOf(next));
