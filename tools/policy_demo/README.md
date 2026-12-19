@@ -8,7 +8,7 @@ does not affect the calculation.
 
 A built folder opens directly from disk in a current desktop Chrome or Edge.
 Extract the entire folder, open **index.html** and select one or both
-[release ONNX files](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.4)
+[release ONNX files](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.5)
 under **Load model**. The viewer checks the length and SHA-256 of each file.
 Model data stays in memory until you clear both models or close the page.
 One CPU worker scores the observation without a game connection or search.

@@ -1,6 +1,6 @@
 # Setup and recovery
 
-Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.4) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.5) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
 
 The ZIP includes .NET. Many PCs already have the two Microsoft runtimes below. If the launcher opens and local inference works, you can skip their installation.
 
@@ -35,6 +35,7 @@ With the local engine stopped, open **模型** and press **本机自检** on eit
 | The engine cannot load onnxruntime.dll or reports a missing MSVCP140 or VCRUNTIME140 DLL | Check that you extracted the full ZIP, including `runtime/onnxruntime.dll`. Close the launcher. Double-click [vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe) and choose **Install** or **Repair** if offered. Restart Windows if prompted, then reopen Slay2Pilot. Avoid downloading individual DLLs. |
 | Version check fails | Confirm the build and game path. The launcher checks three assemblies. Keep the Steam files intact. |
 | Model or catalog check fails | For a damaged model, use **模型 → 重新下载** or import a verified copy. The launcher checks its SHA-256 again at startup. A failed import leaves the last verified copy in place. |
+| Expected report missing | Complete the run and reopen **战报**. The launcher only displays complete, validated records. An interrupted write may leave one unreadable entry. Subsequent runs are saved on separate lines. Keep the original file if you need to investigate. |
 | Ready service, missing panel | After 30 seconds without a connection, the app shows a reminder. Verify that the Mod is enabled, enter solo play, and try F8. If Steam restarts the game, the launcher allows 45 seconds for the process to return. Reconnect using the same model or relaunch from a closed game. |
 | Stalled selection or transition | Pause, finish the prompt manually and resume. Note the floor, chosen action and any on-screen error. Remove account details from screenshots before sharing. |
 | Unknown existing installation | The launcher refuses to replace unrecognized folders. Inspect and back up the existing StsLabMod outside the game’s mods folder first. |
