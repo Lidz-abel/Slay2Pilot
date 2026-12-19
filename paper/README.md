@@ -6,7 +6,7 @@
 
 ## The architecture at a glance
 
-The actor and critic share a representation during training. The critic has additional training inputs. The exported actor needs only the public state and ordered legal actions. The illustration follows one observed opening choice through the local assistant.
+The actor and critic share a representation during training. The critic has additional training inputs. The exported actor needs only the public state and ordered legal actions. Figure 1 shows the direct ranking from [a recorded boss fight](../evaluation/decision-example.json). The bars retain the full nine-action denominator. Figure 3 follows an opening choice through the local assistant. Figure 4 expands the combat head, including the five forecasts used to adjust each candidate score.
 
 [![PPO data collection and learning on the left, ranking and authorization on the right](../assets/figures/system.png)](figures/system.pdf)
 
@@ -25,7 +25,7 @@ The actor and critic share a representation during training. The critic has addi
 
 Table 2 of the full paper and Table 1 of the short edition use two independent panels of 2,048 held-out seeds. Comparisons are paired within each panel. The training simulator uses v0.114.0. The newer deployment build uses v0.115.0, with separate validation data. The selected policy is the v9799 EMA, trained for 740,092,633 decisions. The starting point for the final continuation was the v7475 checkpoint. These identifiers and exact model digests are recorded in the [configuration](../configs/final.json) and [model manifest](../evaluation/models.json).
 
-The [single combat example](../evaluation/decision-example.json) illustrates how search changed the preferred action. It makes no causal claim about the outcome of the game. The [transfer audit](../evaluation/transfer-audit.json) covers a separate 128-pair development panel. The [verification matrix](../docs/verification.md) identifies the remaining in-game checks.
+At decision 518, direct play ranked Dingy Dagger first. After 16 simulations, search chose Havoc, the third-ranked move in Figure 1. This example is excluded from the held-out panels. It cannot tell us which move would have led to a better outcome on that seed. The [transfer audit](../evaluation/transfer-audit.json) covers a separate 128-pair development panel. The [verification matrix](../docs/verification.md) identifies the remaining in-game checks.
 
 ## Rebuild
 
@@ -47,3 +47,14 @@ python3 charts.py
 Figure 8 uses the [development replay](../evaluation/browser-replay.json). The two curves in each panel connect ranks. Each endpoint shows a probability from the Python ONNX reference, computed over the entire legal list. The eight scenes used in the offline presentation were selected to include these two changes. Only the full 618-frame replay measures agreement between exports.
 
 The training and selection plots read the public tables in [evaluation/data](../evaluation/data). The HTTP timing plot uses a separate development replay. The distribution estimate uses nearest-rank percentiles for the aggregate sample and ordinary medians within the two odd-sized groups.
+
+## Check the printed numbers and reuse the figures
+
+Run these commands from this directory with the evaluation dependencies and Poppler installed.
+
+~~~sh
+python3 ../evaluation/verify.py
+python3 check.py --figures-zip ../artifacts/Slay2Pilot-figures.zip
+~~~
+
+The first command checks the underlying counts and intervals. The second reads both PDFs and compares the printed rows with the two paired panels. It also checks the three probabilities printed in Figure 1. Omit the ZIP option for verification alone. The optional archive contains all eight public illustrations as vector PDFs and 400 dpi PNGs, in reading order.

@@ -1,10 +1,12 @@
-"""Render the two original method illustrations as resolution-independent PDF.
+"""Render the original method illustrations as resolution-independent PDF.
 
 Use Python 3.10+, PyCairo and Liberation Sans/Serif. The canvas units are
 half-points at a 506 pt paper width. Colors encode components, not magnitudes,
-except for the three explicitly labeled action probabilities.
+except for the labeled action probabilities.
 """
 from pathlib import Path
+import argparse
+import json
 import math
 import cairo
 
@@ -250,23 +252,57 @@ def control(x,y,kind,col,k=1):
     ctx.restore()
 
 
-def overview():
+def combat_glyph(x,y,name,col):
+    """Original combat pictograms, kept distinct from game illustrations."""
+    local(x,y,1,-6)
+    rect(-13,-17,26,34,WHITE,col,1.3,3)
+    rect(-10.5,-14.5,21,24,mix(col,WHITE,.89),mix(col,WHITE,.4),.7,2)
+    if name=='Dingy Dagger':
+        poly([(-4,0),(4,-9),(8,-11),(7,-6),(-2,3)],col)
+        line([(-7,-1),(-1,5)],col,1.8)
+        line([(-7,5),(-4,2)],col,2)
+        line([(-2,0),(5,-7)],WHITE,.85)
+    elif name=='Anger':
+        poly([(-8,-2),(-4,-1),(-6,-9),(-1,-6),(2,-13),(4,-6),
+              (8,-8),(7,1),(4,6),(-3,7)],col)
+        poly([(-4,1),(0,2),(2,-4),(4,2),(2,5),(-2,5)],'FFE4A6')
+    elif name=='Havoc':
+        for j in range(3):
+            local(0,-2,1,120*j)
+            curve([(0,-2),(3,-3),(8,0),(7,5),(9,1),(6,-6),(1,-5)],col,1.85)
+            ctx.restore()
+        circ(0,-2,1.8,col)
+    else:
+        raise ValueError('No glyph for '+name)
+    line([(-6,13),(6,13)],col,1.4)
+    ctx.restore()
+
+
+def overview(evaluation):
+    # Use the complete nine-action denominator. Never renormalize the visible rows.
+    source=evaluation/'decision-example.json'
+    example=json.loads(source.read_text(encoding='utf-8'))
+    moves=example['top_three']
+    if (example['decision']!=518 or example['legal_choices']!=9 or len(moves)!=3
+            or not 0 < sum(m['probability'] for m in moves) <= 1):
+        raise ValueError('Unexpected combat example')
     start('overview',224)
-    spire(117,84,.96)
-    plates(352,80,1.05)
-    for j in [0,1,2]:
-        circ(300+15*j,45-9*j,2.7,TEAL)
-        circ(384+14*j,135-8*j,2.7,VIO)
-    arrow(208,85,264,85,INK,2,10)
-    arrow(434,85,481,85,INK,2,10)
-    # Game input is independent of the offline simulation path.
-    hand(536,85,.76)
-    arrow(591,85,614,85,SLATE,1.65,8)
-    for j,(w,col) in enumerate([(54,TEAL),(29,BLUE),(13,VIO)]):
-        yy=56+29*j
-        rect(627,yy-6,96,12,'E8EFF2',None,r=2)
-        rect(627,yy-6,w,12,col,None,r=2)
-    poly([(607,47),(618,56),(607,65)],GOLD,OCHRE,1.2)
+    spire(107,84,.88)
+    plates(316,77,1.04)
+    for j in range(3):
+        circ(264+15*j,42-9*j,2.65,TEAL)
+        circ(354+14*j,136-8*j,2.65,VIO)
+    arrow(196,85,243,85,INK,2,10)
+    arrow(384,85,427,85,INK,2,10)
+    for j,(move,col) in enumerate(zip(moves,(TEAL,'BA641E',VIO))):
+        yy=37+j*47
+        p=move['probability']
+        if not j: poly([(430,30),(440,37),(430,44)],GOLD,OCHRE,1)
+        combat_glyph(460,yy,move['action'],col)
+        txt(485,yy+5.5,move['action'],16.2,INK,j==0,0)
+        rect(600,yy-5,62,10,'E8EFF2',None,r=2)
+        rect(600,yy-5,62*p,10,col,None,r=2)
+        txt(728,yy+5.5,f'{p:.2%}',16.1,col if j!=1 else OCHRE,True,1)
     # The three authorization modes share one ranking.
     line([(736,85),(763,85)],INK,1.8)
     line([(763,36),(763,134)],INK,1.55)
@@ -278,8 +314,8 @@ def overview():
         txt(854,yy+6,name,20,NAVY,True,0)
     circ(763,85,3.1,INK)
     for i,(xx,top,bottom,cc) in enumerate([
-        (116,'Simulate runs','48 environments',TEAL),(352,'Learn a policy','PPO and EMA selection',TEAL),
-        (604,'Rank legal moves','Public state and actions',VIO),(886,'Player control','Press Esc to pause',VIO)]):
+        (107,'Simulate runs','48 environments',TEAL),(316,'Learn a policy','PPO and EMA selection',TEAL),
+        (585,'Rank legal moves','Top 3 of 9 legal actions',VIO),(886,'Player control','Press Esc to pause',VIO)]):
         line([(xx-84,165),(xx+84,165)],mix(cc,WHITE,.52),1.25)
         txt(xx,188,top,20,NAVY,True)
         txt(xx,211,bottom,16,SLATE)
@@ -347,27 +383,35 @@ def learners():
     txt(245,137,'Rollout target',16,NAVY,True)
     txt(245,156,'131,072 decisions',14.8,SLATE)
     arrow(317,88,344,88)
-    # Credit assignment is represented as two tracks on the same time axis.
-    for j,name in enumerate(('Combat','Other')):
-        yy=70+34*j
-        txt(351,yy+5,name,15,SLATE,False,0)
-        line([(418,yy),(549,yy)],RULE,1.3)
-        for i in range(7):
-            active=i in [1,2,3,5] if j==0 else i in [0,4,6]
-            circ(422+20*i,yy,5 if active else 3.2,(TEAL if j==0 else VIO) if active else WHITE,
-                 (TEAL if j==0 else VIO) if active else RULE,1)
-    for a,b in [(422,502),(502,542)]:
-        curve([(a,99),(a+6,83),(b-6,83),(b,98)],VIO,1.35,True)
-    for a,b in [(442,462),(462,482)]:
-        curve([(a,64),(a+2,52),(b-2,52),(b,64)],TEAL,1.35,True)
-    txt(451,137,'Separate GAE traces',16,NAVY,True)
+    # First estimate every step. Recompute only noncombat steps in pass two.
+    # Both rows share positions, with open circles for the intervening fight.
+    for j,label in enumerate(('All steps','Noncombat')):
+        yy=71+34*j
+        txt(350,yy+5,label,14.8,SLATE,False,0)
+        line([(443,yy),(548,yy)],RULE,1.3)
+        for i in range(6):
+            kept=i in (0,4,5)
+            col=VIO if kept else TEAL
+            show=not j or kept
+            xx=445+20*i
+            if kept:
+                rect(xx-4.5,yy-4.5,9,9,col,col,1,1)
+            else:
+                circ(xx,yy,4.7 if show else 3.1,col if show else WHITE,
+                     col if show else RULE,1)
+    for a,b in [(445,525),(525,545)]:
+        curve([(a,98),(a+6,83),(b-6,83),(b,98)],VIO,1.35,True)
+    for i in range(5):
+        x=445+20*i
+        curve([(x,64),(x+2,51),(x+18,51),(x+20,64)],SLATE,1.25,True)
+    txt(451,137,'Two GAE passes',16,NAVY,True)
     txt(451,156,'Discount 1.00  ·  Decay 0.95',14.8,SLATE)
     rect(4,181,556,346,'F0F8F7','8BBEBB',1.25,10)
     txt(20,207,'PPO learner',21,COOL,True,0)
     txt(543,206,'2 epochs   ·   4,096 per minibatch',15,SLATE,False,1)
     line([(19,218),(544,218)],'B0D4D1',1.15)
-    line([(172,88),(172,229),(53,229),(53,251)],TEAL,1.5,True)
-    circ(172,88,3,TEAL)
+    line([(194,100),(165,100),(165,229),(53,229),(53,251)],TEAL,1.5,True)
+    circ(194,100,3,TEAL)
     line([(451,163),(451,174),(551,174),(551,226),(494,226),(494,241)],VIO,1.5,True)
     # Encoder with two output branches.
     fan(27,259)
@@ -394,9 +438,11 @@ def learners():
     # Positive-advantage clipping is a schematic of the PPO surrogate.
     txt(490,258,'Clipped PPO',15.5,COOL,True)
     line([(451,270),(451,310),(531,310)],SLATE,1.1)
+    line([(493,276),(508,264)],ORANGE,1.35,False,[3,3])
     line([(493,270),(493,310)],ORANGE,1.2,False,[3,3])
     line([(455,306),(493,276),(529,276)],TEAL,2.9)
-    txt(492,331,'Clip 0.20',14.8,SLATE)
+    circ(493,276,3.2,WHITE,OCHRE,1.4)
+    txt(492,331,'Ratio cap 1.2',14.8,SLATE)
     # Training-only information is visually and computationally separated.
     ctx.set_dash([5,3])
     rect(17,367,87,66,'FBF9FF',VIO,1.2,5)
@@ -424,9 +470,7 @@ def learners():
     txt(358,488,'Policy, value and auxiliary losses',15.5,INK,True)
     txt(358,506,'Entropy bonus   ·   Gradient norm cap 1',14.8,SLATE)
     # Optimizer updates for a new rollout.
-    line([(26,492),(13,492),(13,243),(39,243)],TEAL,1.4,False,[4,3])
-    curve([(39,243),(48,243),(45,236),(53,236),(61,236),(58,243),(66,243)],TEAL,1.4)
-    line([(66,243),(150,243),(150,258)],TEAL,1.4,True,[4,3])
+    line([(26,492),(12,492),(12,168),(80,168),(80,159)],TEAL,1.4,True,[4,3],tip=6)
     arrow(95,515,95,550,TEAL)
     # EMA, checkpoint selection, and the actor-only export.
     for i,(x,head_,body,col) in enumerate([(95,'EMA','Decay 0.999',TEAL),(273,'Select policy','512 shared seeds',TEAL),
@@ -548,7 +592,7 @@ def scoring():
     start('scoring',374,244)
     colors=(TEAL,ORANGE,BLUE,VIO)
     # Four distinct 256-wide vectors contribute to one candidate.
-    for i,(x,name,col) in enumerate(zip([62,183,304,425],
+    for i,(x,name,col) in enumerate(zip([68,184,300,416],
                                         ['Card','Target','Action','Context'],colors)):
         if i==0: card(x,29,.64,-10,TEAL,1)
         if i==1:
@@ -568,34 +612,61 @@ def scoring():
         txt(x,74,name,17.7,INK,True)
         tokens(x-48,86,9,col,9,10)
         line([(x,100),(x,112)],SLATE,1.2,True,tip=6)
-        rect(i*118+8,115,118,12,mix(col,WHITE,.35),WHITE,1)
+        # Four equal slices form one wide vector, with a bevel to show the join.
+        left=7+i*116
+        poly([(left,119),(left+6,113),(left+122,113),(left+116,119)],
+             mix(col,WHITE,.62),WHITE,1)
+        rect(left,119,116,9,mix(col,WHITE,.19),WHITE,1)
+        if i==3:
+            poly([(left+116,119),(left+122,113),(left+122,122),(left+116,128)],
+                 mix(col,NAVY,.22),WHITE,.8)
     txt(244,150,'Concatenate   ·   4 × 256 features',16.5,NAVY,True)
-    line([(244,156),(244,167),(107,167),(107,181)],SLATE,1.6,True)
-    line([(244,167),(362,167),(362,181)],SLATE,1.6,True)
-    circ(244,167,3.4,NAVY)
-    rect(10,184,194,63,'EAF6F4','78B6B2',1.2,6)
-    txt(107,208,'Combat score',18,COOL,True)
-    txt(107,232,'1,024 → 512 → 1',16,SLATE)
-    rect(246,184,232,63,'F2EFFA','B4A6D3',1.2,6)
-    txt(362,208,'Outcome forecasts',18,VIO,True)
-    txt(362,232,'1,024 → 128 → 5',16,SLATE)
-    line([(362,248),(362,281)],VIO,1.65,True)
-    line([(353,260),(371,260)],OCHRE,2.3)
-    line([(353,265),(371,265)],OCHRE,2.3)
-    txt(344,269,'Stop gradient',15.4,OCHRE,True,1)
-    rect(246,284,232,43,'F2EFFA','B4A6D3',1.2,6)
-    txt(362,311,'Correction   ·   5 → 32 → 1',16.2,VIO,True)
-    arrow(107,248,107,288,TEAL,1.8)
-    arrow(245,305,126,305,VIO,1.8)
-    circ(107,305,15,WHITE,INK,1.8)
-    line([(99,305),(115,305)],INK,1.9)
-    line([(107,297),(107,313)],INK,1.9)
-    line([(107,322),(107,353),(131,353)],INK,1.65,True)
-    txt(141,359,'Logit for this card and target',17.9,INK,True,0)
+    line([(244,156),(244,165),(87,165),(87,176)],SLATE,1.6,True)
+    line([(244,165),(332,165),(332,176)],SLATE,1.6,True)
+    circ(244,165,3.4,NAVY)
+    rect(7,179,160,81,'EAF6F4','78B6B2',1.2,6)
+    txt(87,201,'Base score',17.8,COOL,True)
+    txt(87,222,'1,024 → 512 → 1',16,SLATE)
+    # Three groups depict the widths above, not literal neuron counts.
+    tokens(25,235,5,TEAL,6,11)
+    arrow(67,240.5,79,240.5,TEAL,1.15,5)
+    tokens(84,235,3,TEAL,6,11)
+    arrow(111,240.5,128,240.5,TEAL,1.15,5)
+    circ(138,240.5,5,TEAL)
+    rect(183,179,298,81,'F2EFFA','B4A6D3',1.2,6)
+    txt(332,201,'Outcome forecasts',17.8,VIO,True)
+    txt(332,222,'1,024 → 128 → 5',16,SLATE)
+    # The predictor learns five targets on the chosen action.
+    x=190
+    for label,width in [('Return',58),('Self HP',65),('Foe HP',65),('Win',40),('Loss',44)]:
+        rect(x,231,width,22,WHITE,'C8BEE1',.9,3)
+        txt(x+width/2,246.6,label,14.4,VIO,True)
+        x+=width+3
+    line([(332,261),(332,291)],VIO,1.65,True)
+    line([(323,273),(341,273)],OCHRE,2.3)
+    line([(323,278),(341,278)],OCHRE,2.3)
+    txt(312,281,'Stop gradient',15.4,OCHRE,True,1)
+    rect(183,293,298,35,'F2EFFA','B4A6D3',1.2,6)
+    txt(332,316,'Correction   ·   5 → 32 → 1',16.5,VIO,True)
+    arrow(87,261,87,294,TEAL,1.8)
+    arrow(182,311,105,311,VIO,1.8)
+    circ(87,311,15,WHITE,INK,1.8)
+    line([(79,311),(95,311)],INK,1.9)
+    line([(87,303),(87,319)],INK,1.9)
+    line([(87,328),(87,353),(111,353)],INK,1.65,True)
+    txt(124,359,'Logit for this card and target',17.9,INK,True,0)
     pdf.finish()
 
 
 if __name__=='__main__':
-    overview()
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--evaluation',type=Path,help='Directory containing decision-example.json')
+    evaluation=ap.parse_args().evaluation
+    if not evaluation:
+        evaluation=next((p/'evaluation' for p in OUT.parents
+                         if (p/'evaluation/decision-example.json').is_file()), None)
+    if not evaluation:
+        ap.error('Supply --evaluation pointing at the public evaluation directory')
+    overview(evaluation)
     system()
     scoring()

@@ -2,8 +2,8 @@
 \newcommand{\PilotOverview}{%
 \begin{teaserfigure}
   \centering\includegraphics[width=\textwidth]{figures/overview.pdf}
-  \caption{From simulated runs to player control. A single learned policy ranks the legal moves on each screen. A player can read the ranking, authorize one move, or delegate successive decisions. The illustrated hand and scores are schematic.}
-  \Description{A branching ascent and stacked feature maps lead to a hand of cards, a ranked distribution and three choices of control.}
+  \caption{From simulation to player control. At decision 518 in a recorded run, the policy ranked Dingy Dagger first. Probabilities are normalized over all nine legal moves. A player can inspect the ranking, delegate one action or enable autoplay.}
+  \Description{Parallel simulations train a policy. It gives Dingy Dagger 50.59 percent, Anger 29.95 percent and Havoc 14.98 percent. Three icons represent advice, one step and autoplay.}
   \label{fig:overview}
 \end{teaserfigure}}
 
@@ -29,7 +29,7 @@
 \newcommand{\PilotSystem}{%
 \begin{figure*}[t]
   \centering\includegraphics[width=\textwidth]{figures/system.pdf}
-  \caption{Learning and using the policy. \textbf{A}~Actors collect trajectories in parallel. The learner separates combat and other decisions for credit assignment. Only the critic sees privileged inputs. The clipping sketch illustrates a positive advantage. \textbf{B}~The ranking from the earlier Windows trial illustrates the local decision loop. The actor scores choices in screen order. The display sorts a copy, preserving each index. Advice ends at display. Step and autoplay recheck the state before dispatch so that an intervening player action invalidates the old choice.}
+  \caption{Learning and using the policy. \textbf{A}~Generalized advantage estimation (GAE) first visits all decisions, then revisits noncombat decisions (squares). Only the critic sees privileged inputs. The policy objective flattens at a ratio of 1.2 for a positive advantage. \textbf{B}~In the earlier Windows trial, the display ranked options by probability while keeping their original indices. Advice ends at display. Step and autoplay recheck the state before dispatch. A player action can invalidate the old choice.}
   \Description{On the left a shared Transformer feeds a combat or noncombat policy head and a critic. PPO updates the model. Selection transfers only inference weights to the CPU. On the right legal relics enter in order one, two, three and appear ranked one, three, two. Advice ends at display. An authorized action goes through a fresh state check and waits for the next state.}
   \label{fig:system}
 \end{figure*}}
@@ -80,7 +80,7 @@ Search (CPU) & Direct policy & 1,256 / 2,048 & 61.33\% & 59.20--63.41\% & Refere
 \newcommand{\PilotScoring}{%
 \begin{figure}[t]
   \centering\includegraphics[width=\columnwidth]{figures/scoring.pdf}
-  \caption{Inside the combat actor. A card and its target supply the two entity references in this example. A learned correction depends on five forecasts. The stop prevents the policy gradient from changing the predictor through that path. The predictor still learns from its own targets.}
+  \caption{Inside the combat actor. The base score receives a correction from five forecasts. These predict relative return, changes in player and enemy health, and win and loss indicators. The gradient stop lets the predictor learn from its own targets without receiving the policy gradient through the correction.}
   \Description{Four vectors of length 256 form a vector of length 1,024. One branch maps the vector to a scalar through 512 units. A second predicts five outcomes and yields an additive correction through 32 units.}
   \label{fig:scoring}
 \end{figure}}

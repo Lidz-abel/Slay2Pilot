@@ -76,8 +76,8 @@ The final dialogue and continuation each offer one choice. We kept each button v
 \paragraph{A restart between two polls.}
 We replaced the engine on the same port with the same weights between health checks. The controller revoked autoplay in one test and a pending step in another. Reconnection restored advice only.
 
-\paragraph{Reviewing a session.}
-The review tool timestamps 20 interactions and distinguishes leaving a shop after a purchase from leaving empty-handed. Unseen steps remain open. Exported notes omit video, filenames and absolute dates.
+\paragraph{Overriding a recommendation.}
+We replayed two potion prompts in a Linux Godot scene. Both exports chose Demon Form after Power Potion and True Grit after Skill Potion. Step and autoplay returned the recommended card in all eight cases. In four more cases we selected Skip through the panel. The game returned an empty selection each time. All 12 cases issued one callback each. They reuse two recorded inputs at the encoder boundary, leaving live screen capture untested.
 
 \subsection{When the top two actions switch}
 In both disagreements, the same two actions traded places (Figure~\ref{fig:reversals}). FP32 favored buying a potion over card removal by 0.016 percentage points. In combat, a 1.783-point lead for Luminesce became a 3.063-point lead for Taunt. Showing only the winning action would hide these margins.
@@ -106,5 +106,5 @@ Viewers can choose a move before running either model offline. We selected eight
 \end{figure*}
 
 \paragraph{A missing recommendation.}
-Figure~\ref{fig:unreadable} shows why a player may get no advice even when the choice looks straightforward. The capture establishes what the player saw. It cannot identify which internal read failed. A useful retest would record the prompt, the ordered legal choices and the screen after selecting a card or skipping. A successful test of either path leaves the other unverified.
+Figure~\ref{fig:unreadable} shows why a player may get no advice even when the choice looks straightforward. The two potion tests began with usable observations. Here, the read failed before any probabilities appeared. The screenshot alone cannot identify which read failed. A live retest must compare the visible choices with the encoded list and record the next screen after both a card pick and a skip.
 }{}
