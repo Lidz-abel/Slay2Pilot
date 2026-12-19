@@ -1,4 +1,4 @@
-[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.1) · [论文](paper/report.pdf) · [训练与评测](evaluation/README.md)
+[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) · [论文](paper/report.pdf) · [训练与评测](evaluation/README.md)
 
 ![Slay2Pilot 尖塔与盾徽](assets/branding/banner.png)
 
@@ -6,15 +6,15 @@
 
 遇到难选的奖励时，先看看模型的前三个选择。想自己打下一场，就让建议留在屏幕上。想交给助手，可以只授权一步，也可以打开自动，随时按 **Esc** 接管。
 
-> **Windows x64 预览版**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[启动器与两种模型的下载已在 Windows 测试机通过](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50465207271)。完整游戏对局仍待验收。请先完成或保存当前游戏。
+> **Windows x64 预览版 RC2**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。需要 Microsoft Edge WebView2 Runtime。[已在 Windows 测试机验证启动器、两种模型下载和损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50466744616)。完整游戏对局仍待验收。请先完成或保存当前游戏。
 
 ## 三步启程
 
-1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/Slay2Pilot-v1.0.0-rc.1-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
+1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/Slay2Pilot-v1.0.0-rc.2-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
 2. 双击 **Slay2Pilot.exe**。选 FP32 或 INT8，点击「下载并启动」。若已装好模型，按钮显示「启动游戏」。如果没找到游戏，选中包含 SlayTheSpire2.exe 的目录。
 3. 按游戏提示启用 Mod，必要时重启游戏。保持启动器运行，进入单人铁甲战士对局。看到「助手已连接」后，在游戏里看推荐或授权操作。
 
-启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.1/SHA256SUMS)。
+启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.2/SHA256SUMS)。
 
 ![发行包在 Windows Server 2022 上运行的实际启动器，尚未指定游戏目录](assets/screenshots/windows.png)
 
@@ -22,8 +22,8 @@
 
 | 下载 | 体积 | 适合谁 |
 | --- | ---: | --- |
-| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 默认推荐，保留完整精度 |
-| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.1/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 下载体积小 45.4%，本机实测内存更低 |
+| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 默认推荐，保留完整精度 |
+| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 下载体积小 45.4%，本机实测内存更低 |
 
 两者都来自自训的 v9799 EMA。INT8 压缩查找表，其余部分保留浮点计算。两者在 618 个开发画面里有 616 次首选一致。速度随硬件而变。
 
@@ -44,12 +44,14 @@
 
 ![Godot 中使用样例数据渲染的建议和结算面板](assets/screenshots/panel.png)
 
+可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.2/review-session.html)可以给本地录屏标记时间点、关联一局战报并导出英文记录。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
+
 ## 常见问题
 
 - **提示版本不符**　核对游戏目录的 release_info.json。版本、构建号和程序集均需匹配。校验失败时会停止安装。请勿覆盖 Steam 的游戏文件。
 - **找不到 WebView2**　安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 后重新打开启动器。
-- **下载失败**　改用上面的手动导入方式。若校验失败，重新下载对应精度的完整文件。启动器「设置 → 打开目录」可查看本地缓存。
-- **服务就绪但助手没有连接**　检查游戏的 Mod 开关。先尝试重连，仍未连接时保存并退出游戏，再用启动器打开。首次启用 Mod 触发游戏重启时，服务会等待最多约 45 秒。
+- **下载失败**　改用上面的手动导入方式。若显示「校验失败」，在模型页选择「重新下载」或导入原始文件。词表缓存缺失时，启动器会先从已安装并识别的 Mod 恢复匹配文件。启动器「设置 → 打开目录」可查看本地缓存。
+- **服务就绪但助手没有连接**　游戏运行 30 秒后仍未连接时，启动器会提示检查 Mod 开关。先尝试重连，仍未连接时保存并退出游戏，再用启动器打开。首次启用 Mod 触发游戏重启时，服务会等待最多约 45 秒。
 - **助手停在某个选择**　先暂停，手动完成这一屏再恢复自动。记录游戏版本、精度、楼层和当时的动作。分享截图前遮挡账号与私人信息。
 - **恢复旧版或卸载**　退出游戏并停止服务，在「设置」里选择「恢复备份」或「移除」。备份位于游戏目录的 mods-backups。移除后可删除解压目录。若不再需要战报和模型缓存，可另行删除 %LOCALAPPDATA%\Slay2Pilot 文件夹。
 

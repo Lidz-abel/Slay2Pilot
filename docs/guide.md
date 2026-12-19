@@ -1,6 +1,6 @@
 # Setup and recovery
 
-Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.1) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.2) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
 
 ## First launch
 
@@ -11,7 +11,7 @@ The launcher distinguishes a ready inference engine from **助手已连接**, wh
 ## Download once, infer offline
 
 - For a manual model install, pick the matching ONNX file in **模型 → 导入** or keep the original filename and put it next to models/manifest.json in the app folder. The app verifies the file against the pinned SHA-256 before use.
-- The public ZIP excludes game-derived catalogs. Download the three files from the [pinned upstream revision](../mod/README.md#build-from-source) and put them in mod/StsLabMod in the app folder or in %LOCALAPPDATA%\Slay2Pilot\catalog. Preserve LF endings. The app can also download these files itself.
+- The public ZIP excludes game-derived catalogs. Download the three files from the [pinned upstream revision](../mod/README.md#build-from-source) and put them in mod/StsLabMod in the app folder or in %LOCALAPPDATA%\Slay2Pilot\catalog. Preserve LF endings. The app can also download these files itself. If the user cache is missing or damaged, the launcher first checks for a verified copy in a recognized Mod installation.
 - Once cached, the model and catalogs require no inference network connection. Steam and the game still have their own startup requirements.
 - To change precision, save and exit the game, stop the service and select the other model before launching again. The running Mod is bound to the selected file digest.
 
@@ -21,8 +21,8 @@ The launcher distinguishes a ready inference engine from **助手已连接**, wh
 | --- | --- |
 | Missing WebView2 | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and reopen the launcher. |
 | Version check fails | Confirm the build and game path. The launcher checks three assemblies. Keep the Steam files intact. |
-| Model or catalog check fails | Check that the file matches the release and was fully downloaded. Use the manual import steps above. A failed import leaves the last verified copy in place. |
-| Ready service, missing panel | Verify that the Mod is enabled, enter solo play, and try F8. If Steam restarts the game, the launcher allows 45 seconds for the process to return. Reconnect using the same model or relaunch from a closed game. |
+| Model or catalog check fails | For a damaged model, use **模型 → 重新下载** or import a verified copy. The launcher checks its SHA-256 again at startup. A failed import leaves the last verified copy in place. |
+| Ready service, missing panel | After 30 seconds without a connection, the app shows a reminder. Verify that the Mod is enabled, enter solo play, and try F8. If Steam restarts the game, the launcher allows 45 seconds for the process to return. Reconnect using the same model or relaunch from a closed game. |
 | Stalled selection or transition | Pause, finish the prompt manually and resume. Note the floor, chosen action and any on-screen error. Remove account details from screenshots before sharing. |
 | Unknown existing installation | The launcher refuses to replace unrecognized folders. Inspect and back up the existing StsLabMod outside the game’s mods folder first. |
 | Report is partial | An already-running game may lack earlier events. Treat cumulative fields as incomplete. |
