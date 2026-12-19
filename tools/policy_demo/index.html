@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slay2Pilot · What would you choose?</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="cases.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <img src="sigil.svg" alt="" width="46" height="50">
+  <div class="name">Slay<span>2</span>Pilot</div>
+  <small>Local inference</small>
+  <div class="load">
+    <span id="models">CPU · No model loaded</span>
+    <button id="choose">Load model</button>
+    <input type="file" accept=".onnx" multiple hidden id="files" aria-label="Choose a verified ONNX model">
+  </div>
+</header>
+<main>
+  <nav aria-label="Development scenarios">
+    <div class="eyebrow">Scenarios</div>
+    <div id="scenes"></div>
+  </nav>
+  <section id="decision" aria-labelledby="title">
+    <div id="situation">
+      <div class="eyebrow" id="stage"></div>
+      <h1 id="title"></h1>
+      <p id="context"></p>
+      <div id="stats">
+        <span id="hp"></span><span id="gold"></span><span id="count"></span>
+      </div>
+    </div>
+    <div class="heading"><h2>Your move</h2><span id="choiceHint">Pick an option to compare</span></div>
+    <div id="choices" aria-label="Legal actions"></div>
+  </section>
+  <section id="policy" aria-labelledby="resultTitle">
+    <div class="heading"><h2 id="resultTitle">Policy ranking</h2><span id="timer"></span></div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div id="output">
+      <div id="idle">
+        <div class="compass"><img src="sigil.svg" alt="" width="53" height="60"></div>
+        <h3 id="prompt">Bring a model</h3>
+        <p id="instructions">Choose the FP32 or INT8 file you downloaded. Load both to compare their decisions.</p>
+      </div>
+      <div id="rankings" tabindex="0" aria-label="All legal moves by policy probability" role="region" hidden></div>
+    </div>
+    <div class="action">
+      <button id="run">Choose ONNX file</button>
+      <p id="note">Files stay on this device. The model runs on your CPU.</p>
+    </div>
+  </section>
+</main>
+<footer>Recorded simulator states <i>◆</i> No game actions <i>◆</i> <span>Policy percentages describe the next move, not the chance of winning.</span></footer>
+</body>
+</html>
