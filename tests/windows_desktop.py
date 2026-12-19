@@ -3,6 +3,7 @@
 The WebView2 diagnostics port exists only for this test process. No Steam
 installation, game process, model service or simulated browser host is used.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -68,6 +69,25 @@ def test(app):
             phase = "navigation and settings"
             page.locator("nav [data-page=models]").click()
             expect(page.locator("#model-list .row")).to_have_count(2)
+            manifest = json.loads((app.parent / "models/manifest.json").read_text())
+            for precision in ("fp32", "int8"):
+                phase = "download and verify " + precision
+                asset = next(m for m in manifest["models"] if m["precision"] == precision)
+                model = settings.parent / "models" / asset["file"]
+                assert not model.exists()
+                page.locator(f"#models [data-action=download][data-model={precision}]").click()
+                page.wait_for_function("""precision => {
+                    const status = document.querySelector('#model-state').textContent;
+                    return document.querySelector('aside').classList.contains('error') ||
+                        status === precision.toUpperCase() + ' 已就绪';
+                }""", arg=precision, timeout=120000)
+                if not model.is_file():
+                    raise RuntimeError(page.locator("#message").inner_text())
+                assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
+                assert not list(model.parent.glob("*.part"))
+                if page.locator("aside").is_visible():
+                    page.locator("#dismiss").click()
+            phase = "reports and settings"
             page.locator("nav [data-page=history]").click()
             expect(page.locator("#empty")).to_be_visible()
             page.locator(".settings").click()
@@ -81,7 +101,7 @@ def test(app):
             page.locator(".picker [data-model=fp32]").click()
             expect(page.locator("#model-state")).to_contain_text("FP32")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "fp32"
-            print("Verified WebView2, app state, two persisted switches, model list, history and settings.")
+            print("Verified WebView2, app state, two verified model downloads, persisted switches, model list, history and settings.")
             phase = "native close"
             page.evaluate("setTimeout(() => window.chrome.webview.postMessage({action:'close'}), 100)")
             assert worker.wait(timeout=20) == 0
