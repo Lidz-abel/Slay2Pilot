@@ -29,10 +29,12 @@ jobs:
       - name: Install the test driver
         run: python -m pip install playwright==1.60.0
       - name: Exercise the packaged WPF and WebView2 interface
-        run: python tests/windows_desktop.py "Windows app/Slay2Pilot.exe"
+        run: python -X utf8 tests/windows_desktop.py "Windows app/Slay2Pilot.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: windows-launcher
-          path: windows-launcher.png
+          path: |
+            windows-launcher.png
+            desktop-check.txt
           if-no-files-found: ignore

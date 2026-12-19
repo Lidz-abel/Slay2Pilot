@@ -61,6 +61,10 @@ def test(app):
             page.locator(".picker [data-model=int8]").click()
             expect(page.locator("#model-state")).to_contain_text("INT8")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "int8"
+            phase = "model switch notification"
+            # Escape dismisses a live notice before it navigates back.
+            if page.locator("aside").is_visible():
+                page.locator("#dismiss").click()
             phase = "navigation and settings"
             page.locator("nav [data-page=models]").click()
             expect(page.locator("#model-list .row")).to_have_count(2)
@@ -70,17 +74,20 @@ def test(app):
             expect(page.locator("[data-action=restore]")).to_be_disabled()
             page.locator("#motion").click()
             expect(page.locator("#motion")).to_have_attribute("aria-checked", "true")
+            phase = "return to home"
             page.keyboard.press("Escape")
             expect(page.locator("#home")).to_be_visible()
+            phase = "switch to FP32"
             page.locator(".picker [data-model=fp32]").click()
             expect(page.locator("#model-state")).to_contain_text("FP32")
             assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "fp32"
             print("Verified WebView2, app state, two persisted switches, model list, history and settings.")
             phase = "native close"
-            page.evaluate("window.chrome.webview.postMessage({action:'close'})")
+            page.evaluate("setTimeout(() => window.chrome.webview.postMessage({action:'close'}), 100)")
             assert worker.wait(timeout=20) == 0
     except Exception as error:
-        detail = " ".join(str(error).split())[:800]
+        detail = ascii(" ".join(str(error).split())[:500]).replace("%", "%25")
+        Path("desktop-check.txt").write_text(f"{phase}: {type(error).__name__} {detail}", encoding="utf-8")
         print(f"::error title=Desktop check at {phase}::{type(error).__name__} {detail}", flush=True)
         raise
     finally:
