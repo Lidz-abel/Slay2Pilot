@@ -1,0 +1,32 @@
+# Setup and recovery
+
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.1) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+
+## First launch
+
+Run Slay2Pilot.exe. The launcher scans Steam libraries. If necessary, use **设置 → 选择目录** to select the directory containing SlayTheSpire2.exe and release_info.json. Choose FP32 or INT8, then press the large red launch button. The app checks the game and files, starts the local CPU engine, verifies its identity, stages the Mod and requests a Steam launch. Confirm the game's Mod prompt. Leave the app running.
+
+The launcher distinguishes a ready inference engine from **助手已连接**, which means the Mod has completed a recent handshake. In a single-player Ironclad run, use **单步执行** to authorize one move. Autoplay starts only when you enable it. Pause before hiding the panel with F8. Drag the panel by its title bar or double-click to restore its position.
+
+## Download once, infer offline
+
+- For a manual model install, pick the matching ONNX file in **模型 → 导入** or keep the original filename and put it next to models/manifest.json in the app folder. The app verifies the file against the pinned SHA-256 before use.
+- The public ZIP excludes game-derived catalogs. Download the three files from the [pinned upstream revision](../mod/README.md#build-from-source) and put them in mod/StsLabMod in the app folder or in %LOCALAPPDATA%\Slay2Pilot\catalog. Preserve LF endings. The app can also download these files itself.
+- Once cached, the model and catalogs require no inference network connection. Steam and the game still have their own startup requirements.
+- To change precision, save and exit the game, stop the service and select the other model before launching again. The running Mod is bound to the selected file digest.
+
+## Common symptoms
+
+| What you see | What to do |
+| --- | --- |
+| Missing WebView2 | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and reopen the launcher. |
+| Version check fails | Confirm the build and game path. The launcher checks three assemblies. Keep the Steam files intact. |
+| Model or catalog check fails | Check that the file matches the release and was fully downloaded. Use the manual import steps above. A failed import leaves the last verified copy in place. |
+| Ready service, missing panel | Verify that the Mod is enabled, enter solo play, and try F8. If Steam restarts the game, the launcher allows 45 seconds for the process to return. Reconnect using the same model or relaunch from a closed game. |
+| Stalled selection or transition | Pause, finish the prompt manually and resume. Note the floor, chosen action and any on-screen error. Remove account details from screenshots before sharing. |
+| Unknown existing installation | The launcher refuses to replace unrecognized folders. Inspect and back up the existing StsLabMod outside the game’s mods folder first. |
+| Report is partial | An already-running game may lack earlier events. Treat cumulative fields as incomplete. |
+
+## Remove or roll back
+
+Exit the game and stop the local service. In **设置**, choose **恢复备份** to restore the recognized previous Mod or **移除** to move the active installation into mods-backups. This preserves game saves. You can then remove the extracted app folder. Keep %LOCALAPPDATA%\Slay2Pilot if you want to retain run history, model cache and preferences. The game’s Godot user-data directory also holds panel position, the latest report and local diagnostics.

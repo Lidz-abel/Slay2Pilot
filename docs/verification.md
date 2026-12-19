@@ -1,0 +1,46 @@
+# Evidence and limits
+
+The test matrix separates a decision made in a simulator from a button pressed in the running game. All deployment checks below target v0.115.0 build 5b7e59a8. The original [held-out A10 comparisons](../evaluation/README.md) use v0.114.0.
+
+| Check | Evidence | Boundary |
+| --- | --- | --- |
+| Release download | [Windows Server 2022 job](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50464500023) downloaded release files, checked SHA-256, extracted the launcher and ran both native CPU policies with 1, 2 and 5 candidates | Synthetic observations, no Steam |
+| Desktop UI | [Chromium script](../tests/frontend.py) rendered five screens at five window/scale combinations and checked controls, loading, errors and history with injected host messages | Browser preview with fixture state |
+| Installation | [Host tests](../app/host/tests/Program.cs) cover path discovery, catalog and model verification, backup/restore, migration, stale handshakes and restart timing | Temporary files, local services and a private compatibility fixture |
+| Policy transfer | [Replay](../evaluation/parity.json) and [paired runs](../evaluation/paired.json) compare both exported models | 618 frames from eight decision types, plus 128 fresh paired development seeds |
+| Native service | [Linux replay](../evaluation/engine-linux.json) matched Python ONNX Runtime on all 618 top actions per graph and rejected seven malformed or incompatible requests per graph | Service memory and timing exclude the game, UI and Python reference process |
+| Compiled Mod | [Bridge replay](../evaluation/interop.json) accepted 618 replies per precision with matching IDs | Same corpus as the service test |
+| Game controls | [194 assertions](../evaluation/mod-scenarios.json) across seven groups include reward continuation, shops, potion picks and skips, events, dragging, reporting and reconnect | .NET and Godot fixtures on Linux. Each assertion is a check, not a separate game |
+| Final transition | [One 582-decision regression trace](../evaluation/mod-scenarios.json) reached the Architect dialogue and Proceed. The recorded report captured 51/107 HP before cleanup, 9 normal kills, 11 elites, 4 bosses and 10 gold left from 1,354 gained | Selected successful headless trace. Graphical clicks at the Architect remain unverified |
+
+## Reproduce the public checks
+
+Follow the [build instructions](../tools/PACKAGING.md) for dependencies. Copy the downloaded ONNX models into artifacts/model and copy [models.json](../evaluation/models.json) next to them.
+
+```sh
+python -m pip install -r inference/requirements.txt
+SLAY2PILOT_MODELS=artifacts/model python -m unittest inference.test_policy -v
+python -m unittest discover -s tests -p test_package_windows.py
+dotnet run --project mod/tests -c Release
+dotnet run --project app/host/tests -c Release
+python evaluation/verify.py --dashboard artifacts/dashboard.html
+python -m pip install playwright
+python -m playwright install chromium
+python tests/frontend.py
+```
+
+The shell variable syntax above is for Bash. The [Mod replay](../tests/mod_replay/README.md) and [policy comparison](../inference/README.md) need compatible observations supplied by the evaluator. The public metrics are sufficient to recompute the reported confidence intervals and selection results. The full game and private replay corpus are external inputs.
+
+## Live Windows acceptance
+
+A full RC1 playthrough is pending. Screenshots of an earlier Windows trial document the initial interaction design and its failure cases. They cannot establish reliability for the new local build.
+
+For one concentrated test session, record build, precision, scenario, expected action, actual outcome and each manual intervention. Mark any unencountered scenario as untested.
+
+- [ ] Start from a closed game. Verify a recent Mod handshake, actual ranked moves, percentages and marker placement.
+- [ ] Select the opening relic and advance. Execute one card, take control with Esc, then explicitly resume.
+- [ ] Collect or skip rewards and advance. Check both an empty shop visit and a purchase followed by leaving.
+- [ ] Resolve one potion card choice and one optional skip if offered.
+- [ ] Confirm the Architect dialogue and Proceed independently when reached.
+- [ ] Compare the end report with the game. Reopen the launcher and verify the saved summary.
+- [ ] Switch models, launch with cached files and verify recovery or removal after closing the game.
