@@ -2,6 +2,7 @@
 
 The WebView2 diagnostics port exists only for this test process. A temporary
 Steam library and two example run summaries exercise the real desktop host.
+The initial process cannot download a model through the launcher HTTP client.
 The launcher starts temporary CPU engines to check both local models.
 Neither Steam nor a game executable runs in this check.
 """
@@ -105,6 +106,7 @@ def diagnostic_button(page, precision):
 def check_model(page, settings, history, precision, *, selected, screenshot=False):
     """Check the requested row independently of the user's selected model."""
     before = history.read_bytes() if history.exists() else None
+    saved = settings.read_bytes() if settings.exists() else None
     expected = f"{precision.upper()} 本机自检通过。已验证 1、3、5 个候选动作的推理结果，未启动游戏。"
     button = diagnostic_button(page, precision)
     selected_row = page.locator(f"#models [data-action=selectModel][data-model={selected}]")
@@ -127,7 +129,9 @@ def check_model(page, settings, history, precision, *, selected, screenshot=Fals
     expect(button).to_be_enabled()
     expect(selected_row).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#model-state")).to_have_text(selected.upper() + " 已就绪")
-    assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == selected
+    assert (settings.read_bytes() if settings.exists() else None) == saved
+    if saved is not None:
+        assert json.loads(saved.decode("utf-8-sig"))["precision"] == selected
     assert (history.read_bytes() if history.exists() else None) == before
     assert not (settings.parent / "catalog").exists()
     assert not (settings.parent / "handshake.json").exists()
@@ -137,13 +141,30 @@ def check_model(page, settings, history, precision, *, selected, screenshot=Fals
           f"{selected.upper()} stayed selected, service returned to idle, no catalog or history changes.")
 
 
+def check_bundle(root):
+    """Inspect the two SDK loader paths and the exact offline model in the ZIP."""
+    nested = root / "runtimes/win-x64/native/WebView2Loader.dll"
+    loader = (root / "WebView2Loader.dll").read_bytes()
+    assert loader == nested.read_bytes() and loader.startswith(b"MZ")
+    pe = int.from_bytes(loader[60:64], "little")
+    assert loader[pe:pe + 6] == b"PE\x00\x00\x64\x86", "Expected the AMD64 WebView2 loader"
+    models = root / "models"
+    assets = json.loads((models / "manifest.json").read_text())["models"]
+    int8 = next(m for m in assets if m["precision"] == "int8")
+    assert {p.name for p in models.glob("*.onnx")} == {int8["file"]}
+    assert hashlib.sha256((models / int8["file"]).read_bytes()).hexdigest() == int8["sha256"]
+    print("Verified matching x64 WebView2 loaders and the bundled INT8 model.")
+
+
 def test(app):
     settings = Path(os.environ["LOCALAPPDATA"]) / "Slay2Pilot/settings.json"
     if (os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("SLAY2PILOT_RUNNER") != "github-hosted" or settings.parent.exists()):
         raise RuntimeError("Use a fresh hosted Windows runner, never an existing player profile.")
+    check_bundle(app.parent)
     history = settings.with_name("history.jsonl")
     try:
+        exercise(app, settings, history, offline=True)
         exercise(app, settings, history)
         with test_library() as game:
             exercise(app, settings, history, game)
@@ -152,18 +173,26 @@ def test(app):
         settings.unlink(missing_ok=True)
 
 
-def exercise(app, settings, history, game=None):
+def exercise(app, settings, history, game=None, *, offline=False):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         endpoint = f"http://127.0.0.1:{probe.getsockname()[1]}"
         env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=(
             f"--remote-debugging-port={probe.getsockname()[1]} --remote-debugging-address=127.0.0.1"))
-        if game is not None:
-            # The first CDP controller can outlive its launcher by a few seconds.
-            env["WEBVIEW2_USER_DATA_FOLDER"] = str(settings.parent / "second-view")
+        if offline:
+            # Block remote requests from the launcher's .NET HTTP client for this
+            # process only. The native model diagnostic must still reach loopback.
+            blocked = "http://127.0.0.1:1"
+            env.update(HTTP_PROXY=blocked, HTTPS_PROXY=blocked, ALL_PROXY=blocked,
+                       NO_PROXY="localhost,127.0.0.1")
+        else:
+            # A CDP controller can outlive its launcher by a few seconds.
+            profile = "restart-view" if game is not None else "downloads-view"
+            env["WEBVIEW2_USER_DATA_FOLDER"] = str(settings.parent / profile)
     opener = build_opener(ProxyHandler({}))
     phase = "launcher startup"
-    worker = subprocess.Popen([str(app)], cwd=app.parent, env=env)
+    # A shortcut can launch the app with a working directory unrelated to its files.
+    worker = subprocess.Popen([str(app)], cwd=app.parent.parent, env=env)
     try:
         with sync_playwright() as pw:
             for _ in range(100):
@@ -188,8 +217,7 @@ def exercise(app, settings, history, game=None):
             expect.set_options(timeout=15000)
             page.set_default_timeout(15000)
             expect(page.locator("#launch")).to_be_enabled()
-            expect(page.locator(".build")).to_contain_text("RC5")
-            expect(page.locator("#model-state")).to_contain_text("FP32")
+            expect(page.locator(".build")).to_contain_text("RC6")
             if game is not None:
                 phase = "detect secondary Steam library after restart"
                 expect(page.locator("#game-state")).to_have_text("已找到游戏")
@@ -220,50 +248,44 @@ def exercise(app, settings, history, game=None):
                       "installation, cached model startup state and persisted example history.")
                 return
             expect(page.locator("#game-state")).to_have_text("选择游戏目录")
+            phase = "bundled INT8 discovery"
+            expect(page.locator("#model-state")).to_have_text("INT8 已就绪")
             phase = "packaged art and fonts"
             page.evaluate("document.fonts.ready.then(() => true)")
             assert page.locator(".brand img").evaluate("img => img.naturalWidth > 0")
-            phase = "capture release interface"
-            page.screenshot(path="windows-launcher.png")
-            phase = "switch to INT8"
-            page.locator(".picker [data-model=int8]").click()
-            expect(page.locator("#model-state")).to_contain_text("INT8")
-            assert json.loads(settings.read_text(encoding="utf-8-sig"))["precision"] == "int8"
-            phase = "model switch notification"
-            # Escape dismisses a live notice before it navigates back.
-            if page.locator("aside").is_visible():
-                page.locator("#dismiss").click()
+            if offline:
+                phase = "first launch without a model download"
+                assert not (settings.parent / "models").exists()
+                page.screenshot(path="windows-launcher.png")
+                page.locator("nav [data-page=models]").click()
+                expect(diagnostic_button(page, "fp32")).to_be_disabled()
+                check_model(page, settings, history, "int8", selected="int8", screenshot=True)
+                assert not (settings.parent / "models").exists()
+                assert not history.exists()
+                close(page, worker)
+                print("First launch passed with bundled INT8, no cached models and no remote HTTP access.")
+                return
+
             phase = "navigation and settings"
             page.locator("nav [data-page=models]").click()
             expect(page.locator("#model-list .row")).to_have_count(2)
             manifest = json.loads((app.parent / "models/manifest.json").read_text())
-            for precision in ("fp32", "int8"):
-                phase = "download and verify " + precision
-                asset = next(m for m in manifest["models"] if m["precision"] == precision)
-                model = settings.parent / "models" / asset["file"]
-                assert not model.exists()
-                expect(diagnostic_button(page, precision)).to_be_disabled()
-                page.locator(f"#models [data-action=download][data-model={precision}]").click()
-                page.wait_for_function("""precision => {
-                    const status = document.querySelector('#model-state').textContent;
-                    return document.querySelector('aside').classList.contains('error') ||
-                        status === precision.toUpperCase() + ' 已就绪';
-                }""", arg=precision, timeout=120000)
-                if not model.is_file():
-                    raise RuntimeError(page.locator("#message").inner_text())
-                assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
-                assert not list(model.parent.glob("*.part"))
-                expect(diagnostic_button(page, precision)).to_be_enabled()
-                if page.locator("aside").is_visible():
-                    page.locator("#dismiss").click()
-            phase = "standalone FP32 diagnostic with INT8 selected"
-            assert not history.exists()
-            check_model(page, settings, history, "fp32", selected="int8")
-            expect(page.locator("#game-state")).to_have_text("选择游戏目录")
-            phase = "same-length damage and INT8 recovery"
-            # The cache was absent before this job. Only edit the copy downloaded
-            # by this disposable hosted account. Keep the published file untouched.
-            assert precision == "int8" and model.parent == settings.parent / "models"
+            phase = "download and verify FP32"
+            asset = next(m for m in manifest["models"] if m["precision"] == "fp32")
+            model = settings.parent / "models" / asset["file"]
+            assert not model.exists()
+            expect(diagnostic_button(page, "fp32")).to_be_disabled()
+            page.locator("#models [data-action=download][data-model=fp32]").click()
+            expect(page.locator("#model-state")).to_have_text("FP32 已就绪", timeout=120000)
+            assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
+            assert not list(model.parent.glob("*.part"))
+            expect(diagnostic_button(page, "fp32")).to_be_enabled()
+            if page.locator("aside").is_visible():
+                page.locator("#dismiss").click()
+            phase = "same-length damage and FP32 recovery"
+            # A valid bundled INT8 would mask its damaged cache by design. Only
+            # edit the FP32 copy downloaded by this disposable hosted account.
+            assert model.parent == settings.parent / "models"
             before = model.stat()
             with model.open("r+b") as stream:
                 offset = before.st_size // 2
@@ -273,22 +295,32 @@ def exercise(app, settings, history, game=None):
                 stream.write(bytes([changed]))
             os.utime(model, (before.st_atime, before.st_mtime + 2))
             assert model.stat().st_size == before.st_size
-            expect(page.locator("#model-state")).to_contain_text("INT8 校验失败")
-            expect(diagnostic_button(page, "int8")).to_be_disabled()
-            expect(diagnostic_button(page, "fp32")).to_be_enabled()
+            expect(page.locator("#model-state")).to_contain_text("FP32 校验失败")
+            expect(diagnostic_button(page, "fp32")).to_be_disabled()
+            expect(diagnostic_button(page, "int8")).to_be_enabled()
             bad = page.locator("#model-list .invalid")
             expect(bad).to_have_count(1)
-            repair = bad.locator("[data-action=download][data-model=int8]")
+            repair = bad.locator("[data-action=download][data-model=fp32]")
             expect(repair).to_have_text("重新下载")
             repair.click()
-            expect(page.locator("#model-state")).to_have_text("INT8 已就绪", timeout=120000)
+            expect(page.locator("#model-state")).to_have_text("FP32 已就绪", timeout=120000)
             expect(bad).to_have_count(0)
             assert hashlib.sha256(model.read_bytes()).hexdigest() == asset["sha256"]
             assert not list(model.parent.glob("*.part"))
             if page.locator("aside").is_visible():
                 page.locator("#dismiss").click()
-            phase = "standalone INT8 diagnostic after GUI repair"
-            check_model(page, settings, history, "int8", selected="int8", screenshot=True)
+            phase = "download INT8 over the bundled copy"
+            int8 = next(m for m in manifest["models"] if m["precision"] == "int8")
+            cache = settings.parent / "models" / int8["file"]
+            assert not cache.exists()
+            page.locator("#models [data-action=download][data-model=int8]").click()
+            expect(page.locator("#model-state")).to_have_text("INT8 已就绪", timeout=120000)
+            assert hashlib.sha256(cache.read_bytes()).hexdigest() == int8["sha256"]
+            assert not list(cache.parent.glob("*.part"))
+            if page.locator("aside").is_visible():
+                page.locator("#dismiss").click()
+            phase = "standalone FP32 diagnostic after repair with INT8 selected"
+            check_model(page, settings, history, "fp32", selected="int8")
             expect(page.locator("#game-state")).to_have_text("选择游戏目录")
             assert not history.exists()
             phase = "live history refresh and partial record recovery"

@@ -1,7 +1,7 @@
 name: Publish checked Windows preview
 on:
   push:
-    tags: ['v1.0.0-rc.1', 'v1.0.0-rc.2', 'v1.0.0-rc.3', 'v1.0.0-rc.4', 'v1.0.0-rc.5']
+    tags: ['v1.0.0-rc.1', 'v1.0.0-rc.2', 'v1.0.0-rc.3', 'v1.0.0-rc.4', 'v1.0.0-rc.5', 'v1.0.0-rc.6']
 permissions:
   contents: read
 
@@ -37,6 +37,12 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease \
             --title "Slay2Pilot $GITHUB_REF_NAME · Windows x64" --notes-file "release/$GITHUB_REF_NAME/NOTES.md"
+
+  desktop:
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/desktop.yml
 
   cpu-smoke:
     needs: publish
