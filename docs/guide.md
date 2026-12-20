@@ -1,6 +1,6 @@
 # Setup and recovery
 
-Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.5) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download the launcher ZIP, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
+Use the [Windows release](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.6) on a Windows x64 PC with Steam and game v0.115.0, build 5b7e59a8. Download **Slay2Pilot-v1.0.0-rc.6-win-x64.zip**, extract every file into its own directory, and keep the game closed while installing. The Mod ZIP is only a replacement component for the matching launcher.
 
 The ZIP includes .NET. Many PCs already have the two Microsoft runtimes below. If the launcher opens and local inference works, you can skip their installation.
 
@@ -9,7 +9,7 @@ The ZIP includes .NET. Many PCs already have the two Microsoft runtimes below. I
 
 ## First launch
 
-Run Slay2Pilot.exe. The launcher scans Steam libraries. If necessary, use **设置 → 选择目录** to select the directory containing SlayTheSpire2.exe and release_info.json. Choose FP32 or INT8, then press the large red launch button. The app checks the game and files, starts the local CPU engine, verifies its identity, stages the Mod and requests a Steam launch. Confirm the game's Mod prompt. Leave the app running.
+Run Slay2Pilot.exe. The launcher scans Steam libraries. If necessary, use **设置 → 选择目录** to select the directory containing SlayTheSpire2.exe and release_info.json. Press **启动游戏** with the included INT8 model. The first game launch needs internet access for three catalogs. FP32 is available separately. The app checks the game and files, starts the local CPU engine, verifies its identity, stages the Mod and requests a Steam launch. Confirm the game's Mod prompt. Leave the app running.
 
 The launcher distinguishes a ready inference engine from **助手已连接**, which means the Mod has completed a recent handshake. In a single-player Ironclad run, use **单步执行** to authorize one move. Autoplay starts only when you enable it. Pause before hiding the panel with F8. Drag the panel by its title bar or double-click to restore its position.
 
@@ -31,7 +31,8 @@ With the local engine stopped, open **模型** and press **本机自检** on eit
 
 | What you see | What to do |
 | --- | --- |
-| Missing WebView2 | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and reopen the launcher. |
+| Unable to load WebView2Loader.dll | Close the launcher and use Extract All on the RC6 Windows ZIP in a fresh folder. Keep the loader beside Slay2Pilot.exe and the runtimes subfolder intact. Check Windows Security protection history if either file has disappeared. |
+| Missing WebView2 Runtime | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and reopen the launcher. |
 | The engine cannot load onnxruntime.dll or reports a missing MSVCP140 or VCRUNTIME140 DLL | Check that you extracted the full ZIP, including `runtime/onnxruntime.dll`. Close the launcher. Double-click [vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe) and choose **Install** or **Repair** if offered. Restart Windows if prompted, then reopen Slay2Pilot. Avoid downloading individual DLLs. |
 | Version check fails | Confirm the build and game path. The launcher checks three assemblies. Keep the Steam files intact. |
 | Model or catalog check fails | For a damaged model, use **模型 → 重新下载** or import a verified copy. The launcher checks its SHA-256 again at startup. A failed import leaves the last verified copy in place. |

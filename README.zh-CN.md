@@ -1,4 +1,4 @@
-[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.5) · [完整论文](paper/report.pdf) · [配图与精简版](paper/README.md) · [训练与评测](evaluation/README.md)
+[English](README.md) · **简体中文** · [下载](https://github.com/Lidz-abel/Slay2Pilot/releases/tag/v1.0.0-rc.6) · [完整论文](paper/report.pdf) · [配图与精简版](paper/README.md) · [训练与评测](evaluation/README.md)
 
 ![Slay2Pilot 尖塔与盾徽](assets/branding/banner.png)
 
@@ -6,19 +6,19 @@
 
 遇到难选的奖励时，先看看模型的前三个选择。想自己打下一场，就让建议留在屏幕上。想交给助手，可以只授权一步，也可以打开自动，随时按 **Esc** 接管。
 
-> **Windows x64 预览版 RC5**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。[已在 Windows 测试机验证启动器、两种模型的下载与本机推理、损坏文件修复](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50476480764)。完整游戏对局仍待验收。请先完成或保存当前游戏。
+> **Windows x64 预览版 RC6**　适用于 Steam《杀戮尖塔 2》v0.115.0，构建号 5b7e59a8，单人铁甲战士。[上一版 RC5 的 Windows 测试记录](https://github.com/Lidz-abel/Slay2Pilot/actions/runs/50476480764)。完整游戏对局仍待验收。请先完成或保存当前游戏。
 
 ## 三步启程
 
 启动器界面需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，两种模型的本地推理都需要 [Microsoft Visual C++ v14 运行库（x64）](https://aka.ms/vc14/vc_redist.x64.exe)。许多电脑已装好这两项，能正常启动和推理就无需重装。
 
-1. 下载 [Windows 启动器，约 111 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/Slay2Pilot-v1.0.0-rc.5-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod。
-2. 双击 **Slay2Pilot.exe**。选 FP32 或 INT8，点击「下载并启动」。若已装好模型，按钮显示「启动游戏」。如果没找到游戏，选中包含 SlayTheSpire2.exe 的目录。
+1. 下载 [Windows 启动器，约 139 MiB](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.6/Slay2Pilot-v1.0.0-rc.6-win-x64.zip)，完整解压到独立目录。登录 Steam 并关闭游戏。包里已包含 Mod、INT8 模型和 WebView2 加载器。
+2. 双击 **Slay2Pilot.exe**。首次使用默认选好 INT8，点击「启动游戏」。如果没找到游戏，选中包含 SlayTheSpire2.exe 的目录。
 3. 按游戏提示启用 Mod，必要时重启游戏。保持启动器运行，进入单人铁甲战士对局。看到「助手已连接」后，在游戏里看推荐或授权操作。
 
 想先确认这台电脑能跑模型，打开「模型」，在已安装的模型旁点击[「本机自检」](assets/screenshots/windows-model-check.png)。自检会离线测试 1、3、5 个候选动作的推理，保留当前模型选择，无需启动游戏。若提示缺少运行库，打开「指南」第 06 项查看修复方法。
 
-启动器自带 .NET 和本机 CPU 推理服务。首次缺少模型或词表时需要下载，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.5/SHA256SUMS)。
+启动器自带 .NET 和本机 CPU 推理服务。首次启动游戏会自动联网获取三份词表，备齐后推理可离线运行。无需 Python、命令行、NVIDIA 显卡、SSH 或远程推理。预览版尚未进行代码签名，请只使用本项目发布的文件，并核对[校验清单](release/v1.0.0-rc.6/SHA256SUMS)。
 
 ![发行包在 Windows Server 2022 上运行的实际启动器，尚未指定游戏目录](assets/screenshots/windows.png)
 
@@ -26,8 +26,8 @@
 
 | 下载 | 体积 | 适合谁 |
 | --- | ---: | --- |
-| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 默认推荐，保留完整精度 |
-| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 下载体积小 45.4%，本机实测内存更低 |
+| [FP32 原精度](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.6/slay2pilot-v9799-fp32.onnx) | 69.6 MiB | 可选下载，保留完整精度 |
+| [INT8 轻量版](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.6/slay2pilot-v9799-int8.onnx) | 38.0 MiB | 随包附带，首次使用默认选中 |
 
 两者都来自自训的 v9799 EMA。INT8 压缩查找表，其余部分保留浮点计算。两者在 618 个开发画面里有 616 次首选一致。速度随硬件而变。
 
@@ -50,7 +50,7 @@
 
 如需录制演示，参照[一局实机录制指引](docs/recording.zh-CN.md)，一段连续画面即可展示建议、单步、自动和接管。
 
-可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.5/review-session.html)可分别标注 20 个场景的结果和时间点，关联一局战报并导出英文记录。没遇到的场景保留为“未观察”。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
+可选的[离线复盘工具](https://github.com/Lidz-abel/Slay2Pilot/releases/download/v1.0.0-rc.6/review-session.html)可分别标注 20 个场景的结果和时间点，关联一局战报并导出英文记录。没遇到的场景保留为“未观察”。在浏览器中打开下载的 HTML 文件即可，录屏与战报留在本机。
 
 开发者可用自己的模拟器观测[构建离线模型对比工具](tools/policy_demo/README.md)。导入两份 ONNX 后，浏览器会在本机计算同一局面下每个合法动作的概率。[618 帧对拍记录](evaluation/browser-replay.json)包含 FP32 和 INT8 首选不同的两次决策。
 
