@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = "v1.0.0-rc.5"
+TAG = "v1.0.0-rc.6"
 DOWNLOAD = f"https://github.com/Lidz-abel/Slay2Pilot/releases/download/{TAG}/"
 APP_ZIP = f"Slay2Pilot-{TAG}-win-x64.zip"
 MOD_ZIP = f"Slay2Pilot-{TAG}-mod.zip"
@@ -38,11 +38,12 @@ QUICKSTART = """Slay2Pilot · Windows x64
 
 1. 需要 Steam、原版游戏 v0.115.0（5b7e59a8）、Microsoft Edge WebView2 Runtime 和 Microsoft Visual C++ v14 x64 运行库。
 2. 完整解压到独立文件夹，关闭游戏，运行 Slay2Pilot.exe。无需另装 Python、.NET 或显卡驱动。
-3. 选择游戏目录和 FP32 或 INT8。首次缺少模型或词表时，需要联网下载或提前离线导入。
+3. 已内置 INT8 轻量模型。可直接进行本机自检，也可在「模型」中选装 FP32。首次接入游戏需要联网获取匹配的词表。
 4. 从助手启动游戏，允许加载 Slay2Pilot 模组。选择单人铁甲战士，等待面板显示已连接。
 5. 默认仅提供建议。单步执行一次，自动可连续执行。按 Esc 暂停，F8 仅隐藏面板。
 6. 如需一次性 A10 练习，请在主菜单开启。练习局不保存，不解锁进阶。
 
+请保留 Slay2Pilot.exe 旁边的 WebView2Loader.dll 和 runtimes 子目录，不要从压缩包内直接运行。
 打开「模型」页，点击已安装模型的「本机自检」即可离线验证推理。自检无需启动 Steam。
 若提示缺少 Visual C++ 运行库，请从「指南」打开微软页面，安装或修复 x64 版本。
 
@@ -100,12 +101,20 @@ def runtime(folder: Path, app: str) -> tuple[dict, dict]:
                 name = PurePosixPath(item).name
                 if not name.lower().endswith((".dll", ".exe")):
                     continue
-                if name == "WebView2Loader.dll":
-                    name = "runtimes/win-x64/native/WebView2Loader.dll"
-                files[name] = file(folder, name)
+                if app == "Slay2Pilot" and name == "WebView2Loader.dll":
+                    # Publish can use a flat layout, the SDK RID layout, or both.
+                    # Keep one identical x64 loader in both supported lookup locations.
+                    nested = "runtimes/win-x64/native/WebView2Loader.dll"
+                    loader = file(folder, nested if (folder / nested).exists() else name)
+                    if (folder / name).exists():
+                        require(digest(file(folder, name)) == digest(loader), "Conflicting WebView2Loader.dll copies")
+                    files[name] = files[nested] = loader
+                else:
+                    files[name] = file(folder, name)
     required = {"coreclr.dll", "hostfxr.dll", app + ".dll"}
     if app == "Slay2Pilot":
-        required.update({"runtimes/win-x64/native/WebView2Loader.dll", "Microsoft.Web.WebView2.Wpf.dll"})
+        required.update({"WebView2Loader.dll", "runtimes/win-x64/native/WebView2Loader.dll",
+                         "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.Wpf.dll"})
         for dll in list(files):
             localized = "zh-Hans/" + dll[:-4] + ".resources.dll"
             if dll.endswith(".dll") and (folder / localized).exists():
@@ -209,6 +218,9 @@ def package(root: Path, nuget: Path):
     manifest, weights = models(inputs / "model", config)
     host.update({"mod/StsLabMod/" + k: v for k, v in mod.items()})
     host.update({"models/manifest.json": manifest, "START-HERE.txt": QUICKSTART.encode("utf-8-sig")})
+    # The public launcher must be able to run an offline diagnostic on first use.
+    int8 = "slay2pilot-v9799-int8.onnx"
+    host["models/" + int8] = weights[int8]
     forbidden = CATALOGS | {"sts2.dll", "godotsharp.dll", "0harmony.dll", "slaythespire2.exe"}
     require(not any(PurePosixPath(name).name.lower() in forbidden for name in host), "Game data in public ZIP")
 
@@ -234,7 +246,7 @@ def package(root: Path, nuget: Path):
         archive(public / MOD_ZIP, standalone)
         archive(public / APP_ZIP, host)
         shutil.copyfile(public / APP_ZIP, owner / OWNER_ZIP)
-        extra = {"models/" + k: public / k for k in weights}
+        extra = {"models/" + k: public / k for k in weights if k != int8}
         extra.update({"mod/StsLabMod/" + k: private[k] for k in CATALOGS})
         archive(owner / OWNER_ZIP, extra, append=True)
 

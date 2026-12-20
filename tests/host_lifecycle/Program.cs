@@ -126,17 +126,19 @@ try
     mod.ValidateSource();
     foreach (var m in new[] { int8, fp32 })
     {
-        Check(models.Inspect(m) is { Installed: false, Invalid: false } && models.Verified(m) == null,
-            "public model unexpectedly present");
+        var bundled = m == int8 ? Combine(pub, "models", m.File) : null;
+        Check(models.Inspect(m).Installed == (bundled != null) && !models.Inspect(m).Invalid &&
+            models.Verified(m) == bundled, "public bundle must supply INT8 only");
         string source = Combine(owner, "models", m.File);
         Check(ownerModels.Verified(m) == source, "owner model mismatch");
         string cache = await models.ImportAsync(m, source, _ => { }, default);
         Check(models.Verified(m) == cache && models.Inspect(m) is { Installed: true, Invalid: false }, "model import");
         Corrupt(cache);
         File.SetLastWriteTimeUtc(cache, DateTime.UtcNow.AddMinutes(-1));
-        Check(models.Inspect(m) is { Installed: false, Invalid: true }, "stale model marked ready");
+        Check(models.Inspect(m).Installed == (bundled != null) && models.Inspect(m).Invalid == (bundled == null),
+            "stale cache should fall back to the bundled copy if present");
         Check(ownerModels.Inspect(m) is { Installed: true, Invalid: false }, "valid bundled model masked by stale cache");
-        Check(models.Verified(m) == null && ownerModels.Verified(m) == source, "stale model selected");
+        Check(models.Verified(m) == bundled && ownerModels.Verified(m) == source, "stale model selected");
         string stale = Combine(root, m.File);
         File.Copy(cache, stale);
         await models.ImportAsync(m, source, _ => { }, default);

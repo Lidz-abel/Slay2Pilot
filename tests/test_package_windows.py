@@ -35,7 +35,8 @@ class ReleaseTests(unittest.TestCase):
             dlls = {"coreclr.dll", "hostfxr.dll", app + ".dll"}
             packages = {"runtimepack.Microsoft.NETCore.App.Runtime.win-x64/9.0.0": {}}
             if folder == "host":
-                dlls.update({"runtimes/win-x64/native/WebView2Loader.dll", "Microsoft.Web.WebView2.Wpf.dll"})
+                dlls.update({"runtimes/win-x64/native/WebView2Loader.dll",
+                             "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.Wpf.dll"})
                 for notice in pack.HOST_NOTICES:
                     write(directory / "notices" / notice, b"note")
             else:
@@ -91,7 +92,13 @@ class ReleaseTests(unittest.TestCase):
                                   "mod/StsLabMod/StsLabMod.dll", "models/manifest.json",
                                   "notices/Microsoft.ML.OnnxRuntime/LICENSE", "notices/WebView2/LICENSE.txt"}, names)
             self.assertFalse({Path(n).name for n in names} & (pack.CATALOGS | {"sts2.dll", "private.key", "old.pdb"}))
-            self.assertFalse(any(n.endswith(".onnx") for n in names))
+            bundled = "models/slay2pilot-v9799-int8.onnx"
+            self.assertEqual({n for n in names if n.endswith(".onnx")}, {bundled})
+            self.assertEqual(public.read(bundled), (self.public / Path(bundled).name).read_bytes())
+            for package in (public, owner):
+                self.assertEqual(package.read("WebView2Loader.dll"),
+                                 package.read("runtimes/win-x64/native/WebView2Loader.dll"))
+                self.assertNotIn("runtime/WebView2Loader.dll", package.namelist())
             self.assertEqual(public.read("frontend/index.html"), b"current")
             manifest = public.read("models/manifest.json")
             self.assertEqual(manifest, (self.public / "manifest.json").read_bytes())
@@ -114,6 +121,24 @@ class ReleaseTests(unittest.TestCase):
             for line in data.decode().splitlines():
                 sha, name = line.split("  ")
                 self.assertEqual(pack.digest(path.parent / name), sha)
+
+    def test_flat_webview_publish(self):
+        publish = self.builds / "host/publish"
+        (publish / "runtimes/win-x64/native/WebView2Loader.dll").rename(publish / "WebView2Loader.dll")
+        self.build()
+        with ZipFile(self.public / pack.APP_ZIP) as z:
+            self.assertEqual(z.read("WebView2Loader.dll"), b"MZexample")
+            self.assertEqual(z.read("runtimes/win-x64/native/WebView2Loader.dll"), b"MZexample")
+
+    def test_absent_or_conflicting_webview_loader(self):
+        publish = self.builds / "host/publish"
+        (publish / "WebView2Loader.dll").write_bytes(b"MZstale")
+        with self.assertRaisesRegex(ValueError, "Conflicting WebView2Loader"):
+            self.build()
+        (publish / "WebView2Loader.dll").unlink()
+        (publish / "runtimes/win-x64/native/WebView2Loader.dll").unlink()
+        with self.assertRaisesRegex(ValueError, "WebView2Loader.dll"):
+            self.build()
 
     def test_corrupt_model_keeps_last_release(self):
         self.build()

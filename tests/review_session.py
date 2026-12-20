@@ -46,7 +46,7 @@ def main():
         count = find(".status").count()
         assert count == 20 and find("#save").is_disabled()
         assert unobserved() == count
-        for build in ["v1.0.0-rc.1", "v1.0.0-rc.2", "v1.0.0-rc.3", "v1.0.0-rc.4", "v1.0.0-rc.5", "Other build"]:
+        for build in ["v1.0.0-rc.1", "v1.0.0-rc.2", "v1.0.0-rc.3", "v1.0.0-rc.4", "v1.0.0-rc.5", "v1.0.0-rc.6", "Other build"]:
             find("#build").select_option(build)
             expect(find("#preview")).to_contain_text("Launcher (operator selection) — " + build)
         assert find("#save").is_disabled()
@@ -67,7 +67,7 @@ def main():
         assert find("#partial").is_hidden()
         find("#videoFile").set_input_files(recording.path())
         expect(find("#videoTools")).to_be_visible()
-        find("#build").select_option("v1.0.0-rc.5")
+        find("#build").select_option("v1.0.0-rc.6")
         mark("开局推荐", "pass")
         mark("开局选择", "pass")
         mark("开局推进", "assisted", "timeout")
@@ -120,7 +120,7 @@ def main():
             "| Switch to the other cached model offline | Passed |",
             "| Restore a previous Mod installation | Passed |",
             "| Remove the Mod and verify its backup | Unobserved | — | — |",
-            "Health — 51 / 107", "Model — FP32", "Launcher (operator selection) — v1.0.0-rc.5"
+            "Health — 51 / 107", "Model — FP32", "Launcher (operator selection) — v1.0.0-rc.6"
         ]:
             assert marker in report, marker
         assert not any(marker in report for marker in ["private", "CompletedUtc", "2026-", "INT8", str(recording.path())])
