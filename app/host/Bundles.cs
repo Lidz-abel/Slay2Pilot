@@ -14,6 +14,17 @@ internal static class Storage
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "Slay2Pilot");
 
+    public static string WebViewLoaderFolder(string root)
+    {
+        // Use only the launcher directory or the x64 SDK layout, never the working directory.
+        var app = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        foreach (var folder in new[] { app, Path.Combine(app, "runtimes", "win-x64", "native") })
+            if (new FileInfo(Path.Combine(folder, "WebView2Loader.dll")) is { Exists: true, Length: > 0 })
+                return folder;
+        throw new FileNotFoundException(
+            "启动器缺少 WebView2Loader.dll。请将 Windows x64 压缩包完整解压到新文件夹，再打开 Slay2Pilot.exe。");
+    }
+
     public static void WriteJson(string path, object value)
     {
         string stage = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

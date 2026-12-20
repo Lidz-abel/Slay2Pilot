@@ -20,6 +20,20 @@ void Reject<T>(Action action, string problem) where T : Exception
 }
 try
 {
+    var launcher = Directory.CreateDirectory(Path.Combine(root, "启动目录 with spaces")).FullName;
+    var x86 = Directory.CreateDirectory(Path.Combine(launcher, "runtimes", "win-x86", "native")).FullName;
+    File.WriteAllText(Path.Combine(x86, "WebView2Loader.dll"), "wrong architecture");
+    Reject<FileNotFoundException>(() => Storage.WebViewLoaderFolder(launcher), "missing x64 WebView2 loader");
+    var x64 = Directory.CreateDirectory(Path.Combine(launcher, "runtimes", "win-x64", "native")).FullName;
+    File.WriteAllText(Path.Combine(x64, "WebView2Loader.dll"), "native");
+    Check(Storage.WebViewLoaderFolder(launcher) == x64, "SDK loader layout");
+    var localLoader = Path.Combine(launcher, "WebView2Loader.dll");
+    File.WriteAllText(localLoader, "");
+    Check(Storage.WebViewLoaderFolder(launcher) == x64, "empty loader at root");
+    File.WriteAllText(localLoader, "local");
+    Check(Storage.WebViewLoaderFolder(launcher + Path.DirectorySeparatorChar) == launcher, "prefer app-local loader");
+    File.Delete(Path.Combine(x64, "WebView2Loader.dll"));
+    Check(Storage.WebViewLoaderFolder(launcher) == launcher, "app-local loader only");
     var dlls = Directory.CreateDirectory(Path.Combine(root, "dll-check")).FullName;
     var system = Directory.CreateDirectory(Path.Combine(root, "system-check")).FullName;
     Check(LocalEngine.ExitHint(dlls, system, "failure").Contains("onnxruntime.dll"), "missing engine library");

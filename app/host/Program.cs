@@ -12,6 +12,17 @@ namespace Slay2Pilot;
 
 internal static class Program
 {
+    internal static string StartupError(Exception error)
+    {
+        var cause = error.GetBaseException();
+        if (error is WebView2RuntimeNotFoundException || cause is WebView2RuntimeNotFoundException)
+            return "本机缺少 Microsoft Edge WebView2 Runtime。请从微软官网安装 x64 版运行库后重新打开启动器。";
+        if (cause is DllNotFoundException or BadImageFormatException &&
+            cause.Message.Contains("WebView2Loader", StringComparison.OrdinalIgnoreCase))
+            return "无法加载 WebView2Loader.dll。请将 Windows x64 压缩包完整解压到新文件夹，并检查安全软件是否拦截了该文件。";
+        return cause.Message;
+    }
+
     [STAThread]
     public static int Main()
     {
@@ -23,13 +34,15 @@ internal static class Program
         }
         try
         {
+            // Set the loader path before the window creates its first WebView2 control.
+            CoreWebView2Environment.SetLoaderDllFolderPath(Storage.WebViewLoaderFolder(Storage.Root));
             Directory.CreateDirectory(Storage.Home);
             var app = new Application();
             return app.Run(new LauncherWindow());
         }
         catch (Exception e)
         {
-            MessageBox.Show(e.GetBaseException().Message, "Slay2Pilot", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(StartupError(e), "Slay2Pilot", MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }
@@ -141,10 +154,7 @@ internal sealed class LauncherWindow : Window
         catch (Exception ex)
         {
             if (closed) return;
-            string reason = ex is WebView2RuntimeNotFoundException
-                ? "本机缺少 Microsoft Edge WebView2 Runtime。请安装后重新打开启动器。"
-                : ex.GetBaseException().Message;
-            MessageBox.Show(reason, Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Program.StartupError(ex), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             Close();
         }
     }
